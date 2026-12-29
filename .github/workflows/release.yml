@@ -205,8 +205,26 @@ jobs:
             echo "image and chart are **cosign-signed** (keyless). Verify:"
             echo '```sh'
             echo "cosign verify ghcr.io/${OWNER}/kravn:${VERSION} \\"
-            echo "  --certificate-identity-regexp '^https://github.com/${OWNER}/kravn/.github/workflows/release.yml@' \\"
+            echo "  --certificate-identity-regexp '^https://github.com/${GITHUB_REPOSITORY}/.github/workflows/release.yml@' \\"
             echo "  --certificate-oidc-issuer https://token.actions.githubusercontent.com"
             echo "docker buildx imagetools inspect ghcr.io/${OWNER}/kravn:${VERSION} --format '{{ json .SBOM }}'"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
+  # Images and chart are up: promote the version, with its notes from CHANGELOG.md.
+  release-page:
+    needs: [release]
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish the release page
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          awk -v v="[${TAG#v}]" '/^## /{on=($2==v); next} on && !/^\[[^]]+\]: /' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "Kravn MCP gateway $TAG." > notes.md
+          gh release create "$TAG" --verify-tag --title "$TAG" --notes-file notes.md --latest
