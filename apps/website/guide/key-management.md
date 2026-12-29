@@ -94,7 +94,7 @@ migration, not a config swap.
   and AWS KMS / GCP KMS providers (same interface).
 
 For the full technical reference, see
-[`KEY_MANAGEMENT.md`](https://github.com/addlayerio/kravn/blob/main/KEY_MANAGEMENT.md) in the repository.
+[`KEY_MANAGEMENT.md`](https://github.com/kravn-ai/kravn-mcp/blob/main/KEY_MANAGEMENT.md) in the repository.
 
 ---
 

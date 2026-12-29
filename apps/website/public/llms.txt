@@ -19,5 +19,5 @@ Kravn sits between AI clients (Claude, ChatGPT, Gemini, your own agents) and the
 
 ## Optional
 
-- [Source on GitHub](https://github.com/addlayerio/kravn): The Kravn source repository.
-- [License (BSL 1.1)](https://github.com/addlayerio/kravn/blob/main/LICENSE): Business Source License 1.1, converting to Apache 2.0.
+- [Source on GitHub](https://github.com/kravn-ai/kravn-mcp): The Kravn source repository.
+- [License (BSL 1.1)](https://github.com/kravn-ai/kravn-mcp/blob/main/LICENSE): Business Source License 1.1, converting to Apache 2.0.

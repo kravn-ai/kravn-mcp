@@ -18,7 +18,7 @@ hero:
       link: /guide/installation
     - theme: alt
       text: GitHub
-      link: https://github.com/addlayerio/kravn
+      link: https://github.com/kravn-ai/kravn-mcp
     # A plain link, not the Buy-Me-a-Coffee widget script: a third-party CDN script on a site that sells
     # "no egress, no third-party dependency" is a bad look (and would break under a CSP).
     # Styled as an amber OUTLINE in custom.css (via its href) — brand-coloured but visually secondary to the

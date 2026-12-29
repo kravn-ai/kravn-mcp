@@ -93,8 +93,8 @@ export default defineConfig({
         ],
         author: { '@type': 'Organization', name: 'AddLayer', url: HOSTNAME },
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-        license: 'https://github.com/addlayerio/kravn/blob/main/LICENSE',
-        sameAs: ['https://github.com/addlayerio/kravn'],
+        license: 'https://github.com/kravn-ai/kravn-mcp/blob/main/LICENSE',
+        sameAs: ['https://github.com/kravn-ai/kravn-mcp'],
       }),
     ],
     [
@@ -107,7 +107,7 @@ export default defineConfig({
         url: HOSTNAME,
         logo: `${HOSTNAME}/logo.svg`,
         description: 'AddLayer builds Kravn — a self-hostable, source-available enterprise MCP gateway.',
-        sameAs: ['https://github.com/addlayerio', 'https://github.com/addlayerio/kravn'],
+        sameAs: ['https://github.com/kravn-ai', 'https://github.com/kravn-ai/kravn-mcp'],
       }),
     ],
     [
@@ -201,9 +201,9 @@ export default defineConfig({
       {
         text: 'Resources',
         items: [
-          { text: 'GitHub', link: 'https://github.com/addlayerio/kravn' },
-          { text: 'Changelog (SECURITY.md)', link: 'https://github.com/addlayerio/kravn/blob/main/SECURITY.md' },
-          { text: 'License (BSL 1.1)', link: 'https://github.com/addlayerio/kravn/blob/main/LICENSE' },
+          { text: 'GitHub', link: 'https://github.com/kravn-ai/kravn-mcp' },
+          { text: 'Changelog (SECURITY.md)', link: 'https://github.com/kravn-ai/kravn-mcp/blob/main/SECURITY.md' },
+          { text: 'License (BSL 1.1)', link: 'https://github.com/kravn-ai/kravn-mcp/blob/main/LICENSE' },
         ],
       },
     ],
@@ -273,12 +273,12 @@ export default defineConfig({
       ],
     },
 
-    socialLinks: [{ icon: 'github', link: 'https://github.com/addlayerio/kravn' }],
+    socialLinks: [{ icon: 'github', link: 'https://github.com/kravn-ai/kravn-mcp' }],
 
     search: { provider: 'local' },
 
     editLink: {
-      pattern: 'https://github.com/addlayerio/kravn/edit/main/apps/website/:path',
+      pattern: 'https://github.com/kravn-ai/kravn-mcp/edit/main/apps/website/:path',
       text: 'Edit this page on GitHub',
     },
 
