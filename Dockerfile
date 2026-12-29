@@ -16,13 +16,13 @@ RUN apk update && apk upgrade \
 RUN npm install -g pnpm@9.15.0
 
 # Manifests first for better layer caching.
-COPY package.json pnpm-workspace.yaml .npmrc nx.json ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc nx.json ./
 COPY packages/contracts/package.json packages/contracts/
 COPY packages/plugin-sdk/package.json packages/plugin-sdk/
 COPY packages/ui/package.json packages/ui/
 COPY apps/gateway/package.json apps/gateway/
 COPY apps/operator/package.json apps/operator/
-RUN pnpm install
+RUN pnpm install --frozen-lockfile
 
 # Build contracts + plugin-sdk, the operator SPA (-> apps/gateway/public), and the gateway.
 COPY . .
@@ -41,7 +41,7 @@ WORKDIR /app
 # Force the latest security-patched OS packages (zlib/musl/libssl CVEs the base image ships with).
 RUN apk update && apk upgrade && rm -rf /var/cache/apk/*
 
-COPY package.json pnpm-workspace.yaml .npmrc ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY packages/contracts/package.json packages/contracts/
 COPY packages/plugin-sdk/package.json packages/plugin-sdk/
 COPY apps/gateway/package.json apps/gateway/
@@ -58,7 +58,7 @@ COPY --from=build /app/apps/gateway/assets ./apps/gateway/assets
 # findings came from.
 RUN apk add --no-cache --virtual .build python3 py3-setuptools make g++ linux-headers \
  && npm install -g pnpm@9.15.0 \
- && pnpm install --prod --filter @kravn/gateway... \
+ && pnpm install --frozen-lockfile --prod --filter @kravn/gateway... \
  && pnpm store prune \
  && apk del .build \
  && rm -rf /usr/local/lib/node_modules/pnpm /usr/local/bin/pnpm /usr/local/bin/pnpx \
