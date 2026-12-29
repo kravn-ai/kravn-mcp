@@ -30,9 +30,8 @@ the **patch** (e.g. `0.1.86` → `0.1.87`). Call it `NEW_VERSION`.
    `git diff --cached --name-only | grep -iE "\.sqlite|(^|/)data/"`. If it matches ANYTHING, **abort**
    (`git reset`), do NOT commit, and tell the user. Never commit `data/` or `*.sqlite`.
 
-5. **Commit on main.** `git commit` with subject `release: vNEW_VERSION`, a body summarizing the release, and
-   the trailer:
-   `Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>`
+5. **Commit on main.** `git commit` with subject `release: vNEW_VERSION` and a body summarizing the release.
+   No `Co-Authored-By` trailer.
 
 6. **Tag.** `git tag -a vNEW_VERSION -m "vNEW_VERSION"`.
 

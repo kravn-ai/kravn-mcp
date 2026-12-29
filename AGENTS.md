@@ -217,7 +217,7 @@ from the repo alone.
    read-only/non-intrusive. Fix confirmed findings before release.
 5. **Version = single source**: `charts/kravn/Chart.yaml` `version` **and** `appVersion` are bumped together
    to the new `0.1.x`. That is the release version; the app reports it and the image/chart are tagged with it.
-6. **Release**: commit (imperative subject + a body explaining what/why + the `Co-Authored-By` trailer), then
+6. **Release**: commit (imperative subject + a body explaining what/why, no `Co-Authored-By` trailer), then
    `git tag v0.1.x` and push both `main` and the tag. Pushing the tag triggers the GitHub Actions release
    workflow, which builds the gateway + client images and publishes them + the Helm chart (OCI) to the owner's
    GHCR (image `:latest`, cosign-signed, SBOM). `ci.yml` runs build + typecheck + `helm lint` on every push/PR.

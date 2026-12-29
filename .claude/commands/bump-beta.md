@@ -20,9 +20,8 @@ Do the steps below **in order**.
    (`git reset`) and tell the user. Never commit `data/` or `*.sqlite`.
 
 4. **Commit on beta.** If there is anything to commit, `git commit` with subject
-   `dev: <short summary of the batch>` (append ` — $ARGUMENTS` when a note was given), a body listing what's in
-   this dev batch, and the trailer:
-   `Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>`
+   `dev: <short summary of the batch>` (append ` — $ARGUMENTS` when a note was given) and a body listing what's in
+   this dev batch. No `Co-Authored-By` trailer.
    If the tree is already clean (nothing new), skip the commit and just re-push to re-trigger the build.
 
 5. **Push.** `git push -u origin beta`. This triggers `dev-image.yml`.
