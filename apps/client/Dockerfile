@@ -10,12 +10,12 @@ WORKDIR /app
 RUN apk update && apk upgrade && rm -rf /var/cache/apk/* \
  && npm install -g pnpm@9.15.0
 # Manifests first for layer caching — only the client subtree's workspace packages.
-COPY package.json pnpm-workspace.yaml .npmrc nx.json ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc nx.json ./
 COPY packages/contracts/package.json packages/contracts/
 COPY packages/plugin-sdk/package.json packages/plugin-sdk/
 COPY packages/ui/package.json packages/ui/
 COPY apps/client/package.json apps/client/
-RUN pnpm install
+RUN pnpm install --frozen-lockfile
 COPY . .
 # contracts must build before the client (which imports its types); @kravn/ui is consumed from source by vite.
 RUN pnpm --filter @kravn/contracts --filter @kravn/client build
