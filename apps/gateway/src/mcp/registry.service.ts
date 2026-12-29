@@ -3,6 +3,8 @@ import {
   type UpdateServerRequest,
   type UpstreamServer,
 } from '@kravn/contracts';
+import { StreamableHTTPError } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
+import { ErrorCode, McpError } from '@modelcontextprotocol/sdk/types.js';
 import { newId, slugify, shortHash } from '../crypto.js';
 import { withSpan } from '../otel.js';
 import type { Encryptor } from '../crypto.js';
@@ -102,6 +104,18 @@ const clampJson = <T>(v: T, fallback: T): T => {
     return fallback;
   }
 };
+
+/** The upstream no longer recognises our Mcp-Session-Id: the spec answers 404; some servers (GitHub) send a
+ *  4xx whose body says "invalid session". */
+function isExpiredSession(err: unknown): boolean {
+  if (!(err instanceof StreamableHTTPError)) return false;
+  const status = err.code ?? 0;
+  return status === 404 || (status >= 400 && status < 500 && /session/i.test(err.message));
+}
+
+function isConnectionClosed(err: unknown): boolean {
+  return err instanceof McpError && err.code === ErrorCode.ConnectionClosed;
+}
 
 /**
  * Turn a connect/sync failure into a message safe to show in the UI as the server's status.
@@ -287,25 +301,7 @@ export class RegistryService {
 
     await this.d.repos.servers.setStatus(id, 'connecting');
     try {
-      // OAuth servers resolve (and refresh) an access token from the upstream-OAuth store; everything else
-      // uses the stored static credential. The resolved token is sent as a Bearer by upstream.connect.
-      const authPlain =
-        server.authType === 'oauth'
-          ? await this.d.upstreamOAuth.accessTokenFor(id)
-          : this.d.encryptor.decrypt(await this.d.repos.servers.getAuthValueEncrypted(id));
-      // Per-server TLS (custom CA / mTLS client cert) → an SSRF-preserving dispatcher, for http/sse only.
-      let dispatcher: import('undici').Dispatcher | undefined;
-      if (server.transport !== 'stdio') {
-        const tls = await this.d.repos.servers.getTls(id);
-        if (tls.ca || tls.cert || tls.keyEncrypted) {
-          dispatcher = this.d.ssrf.dispatcherFor({
-            ca: tls.ca || undefined,
-            cert: tls.cert || undefined,
-            key: tls.keyEncrypted ? this.d.encryptor.decrypt(tls.keyEncrypted) : undefined,
-          });
-        }
-      }
-      await this.d.upstream.connect(server, authPlain, dispatcher);
+      await this.connectUpstream(server);
       await this.syncCatalog(server);
       await this.d.repos.servers.setStatus(id, 'online');
       this.d.logstore.add('info', `Synced catalog from "${server.name}"`, { id });
@@ -320,6 +316,71 @@ export class RegistryService {
       this.d.events.fire('registry'); // status changed (connecting → online/error) → push to operator UIs
     }
     return this.d.repos.servers.getById(id);
+  }
+
+  private async connectUpstream(server: UpstreamServer): Promise<void> {
+    const id = server.id;
+    // OAuth servers resolve (and refresh) an access token from the upstream-OAuth store; everything else
+    // uses the stored static credential. The resolved token is sent as a Bearer by upstream.connect.
+    const authPlain =
+      server.authType === 'oauth'
+        ? await this.d.upstreamOAuth.accessTokenFor(id)
+        : this.d.encryptor.decrypt(await this.d.repos.servers.getAuthValueEncrypted(id));
+    // Per-server TLS (custom CA / mTLS client cert) → an SSRF-preserving dispatcher, for http/sse only.
+    let dispatcher: import('undici').Dispatcher | undefined;
+    if (server.transport !== 'stdio') {
+      const tls = await this.d.repos.servers.getTls(id);
+      if (tls.ca || tls.cert || tls.keyEncrypted) {
+        dispatcher = this.d.ssrf.dispatcherFor({
+          ca: tls.ca || undefined,
+          cert: tls.cert || undefined,
+          key: tls.keyEncrypted ? this.d.encryptor.decrypt(tls.keyEncrypted) : undefined,
+        });
+      }
+    }
+    await this.d.upstream.connect(server, authPlain, dispatcher);
+  }
+
+  private readonly sessionReconnects = new Map<string, Promise<void>>();
+  /** Clients torn down because their upstream session expired — see withSessionRetry. */
+  private readonly sessionRetired = new WeakSet<object>();
+
+  /**
+   * Run an upstream call, and if the upstream rejected our Streamable HTTP session (it expired, or the upstream
+   * restarted), re-initialize ONCE and retry. The MCP spec requires the client to start a new session here;
+   * without it the cached connection stays dead and every tool on that server fails until a manual reconnect.
+   * Only the upstream call is retried — pre/post plugin hooks (approval gate, DLP) are not re-run.
+   */
+  private async withSessionRetry<T>(serverId: string, op: () => Promise<T>): Promise<T> {
+    const before = this.d.upstream.getClient(serverId);
+    try {
+      return await op();
+    } catch (err) {
+      // A sibling call that hit the dead session first may already have replaced the client, closing this call's
+      // transport under it: that surfaces as ConnectionClosed instead of the session error. Safe to retry — the
+      // request rode a session the upstream was rejecting, so it never executed.
+      const retiredUnderUs = before !== undefined && this.sessionRetired.has(before) && isConnectionClosed(err);
+      if (!isExpiredSession(err) && !retiredUnderUs) throw err;
+      // Parallel calls fail together on a dead session: share one reconnect, and skip it entirely when another
+      // caller already replaced the client — reconnecting again would tear down that fresh session mid-flight.
+      if (this.d.upstream.getClient(serverId) === before) {
+        let pending = this.sessionReconnects.get(serverId);
+        if (!pending) {
+          pending = (async () => {
+            const server = await this.d.repos.servers.getById(serverId);
+            if (!server?.enabled) throw err;
+            this.d.logstore.add('warn', `Upstream session for "${server.name}" expired; reconnecting`, { id: serverId });
+            if (before) this.sessionRetired.add(before);
+            await this.connectUpstream(server);
+          })().finally(() => this.sessionReconnects.delete(serverId));
+          this.sessionReconnects.set(serverId, pending);
+        }
+        await pending;
+      } else {
+        await this.sessionReconnects.get(serverId);
+      }
+      return op();
+    }
   }
 
   private readonly syncLocks = new Map<string, Promise<unknown>>();
@@ -529,6 +590,9 @@ export class RegistryService {
   // ─── Invocation ──────────────────────────────────────────────────────────────────────────────
 
   private async ensureConnected(serverId: string): Promise<void> {
+    // upstream.connect drops the old entry before the new one is up; without this wait a call landing in that
+    // window would start a second, competing connect that closes the fresh session under the retries.
+    await this.sessionReconnects.get(serverId)?.catch(() => {});
     if (this.d.upstream.isConnected(serverId)) return;
     await this.connectAndSync(serverId);
     if (!this.d.upstream.isConnected(serverId)) {
@@ -539,7 +603,7 @@ export class RegistryService {
   async readResourceFrom(serverId: string, uri: string, actor?: AuthUser, vsId?: string): Promise<unknown> {
     await this.ensureConnected(serverId);
     const uri2 = await this.d.plugins.applyResourcePre(serverId, uri, actor, vsId);
-    let result = await this.d.upstream.readResource(serverId, uri2);
+    let result = await this.withSessionRetry(serverId, () => this.d.upstream.readResource(serverId, uri2));
     result = await this.d.plugins.applyResourcePost(serverId, uri2, result, actor, vsId);
     return result;
   }
@@ -547,7 +611,7 @@ export class RegistryService {
   async getPromptFrom(serverId: string, name: string, args: Record<string, unknown>, actor?: AuthUser, vsId?: string): Promise<unknown> {
     await this.ensureConnected(serverId);
     const args2 = await this.d.plugins.applyPromptPre(serverId, name, args, actor, vsId);
-    let result = await this.d.upstream.getPrompt(serverId, name, args2);
+    let result = await this.withSessionRetry(serverId, () => this.d.upstream.getPrompt(serverId, name, args2));
     result = await this.d.plugins.applyPromptPost(serverId, name, result, actor, vsId);
     return result;
   }
@@ -596,7 +660,8 @@ export class RegistryService {
         const callArgs = await this.d.plugins.applyToolPre(tool.serverId, tool.name, args, actor, vsId);
         try {
           // Carry the caller + file workspace to plugin shims (ignored by remote MCP upstreams).
-          let result = await this.d.upstream.callTool(tool.serverId, tool.name, callArgs, { actor: actor && { id: actor.id, email: actor.email, role: actor.role }, files: ctx?.files });
+          const callCtx = { actor: actor && { id: actor.id, email: actor.email, role: actor.role }, files: ctx?.files };
+          let result = await this.withSessionRetry(tool.serverId, () => this.d.upstream.callTool(tool.serverId, tool.name, callArgs, callCtx));
           // Response hook: plugins may mutate the result.
           result = await this.d.plugins.applyToolPost(tool.serverId, tool.name, result, actor, vsId);
           this.d.metrics.toolCalls.inc({ server: tool.serverId, tool: tool.name });

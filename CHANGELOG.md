@@ -113,6 +113,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/). Versions
   it failed. The one run you most want to open was the one you couldn't. The link is now recorded whether the
   run succeeds or fails.
 
+- 🐛 **A remote MCP server that drops its session no longer takes all its tools down.** Remote servers (GitHub's
+  hosted MCP is the common one) expire the session Kravn opened with them. Kravn kept using the dead session, so
+  every tool on that server failed with `invalid session` until someone reconnected it by hand or restarted the
+  gateway. Kravn now opens a fresh session on its own and retries the call once — the caller just gets the
+  answer. Approval gates and DLP hooks are not re-run for the retry, and an error that isn't about the session
+  is still reported as before.
+
 - 🧩 **Jira can now edit an existing issue — including custom fields, by their display name.** The Jira plugin
   could create, comment and transition, but had no way to change a field on a ticket that already exists. New
   **`jira_update_issue`** closes that: `{"issueKey":"ABC-123","fields":{"Story Points Global":5}}`. You name
@@ -798,7 +805,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/). Versions
   key is encrypted at rest and write-only. The SSRF guard still applies, and server-cert verification stays
   on. Set it under *TLS / mTLS (advanced)* on the server form.
 - 📣 **Disaster recovery & continuity, documented and automatable.** A full DR/BCP runbook
-  ([`DR_BCP.md`](https://github.com/addlayerio/kravn/blob/main/DR_BCP.md) + a [website guide](/guide/dr-bcp))
+  ([`DR_BCP.md`](https://github.com/kravn-ai/kravn-mcp/blob/main/DR_BCP.md) + a [website guide](/guide/dr-bcp))
   covers exactly what to back up (database **and** encryption key, together), per-engine backup/restore
   steps, RPO/RTO guidance, key recovery, and HA — plus an optional **backup CronJob** in the Helm chart
   (`backup.enabled`).
@@ -1144,28 +1151,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/). Versions
 - Accepts SQLAlchemy-style `DATABASE_URL` schemes, with input-validated registry and server forms. (0.1.3,
   0.1.5)
 
-[0.1.64]: https://github.com/addlayerio/kravn/releases/tag/v0.1.64
-[0.1.63]: https://github.com/addlayerio/kravn/releases/tag/v0.1.63
-[0.1.62]: https://github.com/addlayerio/kravn/releases/tag/v0.1.62
-[0.1.61]: https://github.com/addlayerio/kravn/releases/tag/v0.1.61
-[0.1.60]: https://github.com/addlayerio/kravn/releases/tag/v0.1.60
-[0.1.59]: https://github.com/addlayerio/kravn/releases/tag/v0.1.59
-[0.1.58]: https://github.com/addlayerio/kravn/releases/tag/v0.1.58
-[0.1.57]: https://github.com/addlayerio/kravn/releases/tag/v0.1.57
-[0.1.56]: https://github.com/addlayerio/kravn/releases/tag/v0.1.56
-[0.1.55]: https://github.com/addlayerio/kravn/releases/tag/v0.1.55
-[0.1.54]: https://github.com/addlayerio/kravn/releases/tag/v0.1.54
-[0.1.53]: https://github.com/addlayerio/kravn/releases/tag/v0.1.53
-[0.1.52]: https://github.com/addlayerio/kravn/releases/tag/v0.1.52
-[0.1.51]: https://github.com/addlayerio/kravn/releases/tag/v0.1.51
-[0.1.50]: https://github.com/addlayerio/kravn/releases/tag/v0.1.50
-[0.1.49]: https://github.com/addlayerio/kravn/releases/tag/v0.1.49
-[0.1.48]: https://github.com/addlayerio/kravn/releases/tag/v0.1.48
-[0.1.47]: https://github.com/addlayerio/kravn/releases/tag/v0.1.47
-[0.1.46]: https://github.com/addlayerio/kravn/releases/tag/v0.1.46
-[0.1.45]: https://github.com/addlayerio/kravn/releases/tag/v0.1.45
-[0.1.44]: https://github.com/addlayerio/kravn/releases/tag/v0.1.44
-[0.1.43]: https://github.com/addlayerio/kravn/releases/tag/v0.1.43
-[0.1.42]: https://github.com/addlayerio/kravn/releases/tag/v0.1.42
-[0.1.41]: https://github.com/addlayerio/kravn/releases/tag/v0.1.41
-[0.1.40]: https://github.com/addlayerio/kravn/releases/tag/v0.1.40
+[0.1.64]: https://github.com/kravn-ai/kravn-mcp/releases/tag/v0.1.64
+[0.1.63]: https://github.com/kravn-ai/kravn-mcp/releases/tag/v0.1.63
+[0.1.62]: https://github.com/kravn-ai/kravn-mcp/releases/tag/v0.1.62
+[0.1.61]: https://github.com/kravn-ai/kravn-mcp/releases/tag/v0.1.61
+[0.1.60]: https://github.com/kravn-ai/kravn-mcp/releases/tag/v0.1.60
+[0.1.59]: https://github.com/kravn-ai/kravn-mcp/releases/tag/v0.1.59
+[0.1.58]: https://github.com/kravn-ai/kravn-mcp/releases/tag/v0.1.58
+[0.1.57]: https://github.com/kravn-ai/kravn-mcp/releases/tag/v0.1.57
+[0.1.56]: https://github.com/kravn-ai/kravn-mcp/releases/tag/v0.1.56
+[0.1.55]: https://github.com/kravn-ai/kravn-mcp/releases/tag/v0.1.55
+[0.1.54]: https://github.com/kravn-ai/kravn-mcp/releases/tag/v0.1.54
+[0.1.53]: https://github.com/kravn-ai/kravn-mcp/releases/tag/v0.1.53
+[0.1.52]: https://github.com/kravn-ai/kravn-mcp/releases/tag/v0.1.52
+[0.1.51]: https://github.com/kravn-ai/kravn-mcp/releases/tag/v0.1.51
+[0.1.50]: https://github.com/kravn-ai/kravn-mcp/releases/tag/v0.1.50
+[0.1.49]: https://github.com/kravn-ai/kravn-mcp/releases/tag/v0.1.49
+[0.1.48]: https://github.com/kravn-ai/kravn-mcp/releases/tag/v0.1.48
+[0.1.47]: https://github.com/kravn-ai/kravn-mcp/releases/tag/v0.1.47
+[0.1.46]: https://github.com/kravn-ai/kravn-mcp/releases/tag/v0.1.46
+[0.1.45]: https://github.com/kravn-ai/kravn-mcp/releases/tag/v0.1.45
+[0.1.44]: https://github.com/kravn-ai/kravn-mcp/releases/tag/v0.1.44
+[0.1.43]: https://github.com/kravn-ai/kravn-mcp/releases/tag/v0.1.43
+[0.1.42]: https://github.com/kravn-ai/kravn-mcp/releases/tag/v0.1.42
+[0.1.41]: https://github.com/kravn-ai/kravn-mcp/releases/tag/v0.1.41
+[0.1.40]: https://github.com/kravn-ai/kravn-mcp/releases/tag/v0.1.40
