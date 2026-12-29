@@ -177,6 +177,8 @@ export default defineConfig({
   themeConfig: {
     logo: '/logo.svg',
     siteTitle: 'Kravn',
+    // The home page is the platform's site (kravn-corporate), so it needs a full load.
+    logoLink: { link: 'https://kravn.ai/', target: '_self' },
 
     nav: [
       { text: 'Why Kravn', link: '/guide/what-is-kravn', activeMatch: '/guide/what-is-kravn' },
