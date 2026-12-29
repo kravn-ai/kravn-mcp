@@ -94,4 +94,4 @@ identity and governance, on our own infrastructure,"* that focus is the point.
 - [Get started](/guide/getting-started) — running in one command
 - [Security & compliance](/guide/security) — the governance and licensing detail
 - [Frequently asked questions](/faq)
-- [Source on GitHub](https://github.com/addlayerio/kravn)
+- [Source on GitHub](https://github.com/kravn-ai/kravn-mcp)

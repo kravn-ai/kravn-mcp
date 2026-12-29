@@ -2,7 +2,7 @@
 
 Kravn was born in the compliance world, and it shows in the defaults. This page summarizes the posture
 that makes it safe to run inside a regulated network. Every security-relevant release is documented in the
-[changelog](https://github.com/addlayerio/kravn/blob/main/SECURITY.md).
+[changelog](https://github.com/kravn-ai/kravn-mcp/blob/main/SECURITY.md).
 
 ## No data leaves your perimeter
 
@@ -128,7 +128,7 @@ persistence layer.
 Kravn is **source-available** under the Business Source License 1.1 (BSL 1.1), which converts to Apache
 2.0 over time. You can read the source, run it, and audit it — which is exactly what a compliance team
 needs to trust a piece of infrastructure. See the
-[LICENSE](https://github.com/addlayerio/kravn/blob/main/LICENSE).
+[LICENSE](https://github.com/kravn-ai/kravn-mcp/blob/main/LICENSE).
 
 ::: warning Reporting a vulnerability
 Found a security issue? Please report it responsibly via the repository's security policy rather than a
@@ -138,4 +138,4 @@ public issue.
 ---
 
 Back to the [Quickstart](/guide/getting-started), or browse the source on
-[GitHub](https://github.com/addlayerio/kravn).
+[GitHub](https://github.com/kravn-ai/kravn-mcp).

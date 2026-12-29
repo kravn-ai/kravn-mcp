@@ -179,7 +179,7 @@ docker pull ghcr.io/addlayerio/kravn:latest && docker compose up -d
 ```
 
 Database migrations are applied automatically on the new version's first boot. Every release is recorded
-in the [changelog](https://github.com/addlayerio/kravn/blob/main/SECURITY.md).
+in the [changelog](https://github.com/kravn-ai/kravn-mcp/blob/main/SECURITY.md).
 
 ---
 

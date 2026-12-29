@@ -7,7 +7,7 @@ description: How to back up and restore Kravn, protect the encryption key, and r
 
 Kravn is built to fit a regulated organization's continuity requirements. This page is the summary; the
 full, step-by-step runbook lives in
-[`DR_BCP.md`](https://github.com/addlayerio/kravn/blob/main/DR_BCP.md) in the repository.
+[`DR_BCP.md`](https://github.com/kravn-ai/kravn-mcp/blob/main/DR_BCP.md) in the repository.
 
 ::: tip The one rule
 A backup you have never restored is not a backup. Test the restore end-to-end on a schedule.
@@ -46,4 +46,4 @@ Redis-protocol endpoint), and a stable `KRAVN_SECRET`, so the rate-limiter and l
 Kravn is stateless beyond the database + key, so pods come up in seconds and spread across zones.
 
 See the full runbook — including per-engine backup commands, the CronJob values, RPO/RTO guidance and the
-continuity checklist — in [`DR_BCP.md`](https://github.com/addlayerio/kravn/blob/main/DR_BCP.md).
+continuity checklist — in [`DR_BCP.md`](https://github.com/kravn-ai/kravn-mcp/blob/main/DR_BCP.md).

@@ -90,7 +90,7 @@ Several plugins exist specifically to shrink what reaches the model — lower co
 
 The plugin contract lives in `@kravn/plugin-sdk`. A plugin is a plain object (the default export of an ES
 module) with a `manifest` and either a `server` (for `mcp-server`) or `hooks` (for `hook`). See
-[PLUGINS.md](https://github.com/addlayerio/kravn/blob/main/PLUGINS.md) in the repository for the full
+[PLUGINS.md](https://github.com/kravn-ai/kravn-mcp/blob/main/PLUGINS.md) in the repository for the full
 guide.
 
 ---
