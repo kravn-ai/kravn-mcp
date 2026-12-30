@@ -634,6 +634,9 @@ impl Plugins {
             .plugin(kind)
             .zip(state.server(kind))
             .with_context(|| format!("plugin server '{kind}' is not available"))?;
+        if server_id == default_id(kind) && !plugin.enabled {
+            bail!("plugin server '{kind}' is disabled");
+        }
         let mut config = self.instance_config(server_id).await?;
         // La instancia que crea Kravn usa la configuración del plugin mientras no tenga una propia. Una
         // creada por alguien, no: usaría credenciales que nadie le dio.
@@ -1077,6 +1080,11 @@ mod tests {
             let (shown, set) = plugins.show_instance("a", "otra").await.unwrap();
             assert_eq!(json!([shown, set]), json!([{ "key": "" }, { "key": true }]));
             assert!(!plugins.list().to_string().contains("del-tipo"));
+
+            // Apagado, el suyo no anda. El que creó alguien se prende y se apaga por separado.
+            plugins.enable("a", false).await.unwrap();
+            assert!(plugins.instance("a", "plg_a").await.is_err());
+            assert!(plugins.instance("a", "otra").await.is_ok());
         }
     }
 

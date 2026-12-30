@@ -38,7 +38,7 @@ async fn list(State(app): State<App>, session: Session) -> Result<Json<Value>, A
 async fn rescan(State(app): State<App>, session: Session) -> Result<Json<Value>, ApiError> {
     session.require("settings.write")?;
     app.plugins.scan().await?;
-    app.registry.plugins_changed();
+    app.registry.plugins_changed().await?;
     Ok(Json(app.plugins.list()))
 }
 
@@ -51,7 +51,7 @@ async fn import(
     let request: ImportPlugin = body.parse(&IMPORT_PLUGIN)?;
     let plugin = app.plugins.import(&request.source).await;
     let plugin = plugin.map_err(failed("import_failed"))?;
-    app.registry.plugins_changed();
+    app.registry.plugins_changed().await?;
     Ok((StatusCode::CREATED, Json(json!({ "plugin": plugin }))))
 }
 
@@ -70,7 +70,7 @@ async fn update(
     if let Some(enabled) = request.enabled {
         app.plugins.enable(&id, enabled).await.map_err(&failed)?;
     }
-    app.registry.plugins_changed();
+    app.registry.plugins_changed().await?;
     Ok(Json(app.plugins.list()))
 }
 
@@ -82,7 +82,7 @@ async fn remove(
     session.require("settings.write")?;
     let done = app.plugins.remove(&id).await;
     done.map_err(failed("remove_failed"))?;
-    app.registry.plugins_changed();
+    app.registry.plugins_changed().await?;
     Ok(StatusCode::NO_CONTENT)
 }
 

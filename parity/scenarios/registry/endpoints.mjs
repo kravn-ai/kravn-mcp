@@ -1,5 +1,6 @@
 // Los endpoints MCP desde los dos lados: quien administra los arma, y un cliente los usa con lo que le toca.
 import { remote } from '../../remote.mjs';
+import { settled, withoutPython } from '../../python.mjs';
 
 export default async () => {
   const mcp = await remote();
@@ -14,23 +15,25 @@ export default async () => {
     api(`cuenta de ${name}`, 'POST', '/api/users', { email: `${name}@example.com`, password: 'clave-larga-1' }, { save: { [`id_${name}`]: (r) => r.user.id } }),
     { name: `entra ${name}`, method: 'POST', path: '/api/auth/login', body: { email: `${name}@example.com`, password: 'clave-larga-1' }, save: { [name]: (r) => r.token } },
   ];
+  // El TS guarda un rato la lista que leyó, aunque sea la de antes de sincronizar.
+  const full = (body) => !body.endsWith(':[]}');
   const at = '/endpoints/ventas-y-mas/mcp';
   const change = (name, body) => api(name, 'PATCH', '/api/mcp-endpoints/{endpoint}', body);
 
   return {
     stop: mcp.stop,
     view: ({ status, headers, body }) => ({
-      status, body: body.replaceAll(mcp.url, '<remoto>').replace(/_[0-9a-f]{32}/g, '_<id>').replace(/127\.0\.0\.1:\d+/g, '<gateway>'),
+      status, body: settled(body).replaceAll(mcp.url, '<remoto>').replace(/_[0-9a-f]{32}/g, '_<id>').replace(/127\.0\.0\.1:\d+/g, '<gateway>'),
       headers: Object.fromEntries(Object.entries(headers).map(([k, v]) => [k, v.replace(/127\.0\.0\.1:\d+/g, '<gateway>')])),
     }),
     steps: [
       { name: 'alta', method: 'POST', path: '/api/setup', body: { email: 'ana@example.com', password: 'clave-larga-1' }, save: { ana: (r) => r.token } },
-      api('sin el intérprete', 'PATCH', '/api/plugins/kravn-code-interpreter', { enabled: false }),
+      ...withoutPython,
       api('permitir la red interna', 'PUT', '/api/settings', { security: { ssrfAllowPrivateNetworks: true } }),
       ...account('beto'), ...account('caro'),
       api('equipo', 'POST', '/api/teams', { name: 'Ventas' }, { save: { equipo: (r) => r.team.id } }), api('beto en el equipo', 'POST', '/api/teams/{equipo}/members', { userId: '{id_beto}' }),
       api('servidor', 'POST', '/api/servers', { name: 'Remoto', transport: 'streamable-http', url: mcp.url }, { save: { servidor: (r) => r.server.id } }), api('sincronizar', 'POST', '/api/servers/{servidor}/sync'),
-      get('herramientas', '/api/tools', { save: { tools: ids('tools'), eco: (r) => r.tools.find((t) => t.name === 'eco')?.id } }), get('recursos', '/api/resources', { save: { resources: ids('resources') } }), get('prompts', '/api/prompts', { save: { prompts: ids('prompts') } }),
+      get('herramientas', '/api/tools', { until: full, save: { tools: ids('tools'), eco: (r) => r.tools.find((t) => t.name === 'eco')?.id } }), get('recursos', '/api/resources', { until: full, save: { resources: ids('resources') } }), get('prompts', '/api/prompts', { until: full, save: { prompts: ids('prompts') } }),
       api('prompt propio', 'POST', '/api/local-prompts', { name: 'propio', template: 'Hola {{ quien }}, {{ tono }}', arguments: [{ name: 'quien', required: true }] }, { save: { propio: (r) => r.localPrompt.id } }),
       api('endpoint sin nombre', 'POST', '/api/mcp-endpoints', {}),
       api('endpoint', 'POST', '/api/mcp-endpoints', { name: 'Ventas y más', toolIds: ['{tools}'], resourceIds: ['{resources}'], promptIds: ['{prompts}', '{propio}'], access: 'restricted', allowedTeams: ['{equipo}'] }, { save: { endpoint: (r) => r.mcpEndpoint.id } }),

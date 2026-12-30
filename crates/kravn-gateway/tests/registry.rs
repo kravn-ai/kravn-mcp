@@ -283,3 +283,34 @@ async fn only_an_admin_runs_programs_and_only_where_it_is_allowed() {
         assert_eq!(refused.error(), "stdio_disabled");
     }
 }
+
+#[tokio::test]
+async fn a_plugin_turned_off_stops_working_before_the_answer() {
+    for k in boot(&[]).await {
+        let ana = k.setup().await;
+        let turn = |on: bool| {
+            let path = "/api/plugins/kravn-code-interpreter";
+            let body = json!({ "enabled": on });
+            k.call(Method::PATCH, path, &ana, Some(body))
+        };
+        turn(true).await;
+        let mut python = None;
+        for _ in 0..200 {
+            let tools = k.get("/api/tools", &ana).await.body;
+            let mut tools = tools["tools"].as_array().unwrap().iter();
+            let found = tools.find(|t| t["name"] == "kravn_run_python");
+            python = found.map(|t| t["id"].as_str().unwrap().to_owned());
+            if python.is_some() {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+        let path = format!("/api/tools/{}/invoke", python.expect("está la herramienta"));
+
+        assert_eq!(turn(false).await.status, StatusCode::OK);
+        let body = json!({ "arguments": { "code": "print(1)" } });
+        let answer = k.call(Method::POST, &path, &ana, Some(body)).await;
+        assert_eq!(answer.status, StatusCode::BAD_REQUEST, "{}", answer.body);
+        assert_eq!(answer.error(), "invoke_failed");
+    }
+}
