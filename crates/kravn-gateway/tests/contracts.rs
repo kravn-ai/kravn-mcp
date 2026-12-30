@@ -1,6 +1,6 @@
 //! Compara el validador con respuestas reales de zod. Se regeneran con `parity/vectors/contracts.mjs`.
 
-use kravn_gateway::contracts::{auth, chat, llm, registry, schema::Issues, settings, sso, users};
+use kravn_gateway::contracts::{a2a, auth, chat, llm, registry, schema::Issues, settings, sso, users};
 use serde_json::{Map, Value};
 
 /// Devuelve los textos largos que el generador guardó como `{"$repeat": n}`.
@@ -51,6 +51,12 @@ fn parse(schema: &str, input: Option<&Value>) -> Result<Value, Issues> {
         "memory" => chat::MEMORY.parse(input),
         "createAgent" => chat::CREATE_AGENT.parse(input),
         "updateAgent" => chat::UPDATE_AGENT.parse(input),
+        "message" => chat::POST_MESSAGE.parse(input),
+        "testAutomation" => chat::TEST_AUTOMATION.parse(input),
+        "a2aSend" => a2a::SEND.parse(input),
+        "a2aQuery" => a2a::TASK_QUERY.parse(input),
+        "a2aId" => a2a::TASK_ID.parse(input),
+        "a2aPush" => a2a::SET_PUSH.parse(input),
         "updateAuthConfig" => sso::UPDATE_AUTH_CONFIG.parse(input),
         "importSamlMetadata" => sso::IMPORT_METADATA.parse(input),
         "createServer" => registry::CREATE_SERVER.parse(input),

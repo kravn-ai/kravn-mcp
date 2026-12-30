@@ -130,6 +130,18 @@ const cases = {
   updatePlugin: [...bad, {}, { enabled: 'si', config: [] }, { enabled: true, config: { b: 1, a: { c: null } } }],
   importPlugin: [...bad, {}, { id: 'a', source: '' }, { id: 'Con Espacio', source: 'x' }, { id: 'mi-plugin', source: 'x', otro: 1 }, { id: long(65), source: 1 }, { id: '-a', source: 'x' }],
   updateChain: [...bad, {}, { steps: [] }, { steps: [{ pluginId: 'a', enabled: true, x: 1 }] }, { steps: [{ pluginId: '', enabled: 1 }, {}] }],
+  message: [...bad, {}, { content: '' }, { content: 'hola' }, { content: 'hola', attachmentIds: ['a'], otro: 1 }, { content: 1, attachmentIds: [2, 'x'] }, { content: long(100_001), attachmentIds: null }],
+  testAutomation: [...bad, {}, { payload: null }, { payload: [1], dryRun: false }, { dryRun: 'no', otro: 1 }],
+  a2aSend: [
+    ...bad, {}, { message: {} }, { message: { parts: [] } }, { message: { parts: [{ kind: 'text', text: 'hola', otro: 1 }] } },
+    { message: { role: 'system', parts: [{ kind: '' }, {}, 'x'], messageId: long(192), taskId: long(65), contextId: long(65), kind: 'task', metadata: [] } },
+    { message: { role: 'agent', parts: [{ kind: 'raro' }], messageId: 'm', taskId: 't', contextId: 'c', kind: 'message', metadata: { a: 1 } }, configuration: { blocking: false, acceptedOutputModes: ['text/plain'], historyLength: 3, pushNotificationConfig: { id: 'p', url: 'https://a.co/b', token: 't', authentication: { schemes: ['Bearer'], credentials: 'c' } } }, metadata: { b: null }, otro: 1 },
+    { message: { parts: [{ kind: 'text' }] }, configuration: { blocking: 'no', acceptedOutputModes: 'x', historyLength: 1001, pushNotificationConfig: { id: long(65), url: 'nada', token: long(4097), authentication: { schemes: [1] } } }, metadata: 'x' },
+    { message: { parts: [{ kind: 'text' }] }, configuration: { historyLength: 1.5, pushNotificationConfig: {} } },
+  ],
+  a2aQuery: [...bad, {}, { id: '' }, { id: 'a', historyLength: 0, otro: 1 }, { id: 'a', historyLength: -1 }, { id: 1, historyLength: 'x' }],
+  a2aId: [...bad, {}, { id: '' }, { id: 'a', otro: 1 }],
+  a2aPush: [...bad, {}, { taskId: '', pushNotificationConfig: {} }, { taskId: 'a', pushNotificationConfig: { url: 'http://x.co', otro: 1 } }, { taskId: 'a', pushNotificationConfig: { url: 'javascript:1' } }],
   trace: [...bad, {}, { payload: null }, { payload: { a: 1 }, server: 'a', tool: 'b' }, { server: long(129), tool: 3 }],
 };
 const schemas = {
@@ -147,7 +159,10 @@ const schemas = {
   createServer: c.createServerSchema, updateServer: c.updateServerSchema, createEndpoint: c.upsertMcpEndpointSchema,
   updateEndpoint: c.upsertMcpEndpointSchema.partial(), createPrompt: c.upsertLocalPromptSchema,
   updatePrompt: c.upsertLocalPromptSchema.partial(), previewPrompt: c.previewLocalPromptSchema,
-  updatePlugin: c.updatePluginSchema, importPlugin: c.importPluginSchema, updateChain: c.updatePipelineSchema, trace: c.pipelineTraceSchema,
+  updatePlugin: c.updatePluginSchema, importPlugin: c.importPluginSchema, updateChain: c.updatePipelineSchema,
+  message: c.postChatMessageSchema, testAutomation: c.testAutomationSchema,
+  a2aSend: c.a2aSendParamsSchema, a2aQuery: c.a2aTaskQueryParamsSchema, a2aId: c.a2aTaskIdParamsSchema, a2aPush: c.a2aPushSetParamsSchema,
+  trace: c.pipelineTraceSchema,
   merge: { safeParse: (patch) => {
     try { return { success: true, data: c.mergeSettings(c.defaultSettings(), patch) }; }
     catch (error) { return { success: false, error }; }

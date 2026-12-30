@@ -263,7 +263,7 @@ pub async fn call(app: &App, method: &str, params: &Value, caller: &Caller) -> R
             Ok(show(&work.await?))
         }
         "tasks/get" => {
-            let query: TaskQuery = TASK_QUERY.parse_as(Some(params))?;
+            let query: TaskQuery = TASK_QUERY.parse_as(given(params))?;
             let mut task = own(app, &query.id, user).await?;
             if let Some(last) = query.history_length {
                 let extra = task.history.len().saturating_sub(last);
@@ -273,7 +273,7 @@ pub async fn call(app: &App, method: &str, params: &Value, caller: &Caller) -> R
         }
         "tasks/cancel" => cancel(app, params, caller).await,
         "tasks/pushNotificationConfig/set" => {
-            let set: SetPush = SET_PUSH.parse_as(Some(params))?;
+            let set: SetPush = SET_PUSH.parse_as(given(params))?;
             let task = own(app, &set.task_id, user).await?;
             let push = &set.push_notification_config;
             let id = notify_to(app, &task.id, push).await?;
@@ -353,12 +353,17 @@ fn is_paused(state: &str) -> bool {
     is_over(state) || matches!(state, "input-required" | "auth-required")
 }
 
+/// Los datos de un pedido, si los trajo.
+fn given(params: &Value) -> Option<&Value> {
+    Some(params).filter(|params| !params.is_null())
+}
+
 fn id_of(params: &Value) -> String {
     params["id"].as_str().unwrap_or_default().to_owned()
 }
 
 fn task_id(params: &Value) -> Reply<String> {
-    let params = TASK_ID.parse(Some(params))?;
+    let params = TASK_ID.parse(given(params))?;
     Ok(id_of(&params))
 }
 
@@ -420,7 +425,7 @@ struct Job {
 
 /// Anota el encargo, y dice si quien lo hizo espera el resultado.
 async fn accept(app: &App, params: &Value, caller: &Caller) -> Reply<(Job, bool)> {
-    let params: Send = SEND.parse_as(Some(params))?;
+    let params: Send = SEND.parse_as(given(params))?;
     let skill = skill(app, &params, &caller.user).await?;
     let id = new_id();
     let input = json!({

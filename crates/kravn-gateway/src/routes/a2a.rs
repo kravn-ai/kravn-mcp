@@ -75,7 +75,9 @@ async fn call(
         let error = ApiError::forbidden("forbidden", message);
         return refuse(error, scope_challenge(message));
     }
-    let mut body = body.value.unwrap_or_default();
+    // Lo que no es un objeto no trae método.
+    let body = body.value.filter(Value::is_object);
+    let mut body = body.unwrap_or_else(|| json!({}));
     let id = body["id"].take();
     let Some(method) = body["method"].as_str().map(str::to_owned) else {
         let failure = Failure::new(INVALID_REQUEST, "Missing JSON-RPC method.");
