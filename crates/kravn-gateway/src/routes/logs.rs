@@ -4,18 +4,16 @@ use crate::auth::guard::Session;
 use crate::auth::jwt::{Scope, Subject};
 use crate::contracts::permissions::{permission_matches, permissions_for_role};
 use crate::db::{tokens, users};
-use crate::http::{error::ApiError, query::Query, Json};
+use crate::http::{error::ApiError, query::Query, sse, Json};
 use crate::logstore::Entry;
 use crate::services::App;
 use axum::extract::State;
-use axum::http::{header, HeaderValue};
-use axum::response::sse::{Event, KeepAlive, Sse};
-use axum::response::{IntoResponse, Response};
+use axum::response::sse::{Event, KeepAlive};
+use axum::response::Response;
 use axum::routing::{get, post};
 use axum::Router;
 use futures_util::{stream, Stream, StreamExt};
 use serde_json::{json, Value};
-use std::convert::Infallible;
 use std::time::Duration;
 use tokio::sync::broadcast::error::RecvError;
 
@@ -92,20 +90,13 @@ async fn live(State(app): State<App>, query: Query) -> Result<Response, ApiError
     let viewer = viewer(&app, ticket)
         .await?
         .ok_or_else(|| ApiError::unauthorized("unauthenticated", "Authentication required."))?;
-    let keep_alive = KeepAlive::new()
+    let heartbeat = KeepAlive::new()
         .interval(RECHECK)
         .event(Event::default().event("keepalive").data("{}"));
-    let mut res = Sse::new(entries(&app, viewer))
-        .keep_alive(keep_alive)
-        .into_response();
-    let headers = res.headers_mut();
-    let no_cache = HeaderValue::from_static("no-cache, no-transform");
-    headers.insert(header::CACHE_CONTROL, no_cache);
-    headers.insert("x-accel-buffering", HeaderValue::from_static("no"));
-    Ok(res)
+    Ok(sse::stream(entries(&app, viewer), Some(heartbeat)))
 }
 
-fn entries(app: &App, viewer: String) -> impl Stream<Item = Result<Event, Infallible>> {
+fn entries(app: &App, viewer: String) -> impl Stream<Item = Event> {
     let (past, live) = app.logs.follow(100);
     let live = stream::unfold(live, |mut live| async move {
         loop {
@@ -117,7 +108,7 @@ fn entries(app: &App, viewer: String) -> impl Stream<Item = Result<Event, Infall
             }
         }
     });
-    let event = |entry: Entry| Ok(Event::default().data(json!(entry).to_string()));
+    let event = |entry: Entry| Event::default().data(json!(entry).to_string());
     stream::iter(past)
         .chain(live)
         .map(event)

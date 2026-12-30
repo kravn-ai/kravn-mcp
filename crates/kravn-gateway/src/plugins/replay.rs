@@ -16,6 +16,16 @@ pub struct Replay {
     pending: Mutex<Vec<Value>>,
 }
 
+impl Replay {
+    /// Un host sin respuestas, a una hora dada.
+    pub fn at(now: i64) -> Self {
+        Self {
+            now: OffsetDateTime::from_unix_timestamp(now).unwrap(),
+            pending: Mutex::default(),
+        }
+    }
+}
+
 #[async_trait]
 impl Host for Replay {
     async fn send(&self, request: Request) -> Result<Reply> {
@@ -38,6 +48,9 @@ impl Host for Replay {
             body: BASE64_STANDARD.decode(reply["body"].as_str().unwrap())?,
             ..Reply::default()
         };
+        if request.truncate {
+            out.body.truncate(request.max_bytes);
+        }
         if out.body.len() > request.max_bytes {
             bail!("the response is larger than {} bytes", request.max_bytes);
         }

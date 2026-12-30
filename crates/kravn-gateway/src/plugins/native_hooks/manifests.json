@@ -1,0 +1,358 @@
+[
+  [
+    {
+      "id": "secrets-redactor",
+      "name": "Secrets Redactor",
+      "version": "0.1.0",
+      "type": "hook",
+      "description": "Detects secrets (private keys, AWS/GitHub/Slack/Stripe/Google keys, JWTs, bearer tokens, credentials in URLs) in tool/resource/prompt results and replaces them so they never reach the model.",
+      "author": "Kravn",
+      "priority": 10,
+      "configSchema": {
+        "type": "object",
+        "properties": {
+          "placeholder": {
+            "type": "string",
+            "title": "Replacement text",
+            "default": "[REDACTED_SECRET]"
+          },
+          "detectHighEntropy": {
+            "type": "boolean",
+            "title": "Also flag long high-entropy strings (may increase false positives)"
+          },
+          "extraPatterns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "title": "Extra regex patterns to redact (run on untrusted content — avoid catastrophic backtracking)"
+          }
+        }
+      }
+    },
+    [
+      "onToolResult",
+      "onResourceResult",
+      "onPromptResult"
+    ]
+  ],
+  [
+    {
+      "id": "content-safety",
+      "name": "Content Safety Filter",
+      "version": "0.1.0",
+      "type": "hook",
+      "description": "Flags self-harm, violence and hate content in results and, per config, redacts or annotates it — and can block a tool CALL whose arguments contain such content. Lexicon-based (fully configurable); for production-grade moderation pair it with a classifier/LLM moderation endpoint.",
+      "author": "Kravn",
+      "priority": 20,
+      "configSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "redact",
+              "annotate"
+            ],
+            "title": "Action on results",
+            "default": "redact"
+          },
+          "placeholder": {
+            "type": "string",
+            "title": "Redaction text",
+            "default": "[REMOVED: unsafe content]"
+          },
+          "blockRequests": {
+            "type": "boolean",
+            "title": "Block a tool call whose arguments are flagged"
+          },
+          "selfHarmTerms": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "title": "Self-harm terms (overrides defaults)"
+          },
+          "violenceTerms": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "title": "Violence terms (overrides defaults)"
+          },
+          "hateTerms": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "title": "Hate terms (overrides defaults)"
+          }
+        }
+      }
+    },
+    [
+      "onToolCall",
+      "onToolResult",
+      "onResourceResult",
+      "onPromptResult"
+    ]
+  ],
+  [
+    {
+      "id": "deny-list-filter",
+      "name": "Deny List Filter",
+      "version": "0.1.0",
+      "type": "hook",
+      "description": "Blocks requests and/or redacts results that match a configurable deny list. Each entry is a plain phrase (case-insensitive) or a /regex/flags. Blocks the call on the request side (deny) and replaces matches on the result side.",
+      "author": "Kravn",
+      "priority": 15,
+      "configSchema": {
+        "type": "object",
+        "properties": {
+          "patterns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "title": "Deny patterns (phrase or /regex/flags) — regexes run on untrusted content, avoid catastrophic backtracking"
+          },
+          "placeholder": {
+            "type": "string",
+            "title": "Replacement for matches in results",
+            "default": "[BLOCKED]"
+          },
+          "denyMessage": {
+            "type": "string",
+            "title": "Message when a request is blocked",
+            "default": "Request blocked by deny-list policy."
+          },
+          "skipRequests": {
+            "type": "boolean",
+            "title": "Do not block requests (results only)"
+          },
+          "skipResults": {
+            "type": "boolean",
+            "title": "Do not redact results (requests only)"
+          }
+        }
+      }
+    },
+    [
+      "onToolCall",
+      "onResourceRead",
+      "onPromptGet",
+      "onToolResult",
+      "onResourceResult",
+      "onPromptResult"
+    ]
+  ],
+  [
+    {
+      "id": "html-to-markdown",
+      "name": "HTML → Markdown",
+      "version": "0.1.0",
+      "type": "hook",
+      "description": "Converts HTML content in resource/tool results to Markdown — cleaner and far fewer tokens for the model than raw HTML. Handles headings, links, images, lists, bold/italic, code, blockquotes; strips the rest.",
+      "author": "Kravn",
+      "priority": 60,
+      "configSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    [
+      "onResourceResult",
+      "onToolResult"
+    ]
+  ],
+  [
+    {
+      "id": "safe-html",
+      "name": "SafeHTML Sanitizer",
+      "version": "0.1.0",
+      "type": "hook",
+      "description": "Best-effort HTML sanitisation of results: removes common XSS vectors (script/style/iframe/object tags, most on* handlers, javascript:/vbscript:/data: URLs, CSS expression). Regex-based, so NOT complete — never rely on it as the only defence; keep a real DOM sanitizer (e.g. DOMPurify) at the render layer. Optional text-only mode strips all markup.",
+      "author": "Kravn",
+      "priority": 50,
+      "configSchema": {
+        "type": "object",
+        "properties": {
+          "textOnly": {
+            "type": "boolean",
+            "title": "Strip all HTML to plain text"
+          }
+        }
+      }
+    },
+    [
+      "onResourceResult",
+      "onToolResult"
+    ]
+  ],
+  [
+    {
+      "id": "toon-encoder",
+      "name": "TOON Encoder",
+      "version": "0.1.0",
+      "type": "hook",
+      "description": "Re-encodes JSON tool results as TOON (Token-Oriented Object Notation) — a compact, tabular, LLM-friendly format that cuts 30–70% of tokens for uniform arrays of objects. Best placed LAST in the chain (after redaction/sanitization). Only converts results large enough to benefit.",
+      "author": "Kravn",
+      "priority": 90,
+      "configSchema": {
+        "type": "object",
+        "properties": {
+          "minItems": {
+            "type": "number",
+            "title": "Minimum array length to convert",
+            "default": 3
+          }
+        }
+      }
+    },
+    [
+      "onToolResult"
+    ]
+  ],
+  [
+    {
+      "id": "prompt-injection-guard",
+      "name": "Prompt-Injection Guard",
+      "version": "0.1.0",
+      "type": "hook",
+      "description": "Defends against MCP prompt-injection / tool-poisoning. On results (onToolResult/Resource/Prompt) it strips invisible/bidi/tag unicode and — per config — redacts injected phrases (\"ignore previous instructions\", role-tag spoofing, exfiltration directives), prepends a warning, and/or fences the output as untrusted. Add it to the onListTools junction to also scan tool DEFINITIONS at advertise time: it scrubs hidden unicode, redacts/annotates poisoned descriptions, and flags name-shadowing across servers. Heuristic (pattern-based); defense-in-depth, not a guarantee.",
+      "author": "Kravn",
+      "priority": 5,
+      "configSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "redact",
+              "annotate"
+            ],
+            "title": "Action on a match",
+            "default": "redact"
+          },
+          "placeholder": {
+            "type": "string",
+            "title": "Redaction text",
+            "default": "[removed: possible prompt injection]"
+          },
+          "wrapUntrusted": {
+            "type": "boolean",
+            "title": "Also fence tool output as untrusted data"
+          },
+          "extraPatterns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "title": "Extra regex patterns (run on untrusted content — avoid catastrophic backtracking)"
+          }
+        }
+      }
+    },
+    [
+      "onListTools",
+      "onToolResult",
+      "onResourceResult",
+      "onPromptResult"
+    ]
+  ],
+  [
+    {
+      "id": "audit-logger",
+      "name": "Audit / Compliance Logger",
+      "version": "0.1.0",
+      "type": "hook",
+      "description": "Writes a tamper-evident (hash-chained) audit record for every tool call — actor, virtual server, tool, a clipped/redacted preview of arguments and result, timestamp — to the Logs view. Compliance trail for regulated deployments. Durable store + SIEM export are a follow-up.",
+      "author": "Kravn",
+      "priority": 1,
+      "configSchema": {
+        "type": "object",
+        "properties": {
+          "logArguments": {
+            "type": "boolean",
+            "title": "Include a clipped preview of arguments",
+            "default": true
+          },
+          "logResults": {
+            "type": "boolean",
+            "title": "Include a clipped preview of the result",
+            "default": true
+          },
+          "previewChars": {
+            "type": "number",
+            "title": "Max preview length",
+            "default": 200
+          }
+        }
+      }
+    },
+    [
+      "onToolCall",
+      "onToolResult"
+    ]
+  ],
+  [
+    {
+      "id": "pii-tokenizer",
+      "name": "PII Tokenizer",
+      "version": "0.1.0",
+      "type": "hook",
+      "description": "Detects PII (emails, IPs, IBANs [mod-97], credit cards [Luhn], Argentina CBU + CUIT/CUIL [check-digit], phone numbers) and replaces each with a stable deterministic token (⟦EMAIL_ab12⟧) so the model reasons consistently without seeing the real value. Bank/tax-id detectors are checksum-validated to limit false positives. Add it to Tool/Resource Post-Invoke to scrub tool RESULTS, and/or to the Chat Input junction to scrub what an end-user TYPES before it reaches the LLM (the user still sees their original text). Reversible restore-to-user (never to the model) is a follow-up.",
+      "author": "Kravn",
+      "priority": 12,
+      "configSchema": {
+        "type": "object",
+        "properties": {
+          "salt": {
+            "type": "string",
+            "title": "Token salt (optional — defaults to the deployment secret; keeps tokens stable + unguessable)"
+          },
+          "email": {
+            "type": "boolean",
+            "title": "Tokenize emails",
+            "default": true
+          },
+          "ip": {
+            "type": "boolean",
+            "title": "Tokenize IP addresses",
+            "default": true
+          },
+          "iban": {
+            "type": "boolean",
+            "title": "Tokenize IBANs (mod-97 checked)",
+            "default": true
+          },
+          "card": {
+            "type": "boolean",
+            "title": "Tokenize credit-card numbers (Luhn-valid)",
+            "default": true
+          },
+          "cbu": {
+            "type": "boolean",
+            "title": "Tokenize Argentina CBU bank accounts (check-digit)",
+            "default": true
+          },
+          "cuit": {
+            "type": "boolean",
+            "title": "Tokenize Argentina CUIT/CUIL tax ids (check-digit)",
+            "default": true
+          },
+          "phone": {
+            "type": "boolean",
+            "title": "Tokenize phone numbers",
+            "default": true
+          }
+        }
+      }
+    },
+    [
+      "onToolResult",
+      "onResourceResult",
+      "onChatInput"
+    ]
+  ]
+]

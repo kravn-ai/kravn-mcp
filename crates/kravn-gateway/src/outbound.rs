@@ -159,6 +159,16 @@ impl Outbound {
         Ok(url)
     }
 
+    /// ¿Está afuera de la red interna? Lo que un servidor de afuera pide visitar no puede ser algo de adentro.
+    pub async fn is_public(&self, url: &Url) -> bool {
+        let rules = self.rules(true);
+        rules.check(url).is_ok()
+            && match url.domain() {
+                Some(name) => Rules::resolve(&rules, name).await.is_ok(),
+                None => true,
+            }
+    }
+
     /// Empieza un pedido. Quien lo manda le pone el tiempo límite.
     pub fn request(&self, method: Method, url: &str, route: &Route) -> Result<RequestBuilder> {
         let url = self.check(url, route.strict)?;
@@ -230,6 +240,20 @@ pub async fn read(mut res: Response, max: usize) -> Result<Vec<u8>> {
     while let Some(chunk) = res.chunk().await? {
         if body.len() + chunk.len() > max {
             bail!("the response is larger than {max} bytes");
+        }
+        body.extend_from_slice(&chunk);
+    }
+    Ok(body)
+}
+
+/// Lo mismo, pero lo que pasa del tope no se lee y no es una falla.
+pub async fn read_part(mut res: Response, max: usize) -> Result<Vec<u8>> {
+    let mut body = Vec::new();
+    while let Some(chunk) = res.chunk().await? {
+        let left = max - body.len();
+        if chunk.len() >= left {
+            body.extend_from_slice(&chunk[..left]);
+            break;
         }
         body.extend_from_slice(&chunk);
     }
@@ -350,6 +374,29 @@ mod tests {
             .route("/ir", get(move || async move { Redirect::temporary(to) }));
         tokio::spawn(async { axum::serve(listener, routes).await });
         format!("http://localhost:{port}")
+    }
+
+    #[tokio::test]
+    async fn a_long_response_can_be_cut() {
+        let url = server("/").await;
+        for (max, expected) in [(2, "ho"), (4, "hola"), (9, "hola")] {
+            let res = reqwest::get(&url).await.unwrap();
+            assert_eq!(read_part(res, max).await.unwrap(), expected.as_bytes());
+        }
+    }
+
+    #[tokio::test]
+    async fn public_is_decided_by_where_it_leads() {
+        let out = outbound(json!({ "ssrfAllowPrivateNetworks": true })).await;
+        for (url, public) in [
+            ("https://8.8.8.8/", true),
+            ("http://10.0.0.1/", false),
+            ("http://[::1]/", false),
+            ("http://localhost:1/", false),
+            ("http://no-existe.invalid/", false),
+        ] {
+            assert_eq!(out.is_public(&url.parse().unwrap()).await, public, "{url}");
+        }
     }
 
     #[test]

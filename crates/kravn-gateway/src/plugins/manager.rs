@@ -607,9 +607,11 @@ impl Plugins {
     /// Todos los tipos de los que se puede crear una instancia, estén prendidos o no.
     pub fn server_types(&self) -> HashSet<String> {
         let state = self.state();
-        let ids = state.plugins.iter().map(|p| &p.manifest.id);
-        ids.filter(|id| state.server(id).is_some())
-            .cloned()
+        let plugins = state.plugins.iter().map(|p| &p.manifest);
+        // También uno que hoy no carga: si no, se perderían sus instancias con sus credenciales.
+        plugins
+            .filter(|m| m.kind == "mcp-server")
+            .map(|m| m.id.clone())
             .collect()
     }
 

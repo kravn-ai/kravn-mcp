@@ -6,11 +6,10 @@ use crate::contracts::users::{
     AddMember, CreateTeam, TeamAccess, UpdateTeam, ADD_MEMBER, CREATE_TEAM, TEAM_ACCESS,
     UPDATE_TEAM,
 };
-use crate::crypto::slugify;
 use crate::db::catalog::{self, ToolName};
 use crate::db::endpoints::{self, Endpoint};
 use crate::db::teams::{self, Team};
-use crate::db::{users, Store};
+use crate::db::{free_slug, users, Store};
 use crate::http::{body::Payload, error::ApiError, Json};
 use crate::services::App;
 use axum::extract::{Path, State};
@@ -35,21 +34,6 @@ async fn find(db: &Store, id: &str) -> Result<Team, ApiError> {
     team.ok_or_else(|| ApiError::not_found("Team not found."))
 }
 
-/// `datos`, `datos-2`, `datos-3`… hasta uno libre.
-async fn free_slug(db: &Store, name: &str, own_id: Option<&str>) -> anyhow::Result<String> {
-    let base = slugify(name);
-    let mut slug = base.clone();
-    let mut n = 1;
-    while let Some(taken) = teams::by_slug(db, &slug).await? {
-        if Some(taken.id.as_str()) == own_id {
-            break;
-        }
-        n += 1;
-        slug = format!("{base}-{n}");
-    }
-    Ok(slug)
-}
-
 async fn list(State(app): State<App>, session: Session) -> Result<Json<Value>, ApiError> {
     session.require("teams.read")?;
     Ok(Json(json!({ "teams": teams::list(&app.db).await? })))
@@ -62,7 +46,7 @@ async fn create(
 ) -> Result<(StatusCode, Json<Value>), ApiError> {
     session.require("teams.write")?;
     let request: CreateTeam = body.parse(&CREATE_TEAM)?;
-    let slug = free_slug(&app.db, &request.name, None).await?;
+    let slug = free_slug(&app.db, "teams", &request.name, None).await?;
     let team = teams::create(&app.db, &request.name, &slug, &request.description).await?;
     Ok((StatusCode::CREATED, Json(json!({ "team": team }))))
 }
@@ -76,7 +60,7 @@ async fn update(
     session.require("teams.write")?;
     let request: UpdateTeam = body.parse(&UPDATE_TEAM)?;
     let slug = match &request.name {
-        Some(name) => Some(free_slug(&app.db, name, Some(&id)).await?),
+        Some(name) => Some(free_slug(&app.db, "teams", name, Some(&id)).await?),
         None => None,
     };
     teams::update(&app.db, &id, request.name, slug, request.description).await?;

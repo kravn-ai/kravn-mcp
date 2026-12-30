@@ -1,17 +1,26 @@
 //! Arma los servicios que comparten todas las rutas. Espejo de `services.ts`.
 
+use crate::approvals::Approvals;
 use crate::audit::Audit;
+use crate::auth::upstream_oauth::UpstreamOAuth;
 use crate::auth::{jwt::Jwt, rate_limit::RateLimiter, service::AuthService, sso::oidc::Oidc};
 use crate::cluster::SharedStore;
 use crate::config::{secret, Env};
 use crate::crypto::Encryptor;
 use crate::db::{teams, Store};
+use crate::events::Events;
 use crate::llm::Models;
 use crate::logstore::LogStore;
+use crate::mcp::registry::Registry;
 use crate::metrics::Metrics;
 use crate::outbound::Outbound;
-use crate::plugins::api::Live;
+use crate::plugins::api::{Host, Live};
+use crate::plugins::approval_gate::ApprovalGate;
+use crate::plugins::engine::{self, Engine};
+use crate::plugins::manager::{Code, Parts, Plugins};
+use crate::plugins::{native, native_hooks};
 use crate::settings::Settings;
+use crate::usage::Usage;
 use anyhow::Result;
 use std::sync::Arc;
 use tokio::sync::Mutex;
@@ -30,10 +39,16 @@ pub struct Services {
     pub models: Models,
     pub shared: Arc<SharedStore>,
     pub oidc: Oidc,
-    pub metrics: Metrics,
+    pub upstream_oauth: Arc<UpstreamOAuth>,
+    pub metrics: Arc<Metrics>,
     pub logins: RateLimiter,
-    pub audit: Audit,
-    pub logs: LogStore,
+    pub audit: Arc<Audit>,
+    pub logs: Arc<LogStore>,
+    pub events: Arc<Events>,
+    pub approvals: Arc<Approvals>,
+    pub usage: Arc<Usage>,
+    pub plugins: Arc<Plugins>,
+    pub registry: Arc<Registry>,
     /// Los cambios de cuentas que pueden dejar a Kravn sin administradores se hacen de a uno.
     pub admin_changes: Mutex<()>,
     /// Se cancela al apagar: lo que transmite en vivo termina solo, y no demora el cierre.
@@ -62,15 +77,61 @@ impl Services {
         }
         let shared = Arc::new(SharedStore::default());
         let encryptor = Encryptor::new(secret);
+        let audit = Audit::load(db.clone(), settings.clone(), outbound.clone()).await?;
+        let audit = Arc::new(audit);
+        let (metrics, logs, events) = <(Arc<Metrics>, Arc<LogStore>, Arc<Events>)>::default();
+        let approvals = Approvals::new(db.clone(), audit.clone(), events.clone());
+        let approvals = Arc::new(approvals);
+        let usage = Usage::new(db.clone(), settings.clone(), metrics.clone(), audit.clone());
+        let usage = Arc::new(usage);
+
+        let host: Arc<dyn Host> = Arc::new(Live(outbound.clone()));
+        let mut included = native::servers(&host);
+        included.push(Code::Hook(Arc::new(ApprovalGate::new(approvals.clone()))));
+        included.extend(native_hooks::all(&logs, secret));
+        let models = Models::new(host.clone(), encryptor.clone());
+        let engine = Engine::new(host, logs.clone(), engine::Limits::default());
+        let parts = Parts {
+            inbox: env.plugins_dir.clone(),
+            native: included,
+            examples: engine::EXAMPLES,
+            loader: Arc::new(engine),
+        };
+        let plugins = Plugins::new(db.clone(), encryptor.clone(), logs.clone(), parts);
+        plugins.scan().await?;
+        let plugins = Arc::new(plugins);
+        let upstream_oauth = UpstreamOAuth::new(db.clone(), encryptor.clone(), outbound.clone());
+        let upstream_oauth = Arc::new(upstream_oauth);
+        let registry = Arc::new(Registry {
+            db: db.clone(),
+            crypto: encryptor.clone(),
+            settings: settings.clone(),
+            outbound: outbound.clone(),
+            logs: logs.clone(),
+            metrics: metrics.clone(),
+            plugins: plugins.clone(),
+            oauth: upstream_oauth.clone(),
+            events: events.clone(),
+            audit: audit.clone(),
+            usage: usage.clone(),
+            allow_stdio: env.allow_stdio,
+            state: Default::default(),
+        });
         Ok(Arc::new(Self {
             logins: RateLimiter::new(shared.clone(), "login"),
-            models: Models::new(Arc::new(Live(outbound.clone())), encryptor.clone()),
             encryptor,
+            models,
             oidc: Oidc::new(outbound.clone()),
-            metrics: Metrics::default(),
+            upstream_oauth,
+            metrics,
             shared,
-            audit: Audit::load(db.clone(), settings.clone(), outbound.clone()).await?,
-            logs: LogStore::default(),
+            audit,
+            logs,
+            events,
+            approvals,
+            usage,
+            plugins,
+            registry,
             admin_changes: Mutex::new(()),
             stopping: CancellationToken::new(),
             env,
@@ -80,5 +141,20 @@ impl Services {
             jwt,
             auth,
         }))
+    }
+
+    /// Lo que sigue corriendo mientras el gateway atiende.
+    pub fn start_background(self: &Arc<Self>) {
+        let app = self.clone();
+        tokio::spawn(async move {
+            if let Err(error) = app.registry.sync_all().await {
+                tracing::warn!(error = %format!("{error:#}"), "initial upstream sync failed");
+            }
+        });
+    }
+
+    pub async fn shut_down(&self) {
+        self.registry.disconnect_all().await;
+        self.db.close().await;
     }
 }

@@ -4,6 +4,7 @@ pub mod auth;
 pub mod chat;
 pub mod llm;
 pub mod permissions;
+pub mod registry;
 pub mod schema;
 pub mod settings;
 pub mod sso;

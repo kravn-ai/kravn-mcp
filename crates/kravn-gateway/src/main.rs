@@ -1,10 +1,11 @@
 use anyhow::Result;
 use kravn_gateway::http::server::{serve, Limits};
-use kravn_gateway::{app, config::Env, db::Store, logger, services::Services};
+use kravn_gateway::{app, config::Env, db::Store, logger, services::Services, worker};
 use tokio::signal::unix::{signal, SignalKind};
 
 #[tokio::main]
 async fn main() -> Result<()> {
+    worker::serve_if_asked();
     let env = Env::from_process()?;
     logger::init(env.production);
 
@@ -19,13 +20,14 @@ async fn main() -> Result<()> {
     let address = (env.host.clone(), env.port);
     let services = Services::start(env).await?;
     let listener = tokio::net::TcpListener::bind(&address).await?;
+    services.start_background();
     tracing::info!("Kravn is up on http://{}:{}", address.0, address.1);
     serve(listener, app(services.clone()), Limits::default(), async {
         stop_requested().await;
         services.stopping.cancel();
     })
     .await;
-    services.db.close().await;
+    services.shut_down().await;
     Ok(())
 }
 

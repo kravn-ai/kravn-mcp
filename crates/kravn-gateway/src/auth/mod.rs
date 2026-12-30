@@ -2,16 +2,18 @@
 
 pub mod guard;
 pub mod jwt;
+pub mod oauth;
 pub mod rate_limit;
 pub mod service;
 pub mod sso;
+pub mod upstream_oauth;
 
 use crate::contracts::permissions::permissions_for_role;
 use crate::db::users::User;
 use serde::Serialize;
 
 /// La persona detrás de un pedido, como la ven los paneles.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 pub struct AuthUser {
     pub id: String,
     pub email: String,

@@ -17,6 +17,7 @@
 // entorno) y `files` (lo que hay en el disco, por ruta).
 import crypto from 'node:crypto';
 import fs, { readdirSync, writeFileSync } from 'node:fs';
+import { STATUS_CODES } from 'node:http';
 import { registerHooks, syncBuiltinESMExports } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -82,7 +83,7 @@ function fakeFetch(replies, exchanges) {
     const sent = { ...(reply.json !== undefined && { 'content-type': 'application/json' }), ...reply.headers };
     exchanges.push({ request, reply: { status, headers: sent, body: bytes.toString('base64') } });
     if (init.redirect === 'error' && status >= 300 && status < 400) throw new TypeError('the server answered with a redirect');
-    const res = new Response([204, 205, 304].includes(status) ? null : bytes, { status, headers: sent });
+    const res = new Response([204, 205, 304].includes(status) ? null : bytes, { status, statusText: STATUS_CODES[status], headers: sent });
     Object.defineProperty(res, 'url', { value: String(url) });
     return res;
   };

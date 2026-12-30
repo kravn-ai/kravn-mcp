@@ -45,6 +45,22 @@ impl Session {
     }
 }
 
+impl Session {
+    /// Para lo que queda abierto: si mientras tanto la cerraron o deshabilitaron la cuenta, da `false`.
+    pub async fn is_open(&self, app: &App) -> bool {
+        let check = async {
+            let revoked = tokens::is_revoked(&app.db, &self.jti).await?;
+            let closed = sessions::get(&app.db, &self.jti)
+                .await?
+                .is_some_and(|s| s.revoked);
+            let user = users::by_id(&app.db, &self.user.id).await?;
+            Ok(!revoked && !closed && user.is_some_and(|u| !u.disabled))
+        };
+        let open: anyhow::Result<bool> = check.await;
+        open.unwrap_or(false)
+    }
+}
+
 pub fn bearer(headers: &HeaderMap) -> Option<&str> {
     let value = headers.get(header::AUTHORIZATION)?.to_str().ok()?;
     Some(value.strip_prefix("Bearer ")?.trim())
@@ -77,7 +93,7 @@ pub async fn token_user(app: &App, token: &str) -> Option<AuthUser> {
     })
 }
 
-fn cookie(headers: &HeaderMap, name: &str) -> Option<String> {
+pub fn cookie(headers: &HeaderMap, name: &str) -> Option<String> {
     let all = headers.get_all(header::COOKIE);
     let mut pairs = all
         .iter()

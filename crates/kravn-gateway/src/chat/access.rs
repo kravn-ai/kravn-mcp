@@ -1,13 +1,12 @@
-//! Qué puede usar cada persona en el chat. Espejo de `chat/agent-access.ts`, `mcp/endpoint-access.ts` y
-//! `allowedToolIdsForUser`.
+//! Qué puede usar cada persona en el chat. Espejo de `chat/agent-access.ts` y `listAvailableTools`.
 //!
-//! Administrar Kravn no da derecho a usar: un administrador llega a un agente o a un endpoint igual que cualquiera,
-//! porque está abierto o porque es de un equipo que lo tiene.
+//! Administrar Kravn no da derecho a usar: un administrador llega a un agente igual que cualquiera, porque está abierto
+//! o porque lo tiene él o uno de sus equipos.
 
 use crate::auth::AuthUser;
 use crate::db::agents::Agent;
-use crate::db::endpoints::{self, Endpoint};
-use crate::db::{catalog, teams, Store};
+use crate::db::{catalog, endpoints, Store};
+use crate::mcp::access;
 use anyhow::Result;
 use std::collections::HashSet;
 
@@ -16,36 +15,6 @@ pub fn can_use_agent(agent: &Agent, user: &AuthUser) -> bool {
         && (agent.access == "authenticated"
             || agent.allowed_users.contains(&user.id)
             || agent.allowed_teams.iter().any(|t| user.teams.contains(t)))
-}
-
-pub fn can_use_endpoint(endpoint: &Endpoint, user: &AuthUser) -> bool {
-    matches!(endpoint.access.as_str(), "public" | "authenticated")
-        || endpoint
-            .allowed_teams
-            .iter()
-            .any(|t| user.teams.contains(t))
-}
-
-/// Las herramientas de un endpoint a las que está limitado alguien que lo puede usar. `None`: todas.
-pub async fn tool_limit(
-    db: &Store,
-    endpoint: &Endpoint,
-    user: &AuthUser,
-) -> Result<Option<HashSet<String>>> {
-    if user.role == "admin" || endpoint.allowed_roles.contains(&user.role) {
-        return Ok(None);
-    }
-    let mut limit = HashSet::new();
-    let granting = endpoint.allowed_teams.iter();
-    for team in granting.filter(|t| user.teams.contains(t)) {
-        let subset = teams::tool_subset(db, team, &endpoint.id).await?;
-        if subset.is_empty() {
-            return Ok(None);
-        }
-        limit.extend(subset);
-    }
-    // Sin equipos de por medio llegó porque está abierto, y ahí no hay límites.
-    Ok((!limit.is_empty()).then_some(limit))
 }
 
 /// Las herramientas a las que alguien llega hoy por algún endpoint. Todo lo que se elija para un proyecto, un agente o
@@ -59,10 +28,10 @@ pub async fn usable_tools(db: &Store, user: &AuthUser) -> Result<HashSet<String>
         .collect();
     let mut out = HashSet::new();
     for endpoint in endpoints::list(db).await? {
-        if !endpoint.enabled || !can_use_endpoint(&endpoint, user) {
+        if !endpoint.enabled || !access::can_use(&endpoint, user) {
             continue;
         }
-        let limit = tool_limit(db, &endpoint, user).await?;
+        let limit = access::allowed_tools(db, &endpoint, user).await?;
         out.extend(endpoint.tool_ids.into_iter().filter(|id| {
             enabled.contains(id) && limit.as_ref().is_none_or(|limit| limit.contains(id))
         }));
@@ -73,7 +42,8 @@ pub async fn usable_tools(db: &Store, user: &AuthUser) -> Result<HashSet<String>
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::db::testing::stores;
+    use crate::db::endpoints::Endpoint;
+    use crate::db::{teams, testing::stores};
     use crate::params;
     use serde_json::json;
 
