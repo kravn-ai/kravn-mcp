@@ -1858,7 +1858,7 @@ dependencies = [
 [[package]]
 name = "kravn-connectors"
 version = "0.1.0"
-source = "git+https://github.com/kravn-ai/kravn-core?rev=ca0ee839888e6121bef6fb451ef273de7d0c2aea#ca0ee839888e6121bef6fb451ef273de7d0c2aea"
+source = "git+https://github.com/kravn-ai/kravn-core?rev=19327020698ce3e17c5a1832130e1d394baaffaf#19327020698ce3e17c5a1832130e1d394baaffaf"
 dependencies = [
  "anyhow",
  "async-trait",

@@ -10,7 +10,7 @@ license = "Apache-2.0"
 [workspace.dependencies]
 # Las integraciones, que comparten la app y el editor. Para probar un cambio sin publicarlo: `cargo --config
 # 'patch."https://github.com/kravn-ai/kravn-core".kravn-connectors.path="../../kravn-core/crates/kravn-connectors"'`.
-kravn-connectors = { git = "https://github.com/kravn-ai/kravn-core", rev = "ca0ee839888e6121bef6fb451ef273de7d0c2aea" }
+kravn-connectors = { git = "https://github.com/kravn-ai/kravn-core", rev = "19327020698ce3e17c5a1832130e1d394baaffaf" }
 aes-gcm = "0.10"
 anyhow = "1"
 async-trait = "0.1"
