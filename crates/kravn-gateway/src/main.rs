@@ -19,13 +19,14 @@ async fn main() -> Result<()> {
     let address = (env.host.clone(), env.port);
     let services = Services::start(env).await?;
     let listener = tokio::net::TcpListener::bind(&address).await?;
+    services.start_background();
     tracing::info!("Kravn is up on http://{}:{}", address.0, address.1);
     serve(listener, app(services.clone()), Limits::default(), async {
         stop_requested().await;
         services.stopping.cancel();
     })
     .await;
-    services.db.close().await;
+    services.shut_down().await;
     Ok(())
 }
 

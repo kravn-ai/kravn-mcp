@@ -1,6 +1,7 @@
 //! El gateway MCP de Kravn en Rust: el port de `apps/gateway`. Cómo se trabaja cada parte está en
 //! `.kravn/agents/porter.md`, y qué falta en `BUILD_PROGRESS.md`.
 
+pub mod approvals;
 pub mod audit;
 pub mod auth;
 pub mod cluster;
@@ -8,6 +9,7 @@ pub mod config;
 pub mod contracts;
 pub mod crypto;
 pub mod db;
+pub mod events;
 pub mod http;
 pub mod logger;
 pub mod logstore;
@@ -20,7 +22,9 @@ pub mod scim;
 pub mod services;
 pub mod settings;
 pub mod sse;
+pub mod template;
 mod tls;
+pub mod usage;
 pub mod version;
 
 use crate::http::{audit::changes, body, cors, detach, error::ApiError, log, security, ui};
@@ -48,6 +52,16 @@ pub fn app(services: App) -> Router {
             .merge(routes::teams::routes())
             .merge(routes::scim::routes())
             .merge(routes::logs::routes())
+            .merge(routes::servers::routes())
+            .merge(routes::registry::routes())
+            .merge(routes::endpoints::routes())
+            .merge(routes::plugins::routes())
+            .merge(routes::prompts::routes())
+            .merge(routes::approvals::routes())
+            .merge(routes::usage::routes())
+            .merge(routes::overview::routes())
+            .merge(routes::events::routes())
+            .merge(routes::mcp::routes())
             .merge(routes::audit::routes());
         panel = ui::Ui::locate(services.env.static_dir.as_deref());
     }

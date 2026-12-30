@@ -2,6 +2,7 @@
 
 pub mod auth;
 pub mod permissions;
+pub mod registry;
 pub mod schema;
 pub mod settings;
 pub mod sso;

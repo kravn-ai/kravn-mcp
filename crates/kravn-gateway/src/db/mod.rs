@@ -20,6 +20,7 @@ pub mod usage;
 pub mod users;
 
 use crate::config::Database;
+use crate::crypto::slugify;
 use anyhow::{Context, Result};
 use serde::de::DeserializeOwned;
 use sqlx::migrate::Migrator;
@@ -152,6 +153,29 @@ impl Row {
             Err(_) => Ok(self.int(column)? != 0),
         }
     }
+}
+
+/// `datos`, `datos-2`, `datos-3`… hasta uno que no tenga otra fila de la tabla. `own` es la que se está
+/// cambiando.
+pub async fn free_slug(
+    db: &Store,
+    table: &'static str,
+    name: &str,
+    own: Option<&str>,
+) -> Result<String> {
+    let base = slugify(name);
+    let sql = format!("SELECT id FROM {table} WHERE slug = ? AND id <> ?");
+    let mut slug = base.clone();
+    let mut n = 1;
+    while db
+        .get(&sql, params![&slug, own.unwrap_or_default()])
+        .await?
+        .is_some()
+    {
+        n += 1;
+        slug = format!("{base}-{n}");
+    }
+    Ok(slug)
 }
 
 /// Un valor repetido en una columna única. Los repositorios lo distinguen de una falla de la base.

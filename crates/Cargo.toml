@@ -27,6 +27,8 @@ hyper-util = { version = "0.1", features = ["server-graceful", "service", "tokio
 ipnet = "2"
 jsonwebtoken = "9"
 mime_guess = "2"
+minijinja = { version = "2", default-features = false, features = ["adjacent_loop_items", "builtins", "debug", "fuel", "macros", "multi_template", "serde", "std_collections"] }
+minijinja-contrib = { version = "2", default-features = false, features = ["wordcount", "wordwrap"] }
 percent-encoding = "2"
 rand = "0.9"
 regex = "1"

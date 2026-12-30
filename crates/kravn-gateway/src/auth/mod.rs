@@ -11,7 +11,7 @@ use crate::db::users::User;
 use serde::Serialize;
 
 /// La persona detrás de un pedido, como la ven los paneles.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 pub struct AuthUser {
     pub id: String,
     pub email: String,

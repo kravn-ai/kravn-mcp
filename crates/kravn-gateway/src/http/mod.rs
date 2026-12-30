@@ -11,6 +11,7 @@ pub mod log;
 pub mod query;
 pub mod security;
 pub mod server;
+pub mod sse;
 pub mod ui;
 
 use axum::http::{header, StatusCode};
