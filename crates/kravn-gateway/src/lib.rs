@@ -3,6 +3,7 @@
 
 pub mod audit;
 pub mod auth;
+pub mod automations;
 pub mod chat;
 pub mod cluster;
 pub mod config;
