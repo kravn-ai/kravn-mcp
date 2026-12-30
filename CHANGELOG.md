@@ -14,6 +14,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/). Versions
 
 ## [Unreleased]
 
+- 📣 **Kravn is now open source, under the Apache License 2.0.** Until now it was under the Business Source License 1.1,
+  which did not allow offering it as a hosted service.
 - ⚡ **The gateway is now a single Rust program.** It does what it did before, with the same console, API and settings,
   and uses about 6 MB of memory while idle. The container image is 154 MB and no longer includes Node.js: a stdio
   server that needs `node` or `npx` needs an image of your own. Supported databases are SQLite and PostgreSQL. An

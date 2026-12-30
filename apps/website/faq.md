@@ -21,8 +21,7 @@ the gateway instead of a dozen scattered servers, and every call passes through 
 
 ## Is Kravn free and open-source?
 
-Kravn is **source-available and free to self-host**. It's licensed under the Business Source License 1.1
-(BSL 1.1), which **converts to Apache 2.0** after four years. You can read the source, run it, and
+Yes. Kravn is **open source** under the **Apache License 2.0**: you can read it, run it, change it and
 self-host it at no cost. See the [LICENSE](https://github.com/kravn-ai/kravn-mcp/blob/main/LICENSE).
 
 ## Is there a paid or "enterprise" edition?

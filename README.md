@@ -165,11 +165,7 @@ See [BUILD_PROGRESS.md](BUILD_PROGRESS.md).
 
 ## License
 
-**Business Source License 1.1** (BUSL-1.1) — © 2026 AddLayer. See [LICENSE](LICENSE).
+**Apache License 2.0**, © 2026 AddLayer. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
-Kravn is **source-available**, not OSI "open source": you may use, run, modify and **self-host it in
-production for free**, for any purpose, within your own organization. The one restriction is that you may
-**not** offer Kravn to third parties as a hosted/managed commercial service that competes with the Licensor
-(an "MCP gateway as a service") — that requires a commercial license. Each version automatically converts to
-the **Apache License 2.0** on its Change Date (4 years after release). For commercial/hosted-service licensing,
-contact AddLayer.
+You may use, modify, self-host, redistribute and offer Kravn as a service, also commercially. The license does not cover
+the "Kravn" and "AddLayer" names and logos: a modified version needs its own.

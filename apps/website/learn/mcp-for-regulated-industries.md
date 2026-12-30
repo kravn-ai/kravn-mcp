@@ -57,7 +57,7 @@ the provenance of the gateway itself, not just the traffic flowing through it.
 [Kravn](/) is designed for exactly these constraints: a self-hostable MCP gateway where no data leaves your
 perimeter, integrated with **SSO (SAML/OIDC), SCIM and RBAC**, with PII redaction, maker-checker
 separation-of-duties approvals, a tamper-evident audit trail, [KMS/HSM key management](/guide/key-management)
-and SBOM plus cosign-signed images. It is source-available under BSL 1.1, so you can inspect what you run.
+and SBOM plus cosign-signed images. It is open source under Apache 2.0, so you can inspect what you run.
 See [MCP for Regulated Industries in practice](/guide/security) and [Running MCP On-Premise](/learn/running-mcp-on-premise).
 
 ## Related

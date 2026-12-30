@@ -38,7 +38,7 @@ Kravn was built to answer all seven with a **yes** — that's the whole design g
 | **Governance pipelines & audit** | ⚠️ limited | ⚠️ rare | ✅ redact PII/secrets, prompt-injection guard, tamper-evident audit |
 | **Time to running** | instant (hosted) | hours | ✅ **one command**, first-run wizard |
 | **Day-2 config without redeploy** | n/a | ⚠️ config files | ✅ edited at runtime in Settings |
-| **Licensing** | proprietary | varies | ✅ **source-available** (BSL 1.1 → Apache 2.0) |
+| **Licensing** | proprietary | varies | ✅ **open source** (Apache 2.0) |
 
 *The middle column is a generalization of self-hostable projects, not any single product — evaluate your
 specific shortlist on the same rows.*
@@ -78,7 +78,7 @@ identity and governance, on our own infrastructure,"* that focus is the point.
 - You need MCP **on your own infrastructure**, with **no data leaving the perimeter**.
 - Corporate **identity and governance** are non-negotiable: SSO, SCIM, RBAC, per-team entitlements, audit.
 - You want to be **running in one command** and manage config in-app, not via redeploys.
-- You value **source-available** software you can read, run and trust.
+- You value **open-source** software you can read, run and trust.
 
 ## When it isn't
 
