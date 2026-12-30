@@ -2,6 +2,7 @@
 
 use crate::approvals::Approvals;
 use crate::audit::Audit;
+use crate::auth::upstream_oauth::UpstreamOAuth;
 use crate::auth::{jwt::Jwt, rate_limit::RateLimiter, service::AuthService, sso::oidc::Oidc};
 use crate::cluster::SharedStore;
 use crate::config::{secret, Env};
@@ -9,7 +10,7 @@ use crate::crypto::Encryptor;
 use crate::db::{teams, Store};
 use crate::events::Events;
 use crate::logstore::LogStore;
-use crate::mcp::registry::{Registry, Tokens};
+use crate::mcp::registry::Registry;
 use crate::metrics::Metrics;
 use crate::outbound::Outbound;
 use crate::plugins::api::{Host, Live};
@@ -19,8 +20,7 @@ use crate::plugins::manager::{Code, Parts, Plugins};
 use crate::plugins::{native, native_hooks};
 use crate::settings::Settings;
 use crate::usage::Usage;
-use anyhow::{bail, Result};
-use async_trait::async_trait;
+use anyhow::Result;
 use std::sync::Arc;
 use tokio::sync::Mutex;
 use tokio_util::sync::CancellationToken;
@@ -37,6 +37,7 @@ pub struct Services {
     pub encryptor: Encryptor,
     pub shared: Arc<SharedStore>,
     pub oidc: Oidc,
+    pub upstream_oauth: Arc<UpstreamOAuth>,
     pub metrics: Arc<Metrics>,
     pub logins: RateLimiter,
     pub audit: Arc<Audit>,
@@ -96,6 +97,8 @@ impl Services {
         let plugins = Plugins::new(db.clone(), encryptor.clone(), logs.clone(), parts);
         plugins.scan().await?;
         let plugins = Arc::new(plugins);
+        let upstream_oauth = UpstreamOAuth::new(db.clone(), encryptor.clone(), outbound.clone());
+        let upstream_oauth = Arc::new(upstream_oauth);
         let registry = Arc::new(Registry {
             db: db.clone(),
             crypto: encryptor.clone(),
@@ -104,7 +107,7 @@ impl Services {
             logs: logs.clone(),
             metrics: metrics.clone(),
             plugins: plugins.clone(),
-            tokens: Arc::new(NoEngine),
+            oauth: upstream_oauth.clone(),
             events: events.clone(),
             audit: audit.clone(),
             usage: usage.clone(),
@@ -115,6 +118,7 @@ impl Services {
             logins: RateLimiter::new(shared.clone(), "login"),
             encryptor,
             oidc: Oidc::new(outbound.clone()),
+            upstream_oauth,
             metrics,
             shared,
             audit,
@@ -148,15 +152,5 @@ impl Services {
     pub async fn shut_down(&self) {
         self.registry.disconnect_all().await;
         self.db.close().await;
-    }
-}
-
-/// Lo que todavía no está portado.
-struct NoEngine;
-
-#[async_trait]
-impl Tokens for NoEngine {
-    async fn access_token(&self, _: &str) -> Result<String> {
-        bail!("OAuth servers are not available yet.")
     }
 }

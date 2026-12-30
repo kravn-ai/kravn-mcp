@@ -5,6 +5,7 @@
 //! equipo: solo para administradores.
 
 use crate::auth::guard::{bearer, token_user};
+use crate::auth::oauth::{scope_challenge, sign_in_challenge};
 use crate::auth::AuthUser;
 use crate::contracts::permissions::permission_matches;
 use crate::db::endpoints;
@@ -40,23 +41,16 @@ fn no_stream(routes: MethodRouter<App>) -> MethodRouter<App> {
     routes.get(refuse).delete(refuse)
 }
 
-fn with_challenge(error: ApiError, challenge: &str) -> Response {
+fn with_challenge(error: ApiError, challenge: HeaderValue) -> Response {
     let mut res = error.into_response();
-    let challenge: String = challenge.chars().filter(|c| !c.is_control()).collect();
-    if let Ok(value) = HeaderValue::from_bytes(challenge.as_bytes()) {
-        res.headers_mut().insert(header::WWW_AUTHENTICATE, value);
-    }
+    res.headers_mut()
+        .insert(header::WWW_AUTHENTICATE, challenge);
     res
 }
 
-/// Quién es no alcanza. El encabezado le dice al cliente que el problema es de permisos y no de credenciales.
 fn forbidden(message: String) -> Response {
-    let text = message.replace(['\r', '\n', '"', '\\'], " ");
-    let challenge = format!(
-        "Bearer error=\"insufficient_scope\", error_description=\"{}\"",
-        text.trim()
-    );
-    with_challenge(ApiError::forbidden("forbidden", message), &challenge)
+    let challenge = scope_challenge(&message);
+    with_challenge(ApiError::forbidden("forbidden", message), challenge)
 }
 
 /// La persona detrás del pedido. Sin una, la respuesta le dice al cliente dónde iniciar sesión.
@@ -67,10 +61,7 @@ async fn consumer(app: &App, headers: &HeaderMap, base: &BaseUrl) -> Result<Auth
     };
     let Some(user) = user else {
         let error = ApiError::unauthorized("unauthenticated", "Authentication required.");
-        let base = base.0.replace(['"', '\\'], "");
-        let challenge =
-            format!("Bearer resource_metadata=\"{base}/.well-known/oauth-protected-resource\"");
-        return Err(with_challenge(error, &challenge));
+        return Err(with_challenge(error, sign_in_challenge(&base.0)));
     };
     if !permission_matches(&user.permissions, "mcp.invoke") {
         let message = "Your account is not permitted to invoke MCP tools.";

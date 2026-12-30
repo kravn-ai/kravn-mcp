@@ -93,7 +93,7 @@ pub async fn token_user(app: &App, token: &str) -> Option<AuthUser> {
     })
 }
 
-fn cookie(headers: &HeaderMap, name: &str) -> Option<String> {
+pub fn cookie(headers: &HeaderMap, name: &str) -> Option<String> {
     let all = headers.get_all(header::COOKIE);
     let mut pairs = all
         .iter()

@@ -6,6 +6,7 @@
 
 use super::client::{connect, within, HttpError, Upstream};
 use crate::audit::{Audit, Event};
+use crate::auth::upstream_oauth::UpstreamOAuth;
 use crate::auth::AuthUser;
 use crate::contracts::registry::ServerFields;
 use crate::crypto::{new_id, short_hash, slugify, Encryptor};
@@ -43,12 +44,6 @@ const FRESH: Duration = Duration::from_secs(10);
 /// Cuántos servidores se conectan a la vez al arrancar.
 const AT_ONCE: usize = 16;
 
-/// De dónde sale el token de un servidor con OAuth.
-#[async_trait]
-pub trait Tokens: Send + Sync {
-    async fn access_token(&self, server_id: &str) -> Result<String>;
-}
-
 /// Todo lo que se ofrece. No cambia: se reemplaza entero.
 #[derive(Default)]
 pub struct Listing {
@@ -74,7 +69,7 @@ pub struct Registry {
     pub logs: Arc<LogStore>,
     pub metrics: Arc<Metrics>,
     pub plugins: Arc<Plugins>,
-    pub tokens: Arc<dyn Tokens>,
+    pub oauth: Arc<UpstreamOAuth>,
     pub events: Arc<Events>,
     pub audit: Arc<Audit>,
     pub usage: Arc<Usage>,
@@ -514,7 +509,7 @@ impl Registry {
             }
             let secrets = servers::secrets(&self.db, &server.id).await?;
             let auth = match server.auth_type.as_str() {
-                "oauth" => self.tokens.access_token(&server.id).await?,
+                "oauth" => self.oauth.access_token(server).await?,
                 _ => self.crypto.decrypt(&secrets.auth_value)?,
             };
             let some = |text: &str| Some(text.to_owned()).filter(|t| !t.is_empty());

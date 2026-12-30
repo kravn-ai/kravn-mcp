@@ -1,9 +1,11 @@
-//! Los servidores MCP conectados. Espejo de `routes/servers.routes.ts`. Lo de OAuth está en `server_oauth`.
+//! Los servidores MCP conectados. Espejo de `routes/servers.routes.ts`. La vuelta de una autorización está en
+//! `server_oauth`.
 
 use crate::auth::guard::Session;
+use crate::auth::upstream_oauth::OperatorConfig;
 use crate::contracts::registry::{ServerFields, CREATE_SERVER, UPDATE_SERVER};
 use crate::db::servers::{self, Server};
-use crate::http::{body::Payload, error::ApiError, Json};
+use crate::http::{base_url::BaseUrl, body::Payload, error::ApiError, Json};
 use crate::mcp::registry::describe;
 use crate::services::App;
 use axum::extract::{Path, State};
@@ -21,6 +23,11 @@ pub fn routes() -> Router<App> {
         .route(
             "/api/servers/{id}/plugin-config",
             get(show_config).patch(configure),
+        )
+        .route("/api/servers/{id}/oauth/authorize", post(authorize))
+        .route(
+            "/api/servers/{id}/oauth/config",
+            get(show_oauth).put(save_oauth),
         )
 }
 
@@ -173,4 +180,44 @@ async fn configure(
     let server = app.registry.configure_instance(&id, config).await;
     let server = server.map_err(|e| ApiError::bad_request("update_failed", describe(&e)))?;
     Ok(Json(json!({ "server": server.ok_or_else(no_instance)? })))
+}
+
+/// Empieza el ingreso con el proveedor del servidor. Contesta a dónde tiene que ir el navegador, que después
+/// vuelve por `/oauth/upstream/callback`.
+async fn authorize(
+    State(app): State<App>,
+    session: Session,
+    Path(id): Path<String>,
+    base: BaseUrl,
+    body: Payload,
+) -> Result<Json<Value>, ApiError> {
+    session.require("servers.write")?;
+    let server = find(&app, &id).await?;
+    let config = OperatorConfig::from_body(&body.value.unwrap_or_default());
+    let url = app.upstream_oauth.start(&server, &base.0, &config).await?;
+    Ok(Json(json!({ "authorizationUrl": url })))
+}
+
+async fn show_oauth(
+    State(app): State<App>,
+    session: Session,
+    Path(id): Path<String>,
+) -> Result<Json<Value>, ApiError> {
+    session.require("servers.read")?;
+    let server = find(&app, &id).await?;
+    let config = app.upstream_oauth.view_config(&server).await?;
+    Ok(Json(json!({ "config": config })))
+}
+
+async fn save_oauth(
+    State(app): State<App>,
+    session: Session,
+    Path(id): Path<String>,
+    body: Payload,
+) -> Result<StatusCode, ApiError> {
+    session.require("servers.write")?;
+    let config = OperatorConfig::from_body(&body.value.unwrap_or_default());
+    let server = find(&app, &id).await?;
+    app.upstream_oauth.save_config(&server, config).await?;
+    Ok(StatusCode::NO_CONTENT)
 }

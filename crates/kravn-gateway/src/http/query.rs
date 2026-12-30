@@ -14,6 +14,12 @@ impl Query {
         Some(value.trim()).filter(|v| !v.is_empty())
     }
 
+    /// Tal como vino, también vacío o con espacios. Para lo que hay que devolver sin cambios.
+    pub fn raw(&self, name: &str) -> Option<&str> {
+        let (_, value) = self.0.iter().find(|(key, _)| key == name)?;
+        Some(value)
+    }
+
     /// Un número entero dentro del rango. Lo que no es un número, o es cero, vale el valor por defecto.
     pub fn number(&self, name: &str, default: u64, min: u64, max: u64) -> u64 {
         let value = self.text(name).and_then(|v| v.parse::<f64>().ok());
@@ -67,6 +73,10 @@ mod tests {
         assert_eq!(
             (query.text("a"), query.text("b"), query.text("c")),
             (None, Some("x"), None)
+        );
+        assert_eq!(
+            (query.raw("a"), query.raw("b"), query.raw("c")),
+            (Some("  "), Some(" x "), None)
         );
     }
 }
