@@ -1,6 +1,7 @@
 //! Los contratos de la API: espejo de `packages/contracts`, que sigue siendo el que usan los paneles.
 
 pub mod auth;
+pub mod chat;
 pub mod llm;
 pub mod permissions;
 pub mod schema;

@@ -78,6 +78,28 @@ const cases = {
   updateProvider: [...bad, {}, { type: 'openai' }, { name: '', models: [1], enabled: 0 }, { apiKey: '', baseUrl: '', defaultModel: '', models: [], enabled: false }],
   testProvider: [...bad, {}, { model: 'x' }, { model: null }],
   discoverModels: [...bad, {}, { providerId: null, type: 'x' }, { type: 'ollama', baseUrl: '', apiKey: '', otro: 1 }],
+  createProject: [...bad, {}, { name: '' }, { name: 'P', otro: 1 }, { name: long(121), instructions: long(20001), defaultModel: long(201), toolIds: Array(201).fill('t') }, { name: 'P', instructions: '', defaultModel: 'm', toolIds: ['a', 1] }],
+  updateProject: [...bad, {}, { name: '' }, { toolIds: [] }, { name: null, instructions: 3 }],
+  addDocument: [...bad, {}, { name: '', content: '' }, { name: long(201), content: long(500001) }, { name: 'd', content: ' ' }],
+  shareProject: [...bad, {}, { email: 'x' }, { email: 'a@b.co' }, { email: 'a@b.co', role: 'owner' }, { email: 'a@b.co', role: 'editor' }],
+  createConversation: [...bad, {}, { providerId: 'p', model: 'm' }, { providerId: '', model: '', title: long(201) }, { providerId: 'p', model: 'm', projectId: null, agentId: 3 }, { title: '', providerId: 'p', model: 'm', projectId: '', agentId: 'a', vserverSlug: 'v', toolIds: ['x'] }],
+  updateConversation: [...bad, {}, { otro: 1 }, { title: '' }, { title: long(201) }, { projectId: null }, { projectId: '' }, { tags: [' a ', '', '  ', long(41)] }, { tags: Array(21).fill('a') }, { pinned: 1, archived: 'x', webSearch: null }, { pinned: true, archived: false, webSearch: true }],
+  createAutomation: [
+    ...bad, {}, { name: 'A', prompt: 'p', providerId: 'x', model: 'm', kind: 'cron' }, { name: '', prompt: '', providerId: '', model: '', kind: 'nunca' },
+    { name: 'A', prompt: 'p', providerId: 'x', model: 'm', kind: 'event', cron: long(121), runAt: long(41), timezone: long(65), eventAuth: 'x', eventSecret: long(401), payloadTemplate: long(20001), eventFilter: long(4001), maxRunsPerHour: 10001, historyLimit: 0, memoryEnabled: 1, toolIds: 'a', rotateToken: 'si' },
+    { name: 'A', prompt: 'p', providerId: 'x', model: 'm', kind: 'once', runAt: '', maxRunsPerHour: 1.5, historyLimit: 101, enabled: null },
+    { name: 'A', prompt: 'p', providerId: 'x', model: 'm', kind: 'event', maxRunsPerHour: 0, historyLimit: 100, toolIds: [], projectId: '', agentId: '', eventAuth: 'hmac', eventSecret: '' },
+  ],
+  updateAutomation: [...bad, {}, { name: '' }, { kind: 'cron', rotateToken: true, enabled: false }, { maxRunsPerHour: -1 }, { projectId: null }],
+  createPrompt: [...bad, {}, { name: '', content: '' }, { name: ' ', content: 'x', otro: 1 }, { name: long(121), content: long(20001) }],
+  updatePrompt: [...bad, {}, { name: '' }, { content: 'x' }],
+  memory: [...bad, {}, { content: '' }, { content: ' x ' }, { content: long(2001) }],
+  createAgent: [
+    ...bad, {}, { name: 'A' }, { name: '', description: long(501), instructions: long(20001), access: 'public', enabled: 'si' },
+    { name: 'A', toolIds: Array(201).fill('t'), allowedTeams: Array(201).fill('t'), allowedUsers: Array(1001).fill('u'), providerId: null },
+    { name: 'A', access: 'authenticated', enabled: false, toolIds: ['a'], allowedTeams: [], allowedUsers: ['u'], model: '', extra: 1 },
+  ],
+  updateAgent: [...bad, {}, { name: '' }, { access: 'restricted', allowedTeams: ['t'] }],
   importSamlMetadata: [...bad, {}, { url: 1, xml: null }, { url: 'x', otro: 1 }, { xml: '<a/>' }],
 };
 const schemas = {
@@ -87,6 +109,11 @@ const schemas = {
   updateAuthConfig: c.updateAuthConfigSchema, importSamlMetadata: c.importSamlMetadataSchema,
   createProvider: c.createLlmProviderSchema, updateProvider: c.updateLlmProviderSchema, testProvider: c.testLlmProviderSchema,
   discoverModels: c.discoverLlmModelsSchema,
+  createProject: c.createChatProjectSchema, updateProject: c.updateChatProjectSchema, addDocument: c.addProjectDocumentSchema,
+  shareProject: c.shareProjectSchema, createConversation: c.createConversationSchema, updateConversation: c.updateConversationSchema,
+  createAutomation: c.createAutomationSchema, updateAutomation: c.updateAutomationSchema,
+  createPrompt: c.createUserPromptSchema, updatePrompt: c.updateUserPromptSchema, memory: c.createMemorySchema,
+  createAgent: c.createAgentSchema, updateAgent: c.updateAgentSchema,
   merge: { safeParse: (patch) => {
     try { return { success: true, data: c.mergeSettings(c.defaultSettings(), patch) }; }
     catch (error) { return { success: false, error }; }

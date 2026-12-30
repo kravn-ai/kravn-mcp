@@ -3,6 +3,7 @@
 
 pub mod audit;
 pub mod auth;
+pub mod chat;
 pub mod cluster;
 pub mod config;
 pub mod contracts;
@@ -50,6 +51,7 @@ pub fn app(services: App) -> Router {
             .merge(routes::scim::routes())
             .merge(routes::logs::routes())
             .merge(routes::llm::routes())
+            .merge(routes::agents::routes())
             .merge(routes::audit::routes());
         panel = ui::Ui::locate(services.env.static_dir.as_deref());
     }

@@ -1,6 +1,6 @@
 //! Compara el validador con respuestas reales de zod. Se regeneran con `parity/vectors/contracts.mjs`.
 
-use kravn_gateway::contracts::{auth, llm, schema::Issues, settings, sso, users};
+use kravn_gateway::contracts::{auth, chat, llm, schema::Issues, settings, sso, users};
 use serde_json::{Map, Value};
 
 /// Devuelve los textos largos que el generador guardó como `{"$repeat": n}`.
@@ -38,6 +38,19 @@ fn parse(schema: &str, input: Option<&Value>) -> Result<Value, Issues> {
         "updateProvider" => llm::UPDATE_PROVIDER.parse(input),
         "testProvider" => llm::TEST_PROVIDER.parse(input),
         "discoverModels" => llm::DISCOVER_MODELS.parse(input),
+        "createProject" => chat::CREATE_PROJECT.parse(input),
+        "updateProject" => chat::UPDATE_PROJECT.parse(input),
+        "addDocument" => chat::ADD_DOCUMENT.parse(input),
+        "shareProject" => chat::SHARE_PROJECT.parse(input),
+        "createConversation" => chat::CREATE_CONVERSATION.parse(input),
+        "updateConversation" => chat::UPDATE_CONVERSATION.parse(input),
+        "createAutomation" => chat::CREATE_AUTOMATION.parse(input),
+        "updateAutomation" => chat::UPDATE_AUTOMATION.parse(input),
+        "createPrompt" => chat::CREATE_PROMPT.parse(input),
+        "updatePrompt" => chat::UPDATE_PROMPT.parse(input),
+        "memory" => chat::MEMORY.parse(input),
+        "createAgent" => chat::CREATE_AGENT.parse(input),
+        "updateAgent" => chat::UPDATE_AGENT.parse(input),
         "updateAuthConfig" => sso::UPDATE_AUTH_CONFIG.parse(input),
         "importSamlMetadata" => sso::IMPORT_METADATA.parse(input),
         other => panic!("contrato sin mapear: {other}"),

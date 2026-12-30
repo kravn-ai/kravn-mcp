@@ -15,6 +15,7 @@ use tower::ServiceExt;
 
 const POST: Method = Method::POST;
 const PATCH: Method = Method::PATCH;
+const PUT: Method = Method::PUT;
 const DELETE: Method = Method::DELETE;
 
 struct Kravn {
@@ -174,5 +175,37 @@ async fn only_who_can_change_the_settings_changes_the_providers() {
             StatusCode::UNAUTHORIZED
         );
         assert_eq!(llm::list(&k.app.db).await.unwrap()[0].name, "P");
+    }
+}
+
+#[tokio::test]
+async fn only_who_can_change_the_settings_manages_the_agents() {
+    for k in boot().await {
+        let ana = k.setup().await;
+        let body =
+            json!({ "name": "Ventas", "instructions": "secreto", "access": "authenticated" });
+        let made = k.call(&ana, POST, "/api/agents", body.clone()).await;
+        let path = format!("/api/agents/{}", made.id("agent"));
+        let (_, beto) = k.account(&ana, "beto@b.co", "viewer").await;
+        for (token, expected) in [
+            ("", StatusCode::UNAUTHORIZED),
+            (&beto, StatusCode::FORBIDDEN),
+        ] {
+            for (method, path) in [(POST, "/api/agents"), (PUT, &path), (DELETE, &path)] {
+                let answer = k.call(token, method, path, body.clone()).await;
+                assert_eq!(answer.status, expected, "{path}");
+            }
+        }
+        for path in ["/api/agents", &path] {
+            assert_eq!(k.get("", path).await.status, StatusCode::UNAUTHORIZED);
+        }
+        let off = k.call(&ana, PUT, &path, json!({ "enabled": false })).await;
+        assert_eq!(off.body["agent"]["enabled"], false);
+        assert_eq!(off.body["agent"]["instructions"], "secreto");
+        assert_eq!(
+            k.call(&ana, DELETE, &path, Value::Null).await.status,
+            StatusCode::NO_CONTENT
+        );
+        assert_eq!(k.get(&ana, &path).await.status, StatusCode::NOT_FOUND);
     }
 }

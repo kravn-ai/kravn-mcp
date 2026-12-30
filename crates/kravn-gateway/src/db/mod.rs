@@ -1,15 +1,22 @@
 //! Acceso a la base. Los repositorios escriben un solo SQL, con `?`, que corre igual en SQLite y
 //! PostgreSQL. Espejo de `db/store.ts` y `db/knex.ts`.
 
+pub mod a2a;
+pub mod agents;
 pub mod approvals;
+pub mod attachments;
 pub mod audit;
+pub mod automations;
 pub mod catalog;
+pub mod conversations;
 pub mod endpoints;
 pub mod fingerprints;
 pub mod llm;
+pub mod memory;
 pub mod oauth;
 pub mod pipeline;
 pub mod plugins;
+pub mod projects;
 pub mod prompts;
 pub mod server_oauth;
 pub mod servers;
@@ -18,6 +25,7 @@ pub mod settings;
 pub mod teams;
 pub mod tokens;
 pub mod usage;
+pub mod user_prompts;
 pub mod users;
 
 use crate::config::Database;
@@ -314,20 +322,35 @@ impl Store {
         &self,
         table: &'static str,
         id: &str,
-        changes: Vec<(&'static str, Param)>,
+        mut changes: Vec<(&'static str, Param)>,
     ) -> Result<()> {
+        if !changes.is_empty() {
+            changes.push(("updated_at", now().into()));
+        }
+        self.update_where(table, changes, "id = ?", &[id.into()])
+            .await?;
+        Ok(())
+    }
+
+    /// Lo mismo, en las filas que cumplen una condición y sin tocar `updated_at`. Devuelve cuántas cambió.
+    pub async fn update_where(
+        &self,
+        table: &'static str,
+        changes: Vec<(&'static str, Param)>,
+        condition: &str,
+        values: &[Param],
+    ) -> Result<u64> {
         if changes.is_empty() {
-            return Ok(());
+            return Ok(0);
         }
         let (columns, mut params): (Vec<_>, Vec<_>) = changes.into_iter().unzip();
         let columns: Vec<String> = columns.iter().map(|c| format!("{c} = ?")).collect();
-        params.extend([now().into(), id.into()]);
+        params.extend_from_slice(values);
         let sql = format!(
-            "UPDATE {table} SET {}, updated_at = ? WHERE id = ?",
+            "UPDATE {table} SET {} WHERE {condition}",
             columns.join(", ")
         );
-        self.run(&sql, &params).await?;
-        Ok(())
+        self.run(&sql, &params).await
     }
 
     pub async fn close(&self) {
