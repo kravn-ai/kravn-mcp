@@ -31,8 +31,14 @@ pub fn number_text(n: f64) -> String {
         "0".into()
     } else if n.is_infinite() {
         if n > 0.0 { "Infinity" } else { "-Infinity" }.into()
-    } else {
+    } else if (1e-6..1e21).contains(&n.abs()) {
         n.to_string()
+    } else {
+        let text = format!("{n:e}");
+        match text.split_once("e-") {
+            Some(_) => text,
+            None => text.replace('e', "e+"),
+        }
     }
 }
 
@@ -254,6 +260,14 @@ mod tests {
         }
         for value in [json!("inf"), json!("nan"), json!("12px"), json!({})] {
             assert!(number(Some(&value)).is_nan(), "{value}");
+        }
+        for (n, expected) in [
+            (1e21, "1e+21"),
+            (-1.5e-7, "-1.5e-7"),
+            (1e20, "100000000000000000000"),
+            (0.000001, "0.000001"),
+        ] {
+            assert_eq!(number_text(n), expected);
         }
         assert_eq!(encode("a b/ñ'(1)~"), "a%20b%2F%C3%B1'(1)~");
         assert_eq!(first([&json!(""), &json!(0), &json!("x")]), "x");

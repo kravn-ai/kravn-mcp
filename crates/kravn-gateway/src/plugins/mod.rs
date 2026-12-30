@@ -7,6 +7,8 @@ pub mod hooks;
 pub mod js;
 pub mod manager;
 pub mod native;
+pub mod native_hooks;
+pub mod patterns;
 #[cfg(test)]
 pub mod replay;
 pub mod sdk;

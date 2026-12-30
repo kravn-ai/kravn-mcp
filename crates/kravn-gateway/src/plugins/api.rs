@@ -7,6 +7,7 @@ use async_trait::async_trait;
 use reqwest::header::HeaderMap;
 use serde::Serialize;
 use serde_json::Value;
+use std::borrow::Cow;
 use std::sync::Arc;
 use std::time::Duration;
 use time::OffsetDateTime;
@@ -26,7 +27,7 @@ pub enum Redirect {
 pub struct Request {
     pub method: &'static str,
     pub url: String,
-    pub headers: Vec<(&'static str, String)>,
+    pub headers: Vec<(Cow<'static, str>, String)>,
     pub body: Option<Vec<u8>>,
     pub redirect: Redirect,
     pub timeout: Duration,
@@ -53,8 +54,8 @@ impl Request {
         }
     }
 
-    pub fn header(mut self, name: &'static str, value: impl Into<String>) -> Self {
-        self.headers.push((name, value.into()));
+    pub fn header(mut self, name: impl Into<Cow<'static, str>>, value: impl Into<String>) -> Self {
+        self.headers.push((name.into(), value.into()));
         self
     }
 
@@ -124,7 +125,7 @@ impl Host for Live {
         let method = reqwest::Method::from_bytes(request.method.as_bytes())?;
         let mut call = self.0.request(method, &request.url, &route)?;
         for (name, value) in request.headers {
-            call = call.header(name, value);
+            call = call.header(name.as_ref(), value);
         }
         if let Some(body) = request.body {
             call = call.body(body);
