@@ -1,0 +1,117 @@
+# En qué se aparta del TypeScript
+
+El port hace lo mismo que `apps/gateway`, salvo lo que está acá. Casi todo es seguridad, o un dato que el TS perdía sin
+avisar. `parity/` compara el resto pedido por pedido.
+
+## Base, ingreso y auditoría
+
+- El esquema se crea de una vez, en su estado final. No repite las migraciones Knex, pero abre una base que dejó el TS.
+- Dos altas iniciales a la vez crean un solo dueño. En el TS podían crear dos.
+- Si la base falla al anotar o cerrar una sesión, el pedido falla. El TS seguía como si hubiera salido bien.
+- Las contraseñas se calculan de a una por núcleo, y el límite de intentos se vuelve a mirar al llegar el turno.
+- Una configuración de SSO guardada que no se entiende es un error. El TS seguía con una vacía, y perdía la lista de
+  correos reservados para los administradores.
+- Un administrador deshabilitado no cuenta como "otro administrador": no se puede degradar ni borrar al último que puede
+  entrar. El TS lo permitía.
+- Si las herramientas elegidas para un equipo no son del endpoint, es un error. El TS le daba acceso a todas.
+- Borrar una cuenta también la saca de sus equipos, y una cuenta deshabilitada no abre los registros en vivo.
+- Una contraseña nueva cierra las sesiones abiertas y los permisos dados por OAuth. En el TS seguían valiendo.
+- El acceso de un equipo a un endpoint y su límite de herramientas cambian juntos o no cambian, y dos cambios a la vez
+  no se pisan. En el TS una falla o una carrera podían devolverle acceso a quien se lo quitaban.
+- La auditoría no guarda el cuerpo de un pedido que no sea un objeto JSON (podía llevar contraseñas en claro) ni el de
+  uno sin permiso. Si el detalle no entra, saca los campos más grandes y lo marca con `truncated`, en vez de cortar los
+  últimos. Las direcciones se anotan decodificadas.
+- Quien mira los registros en vivo los pierde a los 30 segundos de perder el permiso.
+- Al conectar se prueban todas las direcciones permitidas de un nombre, no solo la primera, y cada redirección se
+  revisa también si apunta a una IP escrita.
+- Al apagar, los registros en vivo se cortan enseguida.
+- Cada pedido deja una línea de log, no dos, y las sondas ninguna.
+- `favicon.ico` sale como `image/x-icon`, y los archivos del panel no llevan `ETag` (sí `Last-Modified`).
+
+## SSO y SCIM
+
+- SAML exige emisor, destinatario y una confirmación vigente; cada respuesta sirve una vez. Rechaza DTD, instrucciones
+  de procesamiento, claves RSA de menos de 2048 bits y un correo con varios valores.
+- OIDC usa `nonce` y exige HTTPS. Si viene `email_verified` tiene que ser verdadero, y en un Entra de varias
+  organizaciones tiene que venir.
+- Pasar a ser administrador cierra las sesiones y los permisos dados por OAuth. Una cuenta deshabilitada se rechaza
+  antes de darle el código.
+- SCIM no cambia el correo de un administrador. Un filtro desconocido o un correo sin `@` da 400, y uno repetido 409.
+- `kravn_http_requests_total` cuenta de verdad. Las métricas del proceso salen solo en Linux, y `/metrics` no se anota.
+- Si `NODE_EXTRA_CA_CERTS` no se puede leer, no arranca.
+
+## Registro, endpoints MCP y pipeline
+
+- Apagar una herramienta sobrevive a la próxima sincronización.
+- Instalar del catálogo, clonar y guardar una cadena se hacen enteros o no se hacen.
+- Las conexiones stdio y SSE que se cortan se vuelven a abrir.
+- Borrar un servidor borra sus datos de OAuth. Deshabilitarlo o renombrarlo devuelve su estado nuevo.
+- `allow_stdio=false` también apaga los servidores stdio que ya estaban.
+- No se puede pasar un servidor a `plugin`, ni sacarlo, cambiando su transporte o su dirección.
+- Una credencial vacía es lo mismo que ninguna.
+- Un plugin importado no puede usar el nombre de uno incluido. Las instancias no heredan las credenciales del tipo, y se
+  conservan aunque el plugin no cargue.
+- Las llamadas denegadas, y las que no llegan al servidor, también se auditan.
+- Los resultados de un servidor no se validan contra su `outputSchema`.
+- Un mensaje mal formado da -32600, un lote lleva hasta 100 mensajes, y las respuestas de un cliente se ignoran. GET y
+  DELETE en las rutas MCP dan 405.
+- Una falla de la base al revisar las huellas de las herramientas frena la sincronización.
+- Aprobaciones: si la base falla o un patrón no se entiende, la llamada se frena.
+- Los errores de la base se muestran con un texto genérico. Los de un servidor incluyen el estado HTTP.
+- `/api/events` revisa la sesión cada 30 segundos.
+- En la traza de una cadena, lo que no se guardó sale como `null`; tras un rechazo se ve la entrada original.
+- Las plantillas de prompts corren aisladas, con límites de tiempo y tamaño. En el TS una plantilla podía ejecutar
+  código en el proceso del gateway.
+
+## Plugins
+
+- Un control que no puede revisar algo no lo deja pasar. Una expresión mal escrita frena todo hasta corregirla; el TS la
+  ignoraba.
+- El texto de reemplazo es literal, las entradas vacías se ignoran, y una acción desconocida oculta el contenido.
+- El HTML seguro revisa también lo que pasa de 128 KB y neutraliza las etiquetas sin cerrar.
+- La protección contra inyección cubre recursos y prompts, texto oculto en los esquemas y nombres repetidos con
+  caracteres invisibles. Su marca no se puede cerrar antes de tiempo.
+- Los datos personales incluyen tarjetas pegadas a otros números, y las claves PEM de cualquier largo.
+- La vista previa de la auditoría no lleva los secretos conocidos.
+- Los plugins propios corren en un motor aislado, sin Node.js: `import`, `require` y `process` fallan con un mensaje
+  claro. No hay `Intl`, `crypto.subtle`, `setInterval`, `FormData` ni streaming. Límites: 128 MB, 2 segundos de cálculo
+  y 30 por llamada. Pasarse reinicia el motor y pierde lo que tuviera en memoria.
+- `ctx.deny()` vale aunque el plugin falle después.
+
+## Integraciones
+
+- Jira: `public:"false"` queda interno, y si falta una clave se dice cuál.
+- Tempo: un argumento nulo es como no mandarlo, `"false"` es no, y avisa cuando hay más resultados.
+- Testmo: un número mal escrito es un error. Zoho: `record` tiene que ser un objeto.
+- Odoo: un error HTTP sin detalle es una falla, y el usuario se recuerda una hora.
+- Kubernetes y Argo CD: rechazan `.` y `..` en los nombres, no siguen redirecciones, respetan
+  `ssrfAllowPrivateNetworks` y rechazan un certificado que solo tenga CN. `k8s_get` oculta la última configuración
+  aplicada.
+- Google Cloud: `token_uri` tiene que ser de Google y por HTTPS. Azure: un reintento, y fechas solo en formato ISO.
+- AWS: el mes empieza en UTC. En AWS y Google Cloud los decimales de más se cortan.
+- Outlook, SharePoint y Teams rechazan `..` en las rutas. Teams: fechas solo en formato ISO, y sin zona son UTC.
+- Gmail: quita los saltos de línea de los destinatarios, y un adjunto `.txt` ya no tapa el cuerpo.
+- HTTP: en los modos restringidos no pasa de https a http; las credenciales no siguen a otro servidor; el agente no
+  define `host` ni `content-length`; una dirección con usuario y clave se rechaza, y los errores no muestran la consulta.
+- Una respuesta de más de 10 MB es un error.
+- Documentos: los límites cuentan caracteres, se leen CSV en UTF-16 y Windows-1252, y una tabla HTML de más de 50.000
+  celdas no se completa. No se leen SYLK, DBF, Lotus ni RTF. El JPEG que sale de un HEIC no es idéntico.
+
+## OAuth
+
+- Los tokens de un servidor MCP valen solo para quien los emitió y para la dirección con la que se pidieron. El secreto
+  del operador no se manda si cambió su destino.
+- Las direcciones que publica un servidor nunca llegan a la red interna, aunque esté permitida.
+- Un cliente registrado se reutiliza solo con la misma redirección y un secreto vigente. El registro no sigue
+  redirecciones, y la respuesta del proveedor no se repite en los errores.
+- Las renovaciones van de a una por servidor, y terminan aunque quien las pidió se vaya.
+- Un `code_challenge` que no es SHA-256 se rechaza al autorizar. El permiso muestra a qué aplicación vuelve y se
+  contesta una sola vez.
+
+## Riesgos que tiene igual que el TS
+
+- El ingreso por SSO no queda atado al navegador que lo empezó, `InResponseTo` no se valida y se acepta SHA-1.
+- Una cuenta local creada antes se une a la del SSO con el mismo correo.
+- Quien puede editar un servidor puede cambiarle la dirección, y Kravn manda la credencial guardada a la nueva.
+- El turno de las renovaciones de OAuth es por proceso, y los clientes registrados que nadie usa no se borran (hasta
+  50.000).

@@ -325,7 +325,7 @@ impl Request<'_> {
             let message = format!("Missing required argument(s): {}", missing.join(", "));
             return Err(Failure(-32602, message));
         }
-        let text = template::render(&prompt.template, &args)?;
+        let text = template::render(&prompt.template, &args).await?;
         let result = json!({
             "description": prompt.description,
             "messages": [{ "role": prompt.role, "content": { "type": "text", "text": text } }],

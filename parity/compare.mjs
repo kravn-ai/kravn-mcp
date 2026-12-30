@@ -3,6 +3,7 @@
 //
 //   node parity/compare.mjs [grupo…]
 //
+// Con SHOW=1 muestra también lo que contestó el TS: dos rechazos iguales no prueban nada.
 // Usa el TS compilado (apps/gateway/dist) y el binario de Rust (crates/target/debug). Con
 // KRAVN_TEST_POSTGRES=postgres://… cada uno corre además en un esquema propio de ese servidor.
 import { spawn } from 'node:child_process';
@@ -93,7 +94,12 @@ function differences(ts, rust) {
   for (const name of new Set([...Object.keys(ts.headers), ...Object.keys(rust.headers)])) {
     if (ts.headers[name] !== rust.headers[name]) out.push([name, ts.headers[name], rust.headers[name]]);
   }
-  if (ts.body !== rust.body) out.push(['body', ts.body.slice(0, 600), rust.body.slice(0, 600)]);
+  if (ts.body !== rust.body) {
+    // Desde un poco antes de donde se separan: en una respuesta larga, el principio no dice nada.
+    let at = 0;
+    while (ts.body[at] === rust.body[at]) at++;
+    out.push(['body', ...[ts, rust].map((side) => side.body.slice(Math.max(0, at - 150), at + 450))]);
+  }
   return out;
 }
 
@@ -104,14 +110,21 @@ async function runGroup(name, scenario, engine) {
   let failed = 0;
   try {
     for (const step of group.steps) {
-      const found = differences(...await Promise.all([ts, rust].map(async (g) => {
-        const answer = await send(g, step);
+      const answers = await Promise.all([ts, rust].map(async (g) => {
+        let answer = await send(g, step);
+        // `until` espera a que termine lo que cada gateway hace de fondo.
+        for (let i = 0; step.until && !step.until(answer.body) && i < 100; i++) {
+          await new Promise((r) => setTimeout(r, 50));
+          answer = await send(g, step);
+        }
         return group.view?.(answer) ?? answer;
-      })));
+      }));
+      const found = differences(...answers);
       const known = group.known?.[step.name];
       if (found.length && !known) failed++;
       const mark = !found.length ? 'igual    ' : known ? 'conocida ' : 'DIFIERE  ';
       console.log(`${mark} ${engine} · ${name} · ${step.name}${found.length && known ? ` (${known})` : ''}`);
+      if (process.env.SHOW) console.log(`    ${answers[0].status} ${answers[0].body.slice(0, 300)}`);
       if (!known) for (const [what, a, b] of found) console.log(`    ${what}\n      ts:   ${a}\n      rust: ${b}`);
     }
   } finally {
