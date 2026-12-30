@@ -6,9 +6,11 @@ use crate::cluster::SharedStore;
 use crate::config::{secret, Env};
 use crate::crypto::Encryptor;
 use crate::db::{teams, Store};
+use crate::llm::Models;
 use crate::logstore::LogStore;
 use crate::metrics::Metrics;
 use crate::outbound::Outbound;
+use crate::plugins::api::Live;
 use crate::settings::Settings;
 use anyhow::Result;
 use std::sync::Arc;
@@ -25,6 +27,7 @@ pub struct Services {
     pub jwt: Arc<Jwt>,
     pub auth: AuthService,
     pub encryptor: Encryptor,
+    pub models: Models,
     pub shared: Arc<SharedStore>,
     pub oidc: Oidc,
     pub metrics: Metrics,
@@ -58,9 +61,11 @@ impl Services {
             tracing::error!(error = %format!("{error:#}"), "platform-admin reconciliation failed");
         }
         let shared = Arc::new(SharedStore::default());
+        let encryptor = Encryptor::new(secret);
         Ok(Arc::new(Self {
             logins: RateLimiter::new(shared.clone(), "login"),
-            encryptor: Encryptor::new(secret),
+            models: Models::new(Arc::new(Live(outbound.clone())), encryptor.clone()),
+            encryptor,
             oidc: Oidc::new(outbound.clone()),
             metrics: Metrics::default(),
             shared,

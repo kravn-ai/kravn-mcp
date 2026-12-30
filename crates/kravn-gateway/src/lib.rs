@@ -9,6 +9,7 @@ pub mod contracts;
 pub mod crypto;
 pub mod db;
 pub mod http;
+pub mod llm;
 pub mod logger;
 pub mod logstore;
 pub mod mcp;
@@ -48,6 +49,7 @@ pub fn app(services: App) -> Router {
             .merge(routes::teams::routes())
             .merge(routes::scim::routes())
             .merge(routes::logs::routes())
+            .merge(routes::llm::routes())
             .merge(routes::audit::routes());
         panel = ui::Ui::locate(services.env.static_dir.as_deref());
     }

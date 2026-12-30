@@ -70,6 +70,14 @@ const cases = {
     { autoProvision: false, defaultRole: 'admin', adminEmails: ['Jefa@b.co', 'x', 3, `${long(250)}@b.co`] },
     { adminEmails: Array(51).fill('a@b.co') }, { adminEmails: 'a@b.co' },
   ],
+  createProvider: [
+    ...bad, {}, { name: 'A', type: 'openai' }, { name: '', type: 'otro', baseUrl: 1, apiKey: null, models: 'a', enabled: 'si' },
+    { name: long(121), type: 'openai-compatible', baseUrl: 'no-es-url', apiKey: 'k', defaultModel: 'm', models: ['a', 1], enabled: false },
+    { name: 'A', type: 'azure-openai', models: [], extra: 1 },
+  ],
+  updateProvider: [...bad, {}, { type: 'openai' }, { name: '', models: [1], enabled: 0 }, { apiKey: '', baseUrl: '', defaultModel: '', models: [], enabled: false }],
+  testProvider: [...bad, {}, { model: 'x' }, { model: null }],
+  discoverModels: [...bad, {}, { providerId: null, type: 'x' }, { type: 'ollama', baseUrl: '', apiKey: '', otro: 1 }],
   importSamlMetadata: [...bad, {}, { url: 1, xml: null }, { url: 'x', otro: 1 }, { xml: '<a/>' }],
 };
 const schemas = {
@@ -77,6 +85,8 @@ const schemas = {
   createUser: c.createUserSchema, updateUser: c.updateUserSchema, createTeam: c.createTeamSchema,
   updateTeam: c.updateTeamSchema, addMember: c.addTeamMemberSchema, teamAccess: c.setTeamServerAccessSchema,
   updateAuthConfig: c.updateAuthConfigSchema, importSamlMetadata: c.importSamlMetadataSchema,
+  createProvider: c.createLlmProviderSchema, updateProvider: c.updateLlmProviderSchema, testProvider: c.testLlmProviderSchema,
+  discoverModels: c.discoverLlmModelsSchema,
   merge: { safeParse: (patch) => {
     try { return { success: true, data: c.mergeSettings(c.defaultSettings(), patch) }; }
     catch (error) { return { success: false, error }; }

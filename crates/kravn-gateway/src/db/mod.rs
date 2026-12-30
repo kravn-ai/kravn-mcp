@@ -6,6 +6,7 @@ pub mod audit;
 pub mod catalog;
 pub mod endpoints;
 pub mod fingerprints;
+pub mod llm;
 pub mod oauth;
 pub mod pipeline;
 pub mod plugins;

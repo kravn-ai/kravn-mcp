@@ -2,6 +2,7 @@
 
 pub mod audit;
 pub mod auth;
+pub mod llm;
 pub mod logs;
 pub mod scim;
 pub mod settings;
