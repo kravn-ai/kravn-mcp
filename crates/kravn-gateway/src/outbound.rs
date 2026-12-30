@@ -8,10 +8,11 @@
 //!  - Las reglas se leen en cada conexión: un cambio en el panel vale enseguida.
 
 use crate::settings::Settings;
+use crate::tls::with_ca;
 use anyhow::{anyhow, bail, Context, Result};
 use reqwest::dns::{Addrs, Name, Resolve, Resolving};
 use reqwest::redirect::{Attempt, Policy};
-use reqwest::{Certificate, Client, Identity, Method, RequestBuilder, Response, Url};
+use reqwest::{Client, Identity, Method, RequestBuilder, Response, Url};
 use std::error::Error;
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
 use std::sync::{Arc, Mutex};
@@ -199,12 +200,8 @@ impl Outbound {
             .dns_resolver(Arc::new(rules))
             .connect_timeout(Duration::from_secs(10));
         if let Some(ca) = &route.tls.ca {
-            client = client.tls_built_in_root_certs(false);
-            for ca in Certificate::from_pem_bundle(ca.as_bytes()).context("invalid CA")? {
-                client = client.add_root_certificate(ca);
-            }
-        }
-        if let (Some(cert), Some(key)) = (&route.tls.cert, &route.tls.key) {
+            client = client.use_preconfigured_tls(with_ca(ca, &route.tls)?);
+        } else if let (Some(cert), Some(key)) = (&route.tls.cert, &route.tls.key) {
             let identity = Identity::from_pem(format!("{key}\n{cert}").as_bytes());
             client = client.identity(identity.context("invalid client certificate or key")?);
         }
@@ -312,7 +309,11 @@ mod tests {
     use super::*;
     use crate::db::testing::stores;
     use axum::{http::header, response::Redirect, routing::get, Router};
+    use rcgen::{BasicConstraints, CertificateParams, IsCa, Issuer, KeyPair};
+    use rustls::{pki_types::PrivatePkcs8KeyDer, ServerConfig};
     use serde_json::json;
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    use tokio_rustls::TlsAcceptor;
 
     async fn outbound(security: serde_json::Value) -> Outbound {
         let db = stores().await.remove(0);
@@ -436,6 +437,91 @@ mod tests {
         let other = server("/").await;
         let res = open.get(&other, &Route::default()).unwrap().send().await;
         assert!(res.is_err());
+    }
+
+    /// Un servidor TLS local con ese certificado, que contesta "hola".
+    async fn tls_server(cert: &rcgen::Certificate, key: &rcgen::KeyPair) -> u16 {
+        let key = PrivatePkcs8KeyDer::from(key.serialize_der());
+        let config = ServerConfig::builder_with_provider(crate::tls::provider())
+            .with_safe_default_protocol_versions()
+            .unwrap()
+            .with_no_client_auth()
+            .with_single_cert(vec![cert.der().clone()], key.into())
+            .unwrap();
+        let acceptor = TlsAcceptor::from(Arc::new(config));
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let port = listener.local_addr().unwrap().port();
+        tokio::spawn(async move {
+            while let Ok((socket, _)) = listener.accept().await {
+                let Ok(mut socket) = acceptor.accept(socket).await else {
+                    continue;
+                };
+                let mut request = [0; 1024];
+                let _ = socket.read(&mut request).await;
+                let reply =
+                    b"HTTP/1.1 200 OK\r\ncontent-length: 4\r\nconnection: close\r\n\r\nhola";
+                let _ = socket.write_all(reply).await;
+                let _ = socket.shutdown().await;
+            }
+        });
+        port
+    }
+
+    #[tokio::test]
+    async fn a_server_with_its_own_certificate_needs_its_ca() {
+        let out = outbound(json!({})).await;
+        let get = |port: u16, name: &str, ca: Option<&str>| {
+            let mut route = Route::default();
+            route.tls.ca = ca.map(str::to_owned);
+            let request = out.get(&format!("https://{name}:{port}/"), &route);
+            async move { request?.send().await.map_err(|e| anyhow!(reason(&e))) }
+        };
+        let names = vec!["localhost".to_owned(), "127.0.0.1".to_owned()];
+
+        // Una CA que firma el certificado del servidor, como en un cluster de Kubernetes.
+        let mut params = CertificateParams::new(vec![]).unwrap();
+        params.is_ca = IsCa::Ca(BasicConstraints::Unconstrained);
+        let ca_key = KeyPair::generate().unwrap();
+        let ca = params.self_signed(&ca_key).unwrap();
+        let issuer = Issuer::from_params(&params, &ca_key);
+        let key = KeyPair::generate().unwrap();
+        let params = CertificateParams::new(names.clone()).unwrap();
+        let signed = params.signed_by(&key, &issuer).unwrap();
+        let port = tls_server(&signed, &key).await;
+        for name in ["localhost", "127.0.0.1"] {
+            assert!(get(port, name, Some(&ca.pem())).await.is_ok(), "{name}");
+        }
+        assert!(get(port, "localhost", None).await.is_err());
+
+        // Un certificado que se firma a sí mismo, con y sin la marca de CA que le pone `openssl req -x509`.
+        for is_ca in [IsCa::NoCa, IsCa::Ca(BasicConstraints::Unconstrained)] {
+            let mut params = CertificateParams::new(names.clone()).unwrap();
+            params.is_ca = is_ca;
+            let own = params.self_signed(&key).unwrap();
+            let port = tls_server(&own, &key).await;
+            let done = get(port, "localhost", Some(&own.pem())).await;
+            assert!(done.is_ok(), "{:?}: {:?}", params.is_ca, done.err());
+            assert!(get(port, "localhost", Some(&ca.pem())).await.is_err());
+            assert!(get(port, "localhost", None).await.is_err());
+
+            // Que sea el que cargó el operador no perdona ni el nombre ni la fecha.
+            for (names, year) in [(vec!["otro.example".into()], 2099), (names.clone(), 2001)] {
+                params.subject_alt_names = CertificateParams::new(names).unwrap().subject_alt_names;
+                params.not_before = rcgen::date_time_ymd(2000, 1, 1);
+                params.not_after = rcgen::date_time_ymd(year, 1, 1);
+                let bad = params.self_signed(&key).unwrap();
+                let port = tls_server(&bad, &key).await;
+                let done = get(port, "localhost", Some(&bad.pem())).await;
+                assert!(done.is_err(), "{:?} {year}", params.is_ca);
+            }
+            // Otro certificado con el mismo nombre tampoco sirve.
+            let other = KeyPair::generate().unwrap();
+            let fake = CertificateParams::new(vec!["localhost".into()]).unwrap();
+            let port = tls_server(&fake.self_signed(&other).unwrap(), &other).await;
+            assert!(get(port, "localhost", Some(&own.pem())).await.is_err());
+        }
+        let done = get(1, "localhost", Some("no es un certificado")).await;
+        assert!(done.unwrap_err().to_string().starts_with("invalid CA"));
     }
 
     #[tokio::test]

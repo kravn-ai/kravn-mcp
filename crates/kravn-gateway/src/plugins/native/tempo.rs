@@ -2,7 +2,7 @@
 
 use crate::plugins::api::{Host, Request};
 use crate::plugins::js::{
-    arg, clip, encode, first, fixed, flag, given, list, number, round, text, text_or, truthy,
+    arg, clip, encode, first, fixed, given, list, number, round, text, text_or, truthy, yes,
 };
 use crate::plugins::sdk::{Args, Call, Config, Definition, Server, ToolResult};
 use anyhow::{anyhow, bail, Result};
@@ -630,7 +630,7 @@ fn change(plan: &mut Map<String, Value>, args: &Args) -> Result<()> {
         plan.insert("description".into(), text(value).into());
     }
     if let Some(value) = given("includeNonWorkingDays") {
-        plan.insert("includeNonWorkingDays".into(), flag(value).into());
+        plan.insert("includeNonWorkingDays".into(), yes(value).into());
     }
     Ok(())
 }

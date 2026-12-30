@@ -4,8 +4,8 @@ use super::atlassian::{adf_to_text, to_adf, Site};
 use super::jira_sm;
 use crate::plugins::api::Host;
 use crate::plugins::js::{
-    arg, clip, encode, given, json, json_number, limit, list, number, raw_arg, sort_key, text,
-    text_or, truthy, whole,
+    arg, clip, encode, given, json_number, limit, list, number, raw_arg, sort_key, stringify, text,
+    text_or, truthy, whole_limit,
 };
 use crate::plugins::sdk::{Args, Call, Config, Definition, Server, ToolResult};
 use anyhow::{bail, Result};
@@ -305,8 +305,8 @@ impl Jira {
         if key.is_empty() {
             return Ok(ToolResult::error("Error: issueKey is required."));
         }
-        let start = whole(args, "startAt", 0.0, 0.0, f64::MAX);
-        let count = whole(args, "maxResults", 20.0, 1.0, 100.0);
+        let start = whole_limit(args, "startAt", 0.0, 0.0, f64::MAX);
+        let count = whole_limit(args, "maxResults", 20.0, 1.0, 100.0);
         // Del más viejo al más nuevo, para leer la charla de arriba hacia abajo.
         let path = format!(
             "{API}/issue/{}/comment?startAt={start}&maxResults={count}&orderBy=created",
@@ -559,7 +559,7 @@ fn show(value: &Value) -> String {
                     return document.trim().to_owned();
                 }
             }
-            clip(&json(value), 200)
+            clip(&stringify(value), 200)
         }
         other => text(other),
     }

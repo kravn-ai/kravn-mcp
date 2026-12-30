@@ -1,12 +1,13 @@
 //! Cómo los plugins hablan con otros sistemas. Nunca abren una conexión por su cuenta: piden a un `Host`, que
 //! en el gateway pasa por las conexiones protegidas y en las pruebas repite respuestas grabadas del TS.
 
+use super::js;
 use crate::outbound::{read, reason, Outbound, Route, Tls};
 use anyhow::{anyhow, bail, Result};
 use async_trait::async_trait;
 use reqwest::header::HeaderMap;
 use serde::Serialize;
-use serde_json::Value;
+use serde_json::{json, Value};
 use std::sync::Arc;
 use std::time::Duration;
 use time::OffsetDateTime;
@@ -74,6 +75,21 @@ impl Request {
     }
 }
 
+/// Un nombre que da el modelo, como una parte de la ruta. `encodeURIComponent` deja pasar `..`, y con eso
+/// "borrar el pod `..`" borra lo que está más arriba.
+pub fn segment(name: &str) -> Result<String> {
+    if matches!(name, "." | "..") {
+        bail!("Invalid name \"{name}\".");
+    }
+    Ok(js::encode(name))
+}
+
+/// Parámetros de una dirección, o un formulario, como los escribe `URLSearchParams`.
+pub fn form(pairs: &[(&str, String)]) -> String {
+    let mut form = form_urlencoded::Serializer::new(String::new());
+    form.extend_pairs(pairs).finish()
+}
+
 #[derive(Debug, Clone, Default)]
 pub struct Reply {
     pub status: u16,
@@ -93,6 +109,20 @@ impl Reply {
     /// El cuerpo como JSON. `Null` si no lo es.
     pub fn json(&self) -> Value {
         serde_json::from_slice(&self.body).unwrap_or_default()
+    }
+
+    /// El cuerpo como JSON. Sin cuerpo es un objeto vacío, y `None` si no es JSON.
+    pub fn json_or_empty(&self) -> Option<Value> {
+        if self.body.is_empty() {
+            return Some(json!({}));
+        }
+        serde_json::from_str(&self.text()).ok()
+    }
+
+    /// El cuerpo como JSON. Si no lo es, su texto queda como mensaje, que es donde lo buscan las fallas.
+    pub fn json_or_message(&self) -> Value {
+        let data = self.json_or_empty();
+        data.unwrap_or_else(|| json!({ "message": self.text() }))
     }
 
     pub fn header(&self, name: &str) -> &str {

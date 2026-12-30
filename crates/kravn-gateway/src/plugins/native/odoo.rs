@@ -4,7 +4,7 @@ use super::atlassian::is_local;
 use crate::plugins::api::{Host, Request};
 use crate::plugins::cache::{Cache, Key};
 use crate::plugins::js::{
-    arg, clip, first, json, json_arg, json_number, limit, list, pretty, text, truthy,
+    arg, clip, first, json_arg, json_number, limit, list, pretty, stringify, text, truthy,
 };
 use crate::plugins::sdk::{Args, Call, Config, Definition, Server, ToolResult};
 use anyhow::{anyhow, bail, Result};
@@ -256,7 +256,10 @@ impl Odoo {
                 }
                 self.model(account, &model, "write", json!([ids, values]), json!({}))
                     .await?;
-                Ok(ToolResult::text(format!("Updated {model} {}.", json(&ids))))
+                Ok(ToolResult::text(format!(
+                    "Updated {model} {}.",
+                    stringify(&ids)
+                )))
             }
             "odoo_unlink" => {
                 let ids = read("ids")?;
@@ -267,7 +270,10 @@ impl Odoo {
                 }
                 self.model(account, &model, "unlink", json!([ids]), json!({}))
                     .await?;
-                Ok(ToolResult::text(format!("Deleted {model} {}.", json(&ids))))
+                Ok(ToolResult::text(format!(
+                    "Deleted {model} {}.",
+                    stringify(&ids)
+                )))
             }
             "odoo_read_group" => {
                 if model.is_empty() {
@@ -343,8 +349,7 @@ impl Odoo {
         if !user.is_number() || !truthy(&user) {
             bail!("Odoo authentication failed — check the Database, Username and API Key.");
         }
-        self.users
-            .put(key, user.clone(), now, now + Duration::hours(1));
+        self.users.put(key, user.clone(), now + Duration::hours(1));
         Ok(user)
     }
 
@@ -425,7 +430,7 @@ fn show(value: &Value) -> String {
     match value {
         // Un vínculo a otro registro: su número y su nombre.
         Value::Array(pair) if pair.len() == 2 && pair[1].is_string() => text(&pair[1]),
-        Value::Array(_) => json(value),
+        Value::Array(_) => stringify(value),
         // Odoo usa `false` para lo que está vacío.
         Value::Null | Value::Bool(false) => "—".into(),
         other => text(other),

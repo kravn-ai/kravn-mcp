@@ -1,0 +1,2313 @@
+{
+ "now": 1767225600,
+ "cases": [
+  {
+   "name": "sin configurar",
+   "config": {},
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "aws_cost_by_service",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "AWS is not configured. Set the Access Key ID and Secret Access Key of an IAM principal with read-only permissions."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "sin clave secreta",
+   "config": {
+    "accessKeyId": "a",
+    "secretAccessKey": "  "
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "aws_cost_by_service",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "AWS is not configured. Set the Access Key ID and Secret Access Key of an IAM principal with read-only permissions."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "región que cambia el servidor",
+   "config": {
+    "accessKeyId": " AKIDPRUEBA ",
+    "secretAccessKey": "wJalrXUtnFEMI/K7MDENG+bPxRfiCYPRUEBA",
+    "region": "us-east-1.otro.com/"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "aws_list_log_groups",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Invalid AWS region (e.g. us-east-1)."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "región vacía",
+   "config": {
+    "accessKeyId": " AKIDPRUEBA ",
+    "secretAccessKey": "wJalrXUtnFEMI/K7MDENG+bPxRfiCYPRUEBA",
+    "region": " "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://logs.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/logs/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=a3e6b9d4bba1a1bcf36268611e39bf547c56883468497b35bb9ffc016c686769",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "Logs_20140328.DescribeLogGroups"
+      },
+      "body": {
+       "limit": 50
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJsb2dHcm91cHMiOltdfQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "aws_list_log_groups",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No log groups found."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "herramienta desconocida",
+   "config": {
+    "accessKeyId": " AKIDPRUEBA ",
+    "secretAccessKey": "wJalrXUtnFEMI/K7MDENG+bPxRfiCYPRUEBA"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "nada",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Unknown tool: nada"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "costo del mes",
+   "config": {
+    "accessKeyId": " AKIDPRUEBA ",
+    "secretAccessKey": "wJalrXUtnFEMI/K7MDENG+bPxRfiCYPRUEBA"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://ce.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/ce/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=2420bda2b8301102cd4ae1da6871a442196eddcb5e176c9e2c0508d64d490a18",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "AWSInsightsIndexService.GetCostAndUsage"
+      },
+      "body": {
+       "TimePeriod": {
+        "Start": "2026-01-01",
+        "End": "2026-01-02"
+       },
+       "Granularity": "MONTHLY",
+       "Metrics": [
+        "UnblendedCost"
+       ],
+       "GroupBy": [
+        {
+         "Type": "DIMENSION",
+         "Key": "SERVICE"
+        }
+       ]
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJSZXN1bHRzQnlUaW1lIjpbeyJUaW1lUGVyaW9kIjp7IlN0YXJ0IjoiMjAyNS0xMi0wMSIsIkVuZCI6IjIwMjYtMDEtMDEifSwiR3JvdXBzIjpbeyJLZXlzIjpbIkFtYXpvbiBTMyJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMC4xMjUiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiQVdTIExhbWJkYSJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMTIzNC41Njc4OTAxIiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIkNyw6lkaXRvIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiItMy4wMDUiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiQSIsIkIiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjciLCJVbml0IjpudWxsfX19LHsiS2V5cyI6WyJTaW4gbW9udG8iXX0seyJNZXRyaWNzIjp7fX1dfSx7IlRpbWVQZXJpb2QiOnsiU3RhcnQiOiIyMDI1LTEyLTAxIiwiRW5kIjoiMjAyNi0wMS0wMSJ9LCJHcm91cHMiOltdLCJUb3RhbCI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjEyLjUiLCJVbml0IjoiVVNEIn19fSx7IlRpbWVQZXJpb2QiOnsiU3RhcnQiOiIyMDI1LTEyLTAxIiwiRW5kIjoiMjAyNi0wMS0wMSJ9LCJHcm91cHMiOltdfSx7fV19"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "aws_cost_by_service",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "# 2025-12-01 → 2026-01-01\n  1234.57 USD  —  AWS Lambda\n  7.00   —  A/B\n  0.13 USD  —  Amazon S3\n  0.00   —  Sin monto\n  0.00   —  \n  -3.00 USD  —  Crédito\n# 2025-12-01 → 2026-01-01\n  (total 12.5 USD)\n# 2025-12-01 → 2026-01-01\n  (total 0 )\n# undefined → undefined\n  (total 0 )"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "costo con todo elegido",
+   "config": {
+    "accessKeyId": " AKIDPRUEBA ",
+    "secretAccessKey": "wJalrXUtnFEMI/K7MDENG+bPxRfiCYPRUEBA",
+    "sessionToken": "IQoJb3Jp//Z2lu+X2Vj==",
+    "region": "eu-west-2"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://ce.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/ce/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-security-token;x-amz-target, Signature=9a12976649c941f3d5f527690f0c1d3f0d56cc6cf71d982845f6e514a77ee73f",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-security-token": "IQoJb3Jp//Z2lu+X2Vj==",
+       "x-amz-target": "AWSInsightsIndexService.GetCostAndUsage"
+      },
+      "body": {
+       "TimePeriod": {
+        "Start": "2025-11-01",
+        "End": "2025-11-03"
+       },
+       "Granularity": "DAILY",
+       "Metrics": [
+        "AmortizedCost"
+       ],
+       "GroupBy": [
+        {
+         "Type": "DIMENSION",
+         "Key": "REGION"
+        }
+       ]
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJSZXN1bHRzQnlUaW1lIjpbeyJUaW1lUGVyaW9kIjp7IlN0YXJ0IjoiMjAyNS0xMi0wMSIsIkVuZCI6IjIwMjYtMDEtMDEifSwiR3JvdXBzIjpbeyJLZXlzIjpbInVzLWVhc3QtMSJdLCJNZXRyaWNzIjp7IkFtb3J0aXplZENvc3QiOnsiQW1vdW50IjoiMi42NzUiLCJVbml0IjoiVVNEIn19fV19XX0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "aws_cost_by_service",
+     "args": {
+      "start": "2025-11-01",
+      "end": "2025-11-03",
+      "granularity": "daily",
+      "groupBy": "region",
+      "metric": "AmortizedCost"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "# 2025-12-01 → 2026-01-01\n  2.67 USD  —  us-east-1"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "costo sin datos",
+   "config": {
+    "accessKeyId": " AKIDPRUEBA ",
+    "secretAccessKey": "wJalrXUtnFEMI/K7MDENG+bPxRfiCYPRUEBA"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://ce.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/ce/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=2420bda2b8301102cd4ae1da6871a442196eddcb5e176c9e2c0508d64d490a18",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "AWSInsightsIndexService.GetCostAndUsage"
+      },
+      "body": {
+       "TimePeriod": {
+        "Start": "2026-01-01",
+        "End": "2026-01-02"
+       },
+       "Granularity": "MONTHLY",
+       "Metrics": [
+        "UnblendedCost"
+       ],
+       "GroupBy": [
+        {
+         "Type": "DIMENSION",
+         "Key": "SERVICE"
+        }
+       ]
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "aws_cost_by_service",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No cost data for the period."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "costo largo",
+   "config": {
+    "accessKeyId": " AKIDPRUEBA ",
+    "secretAccessKey": "wJalrXUtnFEMI/K7MDENG+bPxRfiCYPRUEBA"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://ce.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/ce/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=2420bda2b8301102cd4ae1da6871a442196eddcb5e176c9e2c0508d64d490a18",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "AWSInsightsIndexService.GetCostAndUsage"
+      },
+      "body": {
+       "TimePeriod": {
+        "Start": "2026-01-01",
+        "End": "2026-01-02"
+       },
+       "Granularity": "MONTHLY",
+       "Metrics": [
+        "UnblendedCost"
+       ],
+       "GroupBy": [
+        {
+         "Type": "DIMENSION",
+         "Key": "SERVICE"
+        }
+       ]
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJSZXN1bHRzQnlUaW1lIjpbeyJUaW1lUGVyaW9kIjp7IlN0YXJ0IjoiMjAyNS0xMi0wMSIsIkVuZCI6IjIwMjYtMDEtMDEifSwiR3JvdXBzIjpbeyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMCJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDEiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjEiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAyIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIyIiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMyJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMyIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDQiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjQiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyA1Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI1IiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gNiJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiNiIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDciXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjciLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyA4Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI4IiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gOSJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiOSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDEwIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIxMCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDExIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIxMSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDEyIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIxMiIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDEzIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIxMyIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDE0Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIxNCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDE1Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIxNSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDE2Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIxNiIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDE3Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIxNyIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDE4Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIxOCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDE5Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIxOSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDIwIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIyMCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDIxIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIyMSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDIyIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIyMiIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDIzIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIyMyIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDI0Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIyNCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDI1Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIyNSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDI2Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIyNiIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDI3Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIyNyIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDI4Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIyOCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDI5Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIyOSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDMwIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIzMCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDMxIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIzMSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDMyIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIzMiIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDMzIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIzMyIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDM0Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIzNCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDM1Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIzNSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDM2Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIzNiIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDM3Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIzNyIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDM4Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIzOCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDM5Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIzOSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDQwIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI0MCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDQxIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI0MSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDQyIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI0MiIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDQzIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI0MyIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDQ0Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI0NCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDQ1Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI0NSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDQ2Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI0NiIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDQ3Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI0NyIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDQ4Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI0OCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDQ5Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI0OSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDUwIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI1MCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDUxIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI1MSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDUyIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI1MiIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDUzIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI1MyIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDU0Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI1NCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDU1Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI1NSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDU2Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI1NiIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDU3Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI1NyIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDU4Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI1OCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDU5Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI1OSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDYwIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI2MCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDYxIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI2MSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDYyIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI2MiIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDYzIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI2MyIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDY0Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI2NCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDY1Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI2NSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDY2Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI2NiIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDY3Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI2NyIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDY4Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI2OCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDY5Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI2OSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDcwIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI3MCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDcxIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI3MSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDcyIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI3MiIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDczIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI3MyIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDc0Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI3NCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDc1Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI3NSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDc2Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI3NiIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDc3Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI3NyIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDc4Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI3OCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDc5Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI3OSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDgwIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI4MCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDgxIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI4MSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDgyIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI4MiIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDgzIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI4MyIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDg0Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI4NCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDg1Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI4NSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDg2Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI4NiIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDg3Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI4NyIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDg4Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI4OCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDg5Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI4OSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDkwIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI5MCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDkxIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI5MSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDkyIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI5MiIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDkzIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI5MyIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDk0Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI5NCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDk1Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI5NSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDk2Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI5NiIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDk3Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI5NyIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDk4Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI5OCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDk5Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiI5OSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDEwMCJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMTAwIiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMTAxIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIxMDEiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAxMDIiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjEwMiIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDEwMyJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMTAzIiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMTA0Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIxMDQiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAxMDUiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjEwNSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDEwNiJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMTA2IiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMTA3Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIxMDciLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAxMDgiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjEwOCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDEwOSJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMTA5IiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMTEwIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIxMTAiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAxMTEiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjExMSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDExMiJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMTEyIiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMTEzIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIxMTMiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAxMTQiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjExNCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDExNSJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMTE1IiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMTE2Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIxMTYiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAxMTciXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjExNyIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDExOCJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMTE4IiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMTE5Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIxMTkiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAxMjAiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjEyMCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDEyMSJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMTIxIiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMTIyIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIxMjIiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAxMjMiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjEyMyIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDEyNCJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMTI0IiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMTI1Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIxMjUiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAxMjYiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjEyNiIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDEyNyJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMTI3IiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMTI4Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIxMjgiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAxMjkiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjEyOSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDEzMCJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMTMwIiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMTMxIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIxMzEiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAxMzIiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjEzMiIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDEzMyJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMTMzIiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMTM0Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIxMzQiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAxMzUiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjEzNSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDEzNiJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMTM2IiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMTM3Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIxMzciLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAxMzgiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjEzOCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDEzOSJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMTM5IiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMTQwIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIxNDAiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAxNDEiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjE0MSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDE0MiJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMTQyIiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMTQzIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIxNDMiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAxNDQiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjE0NCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDE0NSJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMTQ1IiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMTQ2Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIxNDYiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAxNDciXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjE0NyIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDE0OCJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMTQ4IiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMTQ5Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIxNDkiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAxNTAiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjE1MCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDE1MSJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMTUxIiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMTUyIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIxNTIiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAxNTMiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjE1MyIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDE1NCJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMTU0IiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMTU1Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIxNTUiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAxNTYiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjE1NiIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDE1NyJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMTU3IiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMTU4Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIxNTgiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAxNTkiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjE1OSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDE2MCJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMTYwIiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMTYxIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIxNjEiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAxNjIiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjE2MiIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDE2MyJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMTYzIiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMTY0Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIxNjQiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAxNjUiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjE2NSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDE2NiJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMTY2IiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMTY3Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIxNjciLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAxNjgiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjE2OCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDE2OSJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMTY5IiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMTcwIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIxNzAiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAxNzEiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjE3MSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDE3MiJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMTcyIiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMTczIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIxNzMiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAxNzQiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjE3NCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDE3NSJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMTc1IiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMTc2Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIxNzYiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAxNzciXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjE3NyIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDE3OCJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMTc4IiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMTc5Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIxNzkiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAxODAiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjE4MCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDE4MSJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMTgxIiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMTgyIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIxODIiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAxODMiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjE4MyIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDE4NCJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMTg0IiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMTg1Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIxODUiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAxODYiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjE4NiIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDE4NyJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMTg3IiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMTg4Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIxODgiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAxODkiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjE4OSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDE5MCJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMTkwIiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMTkxIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIxOTEiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAxOTIiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjE5MiIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDE5MyJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMTkzIiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMTk0Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIxOTQiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAxOTUiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjE5NSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDE5NiJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMTk2IiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMTk3Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIxOTciLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAxOTgiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjE5OCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDE5OSJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMTk5IiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMjAwIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIyMDAiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAyMDEiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjIwMSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDIwMiJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMjAyIiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMjAzIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIyMDMiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAyMDQiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjIwNCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDIwNSJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMjA1IiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMjA2Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIyMDYiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAyMDciXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjIwNyIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDIwOCJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMjA4IiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMjA5Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIyMDkiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAyMTAiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjIxMCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDIxMSJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMjExIiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMjEyIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIyMTIiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAyMTMiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjIxMyIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDIxNCJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMjE0IiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMjE1Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIyMTUiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAyMTYiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjIxNiIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDIxNyJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMjE3IiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMjE4Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIyMTgiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAyMTkiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjIxOSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDIyMCJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMjIwIiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMjIxIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIyMjEiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAyMjIiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjIyMiIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDIyMyJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMjIzIiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMjI0Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIyMjQiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAyMjUiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjIyNSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDIyNiJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMjI2IiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMjI3Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIyMjciLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAyMjgiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjIyOCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDIyOSJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMjI5IiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMjMwIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIyMzAiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAyMzEiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjIzMSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDIzMiJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMjMyIiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMjMzIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIyMzMiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAyMzQiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjIzNCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDIzNSJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMjM1IiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMjM2Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIyMzYiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAyMzciXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjIzNyIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDIzOCJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMjM4IiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMjM5Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIyMzkiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAyNDAiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjI0MCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDI0MSJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMjQxIiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMjQyIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIyNDIiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAyNDMiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjI0MyIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDI0NCJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMjQ0IiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMjQ1Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIyNDUiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAyNDYiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjI0NiIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDI0NyJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMjQ3IiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMjQ4Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIyNDgiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAyNDkiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjI0OSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDI1MCJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMjUwIiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMjUxIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIyNTEiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAyNTIiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjI1MiIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDI1MyJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMjUzIiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMjU0Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIyNTQiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAyNTUiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjI1NSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDI1NiJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMjU2IiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMjU3Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIyNTciLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAyNTgiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjI1OCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDI1OSJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMjU5IiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMjYwIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIyNjAiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAyNjEiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjI2MSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDI2MiJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMjYyIiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMjYzIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIyNjMiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAyNjQiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjI2NCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDI2NSJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMjY1IiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMjY2Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIyNjYiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAyNjciXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjI2NyIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDI2OCJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMjY4IiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMjY5Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIyNjkiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAyNzAiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjI3MCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDI3MSJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMjcxIiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMjcyIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIyNzIiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAyNzMiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjI3MyIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDI3NCJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMjc0IiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMjc1Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIyNzUiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAyNzYiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjI3NiIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDI3NyJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMjc3IiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMjc4Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIyNzgiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAyNzkiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjI3OSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDI4MCJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMjgwIiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMjgxIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIyODEiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAyODIiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjI4MiIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDI4MyJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMjgzIiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMjg0Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIyODQiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAyODUiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjI4NSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDI4NiJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMjg2IiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMjg3Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIyODciLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAyODgiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjI4OCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDI4OSJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMjg5IiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMjkwIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIyOTAiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAyOTEiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjI5MSIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDI5MiJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMjkyIiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMjkzIl0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIyOTMiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAyOTQiXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjI5NCIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDI5NSJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMjk1IiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMjk2Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIyOTYiLCJVbml0IjoiVVNEIn19fSx7IktleXMiOlsiU2VydmljaW8gbsO6bWVybyAyOTciXSwiTWV0cmljcyI6eyJVbmJsZW5kZWRDb3N0Ijp7IkFtb3VudCI6IjI5NyIsIlVuaXQiOiJVU0QifX19LHsiS2V5cyI6WyJTZXJ2aWNpbyBuw7ptZXJvIDI5OCJdLCJNZXRyaWNzIjp7IlVuYmxlbmRlZENvc3QiOnsiQW1vdW50IjoiMjk4IiwiVW5pdCI6IlVTRCJ9fX0seyJLZXlzIjpbIlNlcnZpY2lvIG7Dum1lcm8gMjk5Il0sIk1ldHJpY3MiOnsiVW5ibGVuZGVkQ29zdCI6eyJBbW91bnQiOiIyOTkiLCJVbml0IjoiVVNEIn19fV19XX0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "aws_cost_by_service",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "# 2025-12-01 → 2026-01-01\n  299.00 USD  —  Servicio número 299\n  298.00 USD  —  Servicio número 298\n  297.00 USD  —  Servicio número 297\n  296.00 USD  —  Servicio número 296\n  295.00 USD  —  Servicio número 295\n  294.00 USD  —  Servicio número 294\n  293.00 USD  —  Servicio número 293\n  292.00 USD  —  Servicio número 292\n  291.00 USD  —  Servicio número 291\n  290.00 USD  —  Servicio número 290\n  289.00 USD  —  Servicio número 289\n  288.00 USD  —  Servicio número 288\n  287.00 USD  —  Servicio número 287\n  286.00 USD  —  Servicio número 286\n  285.00 USD  —  Servicio número 285\n  284.00 USD  —  Servicio número 284\n  283.00 USD  —  Servicio número 283\n  282.00 USD  —  Servicio número 282\n  281.00 USD  —  Servicio número 281\n  280.00 USD  —  Servicio número 280\n  279.00 USD  —  Servicio número 279\n  278.00 USD  —  Servicio número 278\n  277.00 USD  —  Servicio número 277\n  276.00 USD  —  Servicio número 276\n  275.00 USD  —  Servicio número 275\n  274.00 USD  —  Servicio número 274\n  273.00 USD  —  Servicio número 273\n  272.00 USD  —  Servicio número 272\n  271.00 USD  —  Servicio número 271\n  270.00 USD  —  Servicio número 270\n  269.00 USD  —  Servicio número 269\n  268.00 USD  —  Servicio número 268\n  267.00 USD  —  Servicio número 267\n  266.00 USD  —  Servicio número 266\n  265.00 USD  —  Servicio número 265\n  264.00 USD  —  Servicio número 264\n  263.00 USD  —  Servicio número 263\n  262.00 USD  —  Servicio número 262\n  261.00 USD  —  Servicio número 261\n  260.00 USD  —  Servicio número 260\n  259.00 USD  —  Servicio número 259\n  258.00 USD  —  Servicio número 258\n  257.00 USD  —  Servicio número 257\n  256.00 USD  —  Servicio número 256\n  255.00 USD  —  Servicio número 255\n  254.00 USD  —  Servicio número 254\n  253.00 USD  —  Servicio número 253\n  252.00 USD  —  Servicio número 252\n  251.00 USD  —  Servicio número 251\n  250.00 USD  —  Servicio número 250\n  249.00 USD  —  Servicio número 249\n  248.00 USD  —  Servicio número 248\n  247.00 USD  —  Servicio número 247\n  246.00 USD  —  Servicio número 246\n  245.00 USD  —  Servicio número 245\n  244.00 USD  —  Servicio número 244\n  243.00 USD  —  Servicio número 243\n  242.00 USD  —  Servicio número 242\n  241.00 USD  —  Servicio número 241\n  240.00 USD  —  Servicio número 240\n  239.00 USD  —  Servicio número 239\n  238.00 USD  —  Servicio número 238\n  237.00 USD  —  Servicio número 237\n  236.00 USD  —  Servicio número 236\n  235.00 USD  —  Servicio número 235\n  234.00 USD  —  Servicio número 234\n  233.00 USD  —  Servicio número 233\n  232.00 USD  —  Servicio número 232\n  231.00 USD  —  Servicio número 231\n  230.00 USD  —  Servicio número 230\n  229.00 USD  —  Servicio número 229\n  228.00 USD  —  Servicio número 228\n  227.00 USD  —  Servicio número 227\n  226.00 USD  —  Servicio número 226\n  225.00 USD  —  Servicio número 225\n  224.00 USD  —  Servicio número 224\n  223.00 USD  —  Servicio número 223\n  222.00 USD  —  Servicio número 222\n  221.00 USD  —  Servicio número 221\n  220.00 USD  —  Servicio número 220\n  219.00 USD  —  Servicio número 219\n  218.00 USD  —  Servicio número 218\n  217.00 USD  —  Servicio número 217\n  216.00 USD  —  Servicio número 216\n  215.00 USD  —  Servicio número 215\n  214.00 USD  —  Servicio número 214\n  213.00 USD  —  Servicio número 213\n  212.00 USD  —  Servicio número 212\n  211.00 USD  —  Servicio número 211\n  210.00 USD  —  Servicio número 210\n  209.00 USD  —  Servicio número 209\n  208.00 USD  —  Servicio número 208\n  207.00 USD  —  Servicio número 207\n  206.00 USD  —  Servicio número 206\n  205.00 USD  —  Servicio número 205\n  204.00 USD  —  Servicio número 204\n  203.00 USD  —  Servicio número 203\n  202.00 USD  —  Servicio número 202\n  201.00 USD  —  Servicio número 201\n  200.00 USD  —  Servicio número 200\n  199.00 USD  —  Servicio número 199\n  198.00 USD  —  Servicio número 198\n  197.00 USD  —  Servicio número 197\n  196.00 USD  —  Servicio número 196\n  195.00 USD  —  Servicio número 195\n  194.00 USD  —  Servicio número 194\n  193.00 USD  —  Servicio número 193\n  192.00 USD  —  Servicio número 192\n  191.00 USD  —  Servicio número 191\n  190.00 USD  —  Servicio número 190\n  189.00 USD  —  Servicio número 189\n  188.00 USD  —  Servicio número 188\n  187.00 USD  —  Servicio número 187\n  186.00 USD  —  Servicio número 186\n  185.00 USD  —  Servicio número 185\n  184.00 USD  —  Servicio número 184\n  183.00 USD  —  Servicio número 183\n  182.00 USD  —  Servicio número 182\n  181.00 USD  —  Servicio número 181\n  180.00 USD  —  Servicio número 180\n  179.00 USD  —  Servicio número 179\n  178.00 USD  —  Servicio número 178\n  177.00 USD  —  Servicio número 177\n  176.00 USD  —  Servicio número 176\n  175.00 USD  —  Servicio número 175\n  174.00 USD  —  Servicio número 174\n  173.00 USD  —  Servicio número 173\n  172.00 USD  —  Servicio número 172\n  171.00 USD  —  Servicio número 171\n  170.00 USD  —  Servicio número 170\n  169.00 USD  —  Servicio número 169\n  168.00 USD  —  Servicio número 168\n  167.00 USD  —  Servicio número 167\n  166.00 USD  —  Servicio número 166\n  165.00 USD  —  Servicio número 165\n  164.00 USD  —  Servicio número 164\n  163.00 USD  —  Servicio número 163\n  162.00 USD  —  Servicio número 162\n  161.00 USD  —  Servicio número 161\n  160.00 USD  —  Servicio número 160\n  159.00 USD  —  Servicio número 159\n  158.00 USD  —  Servicio número 158\n  157.00 USD  —  Servicio número 157\n  156.00 USD  —  Servicio número 156\n  155.00 USD  —  Servicio número 155\n  154.00 USD  —  Servicio número 154\n  153.00 USD  —  Servicio número 153\n  152.00 USD  —  Servicio número 152\n  151.00 USD  —  Servicio número 151\n  150.00 USD  —  Servicio número 150\n  149.00 USD  —  Servicio número 149\n  148.00 USD  —  Servicio número 148\n  147.00 USD  —  Servicio número 147\n  146.00 USD  —  Servicio número 146\n  145.00 USD  —  Servicio número 145\n  144.00 USD  —  Servicio número 144\n  143.00 USD  —  Servicio número 143\n  142.00 USD  —  Servicio número 142\n  141.00 USD  —  Servicio número 141\n  140.00 USD  —  Servicio número 140\n  139.00 USD  —  Servicio número 139\n  138.00 USD  —  …"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "costo, granularidad inválida",
+   "config": {
+    "accessKeyId": " AKIDPRUEBA ",
+    "secretAccessKey": "wJalrXUtnFEMI/K7MDENG+bPxRfiCYPRUEBA"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "aws_cost_by_service",
+     "args": {
+      "granularity": "HOURLY"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "granularity must be MONTHLY or DAILY."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "costo, grupo inválido",
+   "config": {
+    "accessKeyId": " AKIDPRUEBA ",
+    "secretAccessKey": "wJalrXUtnFEMI/K7MDENG+bPxRfiCYPRUEBA"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "aws_cost_by_service",
+     "args": {
+      "groupBy": "NADA"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "groupBy must be one of: SERVICE, REGION, LINKED_ACCOUNT, USAGE_TYPE, INSTANCE_TYPE, PURCHASE_TYPE."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "costo, métrica inválida",
+   "config": {
+    "accessKeyId": " AKIDPRUEBA ",
+    "secretAccessKey": "wJalrXUtnFEMI/K7MDENG+bPxRfiCYPRUEBA"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "aws_cost_by_service",
+     "args": {
+      "metric": "unblendedcost"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "metric must be one of: UnblendedCost, BlendedCost, AmortizedCost, NetUnblendedCost, NetAmortizedCost."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "grupos de logs",
+   "config": {
+    "accessKeyId": " AKIDPRUEBA ",
+    "secretAccessKey": "wJalrXUtnFEMI/K7MDENG+bPxRfiCYPRUEBA",
+    "sessionToken": "IQoJb3Jp//Z2lu+X2Vj==",
+    "region": "eu-west-2"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://logs.eu-west-2.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/eu-west-2/logs/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-security-token;x-amz-target, Signature=df6cc97b9bd8469315f11f9731f1358333c700a549442e4939f479e605320c6c",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-security-token": "IQoJb3Jp//Z2lu+X2Vj==",
+       "x-amz-target": "Logs_20140328.DescribeLogGroups"
+      },
+      "body": {
+       "limit": 50,
+       "logGroupNamePrefix": "/aws/"
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJsb2dHcm91cHMiOlt7ImxvZ0dyb3VwTmFtZSI6Ii9hd3MvYSIsInN0b3JlZEJ5dGVzIjoxMDQ4NTc2fSx7ImxvZ0dyb3VwTmFtZSI6Ii9hd3MvYiJ9LHt9XX0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "aws_list_log_groups",
+     "args": {
+      "prefix": "/aws/"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "• /aws/a  (1048576 bytes)\n• /aws/b  (0 bytes)\n• undefined  (0 bytes)"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "consulta de logs",
+   "config": {
+    "accessKeyId": " AKIDPRUEBA ",
+    "secretAccessKey": "wJalrXUtnFEMI/K7MDENG+bPxRfiCYPRUEBA"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://logs.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/logs/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=243b72ed5d582c7ce93855fa43013518f1e6f52329483a21c1d2d553c12a863b",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "Logs_20140328.StartQuery"
+      },
+      "body": {
+       "logGroupNames": [
+        "/aws/lambda/ñ",
+        "b"
+       ],
+       "queryString": "fields @message | limit 5",
+       "startTime": 1767139200,
+       "endTime": 1767225600,
+       "limit": 5
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJxdWVyeUlkIjoicS0xIn0="
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://logs.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/logs/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=2dc96653226320a303694104cd4f76416409dcf893c749de259db9381ea7e5d0",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "Logs_20140328.GetQueryResults"
+      },
+      "body": {
+       "queryId": "q-1"
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJzdGF0dXMiOiJTY2hlZHVsZWQifQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://logs.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/logs/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=2dc96653226320a303694104cd4f76416409dcf893c749de259db9381ea7e5d0",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "Logs_20140328.GetQueryResults"
+      },
+      "body": {
+       "queryId": "q-1"
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJzdGF0dXMiOiJSdW5uaW5nIiwicmVzdWx0cyI6W119"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://logs.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/logs/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=2dc96653226320a303694104cd4f76416409dcf893c749de259db9381ea7e5d0",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "Logs_20140328.GetQueryResults"
+      },
+      "body": {
+       "queryId": "q-1"
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJzdGF0dXMiOiJDb21wbGV0ZSIsInJlc3VsdHMiOltbeyJmaWVsZCI6IkB0aW1lc3RhbXAiLCJ2YWx1ZSI6IjIwMjYtMDEtMDEifSx7ImZpZWxkIjoiQG1lc3NhZ2UiLCJ2YWx1ZSI6ImZhbGzDsyBcIsOxXCJcbiJ9LHsiZmllbGQiOiJAcHRyIiwidmFsdWUiOiJ4In1dLFt7ImZpZWxkIjoibiJ9XSxbXV19"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "aws_logs_query",
+     "args": {
+      "logGroupNames": "[\"/aws/lambda/ñ\",\"b\"]",
+      "query": " fields @message | limit 5 ",
+      "hours": "24",
+      "limit": 5
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "3 row(s):\n\n[\n  {\n    \"@timestamp\": \"2026-01-01\",\n    \"@message\": \"falló \\\"ñ\\\"\\n\"\n  },\n  {},\n  {}\n]"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "consulta con límites pasados",
+   "config": {
+    "accessKeyId": " AKIDPRUEBA ",
+    "secretAccessKey": "wJalrXUtnFEMI/K7MDENG+bPxRfiCYPRUEBA"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://logs.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/logs/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=77b9b4236030330dc9483e26c0f8ed13851049fbbeb888f16d4d6f7c1b6c0712",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "Logs_20140328.StartQuery"
+      },
+      "body": {
+       "logGroupNames": [
+        "a",
+        "5"
+       ],
+       "queryString": "fields @message | limit 5",
+       "startTime": 1766620800,
+       "endTime": 1767225600,
+       "limit": 1000
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJxdWVyeUlkIjoicSJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://logs.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/logs/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=c2988dfe827e6122c3db35d5df75b08fc28f430a443a0e3b9ea3605ed15f13a5",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "Logs_20140328.GetQueryResults"
+      },
+      "body": {
+       "queryId": "q"
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJzdGF0dXMiOiJDb21wbGV0ZSJ9"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "aws_logs_query",
+     "args": {
+      "logGroupNames": [
+       "a",
+       5
+      ],
+      "query": " fields @message | limit 5 ",
+      "hours": 9999,
+      "limit": 99999
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "0 row(s):\n\n[]"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "consulta que falla",
+   "config": {
+    "accessKeyId": " AKIDPRUEBA ",
+    "secretAccessKey": "wJalrXUtnFEMI/K7MDENG+bPxRfiCYPRUEBA"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://logs.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/logs/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=5207b19b71e2687d333cc2b7438f17467e119f6d2b70a62e02761e89cf49e9e0",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "Logs_20140328.StartQuery"
+      },
+      "body": {
+       "logGroupNames": [
+        "/aws/lambda/ñ",
+        "b"
+       ],
+       "queryString": "fields @message | limit 5",
+       "startTime": 1767222000,
+       "endTime": 1767225600,
+       "limit": 100
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJxdWVyeUlkIjoicSJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://logs.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/logs/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=c2988dfe827e6122c3db35d5df75b08fc28f430a443a0e3b9ea3605ed15f13a5",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "Logs_20140328.GetQueryResults"
+      },
+      "body": {
+       "queryId": "q"
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJzdGF0dXMiOiJGYWlsZWQifQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "aws_logs_query",
+     "args": {
+      "logGroupNames": "[\"/aws/lambda/ñ\",\"b\"]",
+      "query": " fields @message | limit 5 "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Query Failed."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "consulta cancelada",
+   "config": {
+    "accessKeyId": " AKIDPRUEBA ",
+    "secretAccessKey": "wJalrXUtnFEMI/K7MDENG+bPxRfiCYPRUEBA"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://logs.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/logs/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=5207b19b71e2687d333cc2b7438f17467e119f6d2b70a62e02761e89cf49e9e0",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "Logs_20140328.StartQuery"
+      },
+      "body": {
+       "logGroupNames": [
+        "/aws/lambda/ñ",
+        "b"
+       ],
+       "queryString": "fields @message | limit 5",
+       "startTime": 1767222000,
+       "endTime": 1767225600,
+       "limit": 100
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJxdWVyeUlkIjoicSJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://logs.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/logs/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=c2988dfe827e6122c3db35d5df75b08fc28f430a443a0e3b9ea3605ed15f13a5",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "Logs_20140328.GetQueryResults"
+      },
+      "body": {
+       "queryId": "q"
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJzdGF0dXMiOiJDYW5jZWxsZWQifQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "aws_logs_query",
+     "args": {
+      "logGroupNames": "[\"/aws/lambda/ñ\",\"b\"]",
+      "query": " fields @message | limit 5 "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Query Cancelled."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "consulta que no termina",
+   "config": {
+    "accessKeyId": " AKIDPRUEBA ",
+    "secretAccessKey": "wJalrXUtnFEMI/K7MDENG+bPxRfiCYPRUEBA"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://logs.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/logs/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=5207b19b71e2687d333cc2b7438f17467e119f6d2b70a62e02761e89cf49e9e0",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "Logs_20140328.StartQuery"
+      },
+      "body": {
+       "logGroupNames": [
+        "/aws/lambda/ñ",
+        "b"
+       ],
+       "queryString": "fields @message | limit 5",
+       "startTime": 1767222000,
+       "endTime": 1767225600,
+       "limit": 100
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJxdWVyeUlkIjoicSJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://logs.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/logs/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=c2988dfe827e6122c3db35d5df75b08fc28f430a443a0e3b9ea3605ed15f13a5",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "Logs_20140328.GetQueryResults"
+      },
+      "body": {
+       "queryId": "q"
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJzdGF0dXMiOiJSdW5uaW5nIn0="
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://logs.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/logs/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=c2988dfe827e6122c3db35d5df75b08fc28f430a443a0e3b9ea3605ed15f13a5",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "Logs_20140328.GetQueryResults"
+      },
+      "body": {
+       "queryId": "q"
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJzdGF0dXMiOiJSdW5uaW5nIn0="
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://logs.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/logs/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=c2988dfe827e6122c3db35d5df75b08fc28f430a443a0e3b9ea3605ed15f13a5",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "Logs_20140328.GetQueryResults"
+      },
+      "body": {
+       "queryId": "q"
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJzdGF0dXMiOiJSdW5uaW5nIn0="
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://logs.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/logs/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=c2988dfe827e6122c3db35d5df75b08fc28f430a443a0e3b9ea3605ed15f13a5",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "Logs_20140328.GetQueryResults"
+      },
+      "body": {
+       "queryId": "q"
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJzdGF0dXMiOiJSdW5uaW5nIn0="
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://logs.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/logs/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=c2988dfe827e6122c3db35d5df75b08fc28f430a443a0e3b9ea3605ed15f13a5",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "Logs_20140328.GetQueryResults"
+      },
+      "body": {
+       "queryId": "q"
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJzdGF0dXMiOiJSdW5uaW5nIn0="
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://logs.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/logs/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=c2988dfe827e6122c3db35d5df75b08fc28f430a443a0e3b9ea3605ed15f13a5",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "Logs_20140328.GetQueryResults"
+      },
+      "body": {
+       "queryId": "q"
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJzdGF0dXMiOiJSdW5uaW5nIn0="
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://logs.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/logs/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=c2988dfe827e6122c3db35d5df75b08fc28f430a443a0e3b9ea3605ed15f13a5",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "Logs_20140328.GetQueryResults"
+      },
+      "body": {
+       "queryId": "q"
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJzdGF0dXMiOiJSdW5uaW5nIn0="
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://logs.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/logs/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=c2988dfe827e6122c3db35d5df75b08fc28f430a443a0e3b9ea3605ed15f13a5",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "Logs_20140328.GetQueryResults"
+      },
+      "body": {
+       "queryId": "q"
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJzdGF0dXMiOiJSdW5uaW5nIn0="
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://logs.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/logs/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=c2988dfe827e6122c3db35d5df75b08fc28f430a443a0e3b9ea3605ed15f13a5",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "Logs_20140328.GetQueryResults"
+      },
+      "body": {
+       "queryId": "q"
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJzdGF0dXMiOiJSdW5uaW5nIn0="
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://logs.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/logs/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=c2988dfe827e6122c3db35d5df75b08fc28f430a443a0e3b9ea3605ed15f13a5",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "Logs_20140328.GetQueryResults"
+      },
+      "body": {
+       "queryId": "q"
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJzdGF0dXMiOiJSdW5uaW5nIn0="
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://logs.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/logs/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=c2988dfe827e6122c3db35d5df75b08fc28f430a443a0e3b9ea3605ed15f13a5",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "Logs_20140328.GetQueryResults"
+      },
+      "body": {
+       "queryId": "q"
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJzdGF0dXMiOiJSdW5uaW5nIn0="
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://logs.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/logs/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=c2988dfe827e6122c3db35d5df75b08fc28f430a443a0e3b9ea3605ed15f13a5",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "Logs_20140328.GetQueryResults"
+      },
+      "body": {
+       "queryId": "q"
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJzdGF0dXMiOiJSdW5uaW5nIn0="
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://logs.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/logs/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=c2988dfe827e6122c3db35d5df75b08fc28f430a443a0e3b9ea3605ed15f13a5",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "Logs_20140328.GetQueryResults"
+      },
+      "body": {
+       "queryId": "q"
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJzdGF0dXMiOiJSdW5uaW5nIn0="
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://logs.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/logs/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=c2988dfe827e6122c3db35d5df75b08fc28f430a443a0e3b9ea3605ed15f13a5",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "Logs_20140328.GetQueryResults"
+      },
+      "body": {
+       "queryId": "q"
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJzdGF0dXMiOiJSdW5uaW5nIn0="
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://logs.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/logs/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=c2988dfe827e6122c3db35d5df75b08fc28f430a443a0e3b9ea3605ed15f13a5",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "Logs_20140328.GetQueryResults"
+      },
+      "body": {
+       "queryId": "q"
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJzdGF0dXMiOiJSdW5uaW5nIn0="
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://logs.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/logs/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=c2988dfe827e6122c3db35d5df75b08fc28f430a443a0e3b9ea3605ed15f13a5",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "Logs_20140328.GetQueryResults"
+      },
+      "body": {
+       "queryId": "q"
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJzdGF0dXMiOiJSdW5uaW5nIn0="
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://logs.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/logs/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=c2988dfe827e6122c3db35d5df75b08fc28f430a443a0e3b9ea3605ed15f13a5",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "Logs_20140328.GetQueryResults"
+      },
+      "body": {
+       "queryId": "q"
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJzdGF0dXMiOiJSdW5uaW5nIn0="
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://logs.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/logs/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=c2988dfe827e6122c3db35d5df75b08fc28f430a443a0e3b9ea3605ed15f13a5",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "Logs_20140328.GetQueryResults"
+      },
+      "body": {
+       "queryId": "q"
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJzdGF0dXMiOiJSdW5uaW5nIn0="
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://logs.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/logs/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=c2988dfe827e6122c3db35d5df75b08fc28f430a443a0e3b9ea3605ed15f13a5",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "Logs_20140328.GetQueryResults"
+      },
+      "body": {
+       "queryId": "q"
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJzdGF0dXMiOiJSdW5uaW5nIn0="
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://logs.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/logs/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=c2988dfe827e6122c3db35d5df75b08fc28f430a443a0e3b9ea3605ed15f13a5",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "Logs_20140328.GetQueryResults"
+      },
+      "body": {
+       "queryId": "q"
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJzdGF0dXMiOiJSdW5uaW5nIn0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "aws_logs_query",
+     "args": {
+      "logGroupNames": "[\"/aws/lambda/ñ\",\"b\"]",
+      "query": " fields @message | limit 5 "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Query still running after 30s — narrow the time window or query and try again."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "consulta sin identificador",
+   "config": {
+    "accessKeyId": " AKIDPRUEBA ",
+    "secretAccessKey": "wJalrXUtnFEMI/K7MDENG+bPxRfiCYPRUEBA"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://logs.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/logs/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=5207b19b71e2687d333cc2b7438f17467e119f6d2b70a62e02761e89cf49e9e0",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "Logs_20140328.StartQuery"
+      },
+      "body": {
+       "logGroupNames": [
+        "/aws/lambda/ñ",
+        "b"
+       ],
+       "queryString": "fields @message | limit 5",
+       "startTime": 1767222000,
+       "endTime": 1767225600,
+       "limit": 100
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "aws_logs_query",
+     "args": {
+      "logGroupNames": "[\"/aws/lambda/ñ\",\"b\"]",
+      "query": " fields @message | limit 5 "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "CloudWatch did not return a queryId."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "consulta vacía",
+   "config": {
+    "accessKeyId": " AKIDPRUEBA ",
+    "secretAccessKey": "wJalrXUtnFEMI/K7MDENG+bPxRfiCYPRUEBA"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "aws_logs_query",
+     "args": {
+      "logGroupNames": "[\"/aws/lambda/ñ\",\"b\"]",
+      "query": " "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Error: query (a Logs Insights query) is required."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "consulta sin grupos",
+   "config": {
+    "accessKeyId": " AKIDPRUEBA ",
+    "secretAccessKey": "wJalrXUtnFEMI/K7MDENG+bPxRfiCYPRUEBA"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "aws_logs_query",
+     "args": {
+      "query": "x"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "logGroupNames must be a non-empty JSON array."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "consulta con grupos vacíos",
+   "config": {
+    "accessKeyId": " AKIDPRUEBA ",
+    "secretAccessKey": "wJalrXUtnFEMI/K7MDENG+bPxRfiCYPRUEBA"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "aws_logs_query",
+     "args": {
+      "logGroupNames": "[]",
+      "query": " fields @message | limit 5 "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "logGroupNames must be a non-empty JSON array."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "consulta con grupos que no son JSON",
+   "config": {
+    "accessKeyId": " AKIDPRUEBA ",
+    "secretAccessKey": "wJalrXUtnFEMI/K7MDENG+bPxRfiCYPRUEBA"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "aws_logs_query",
+     "args": {
+      "logGroupNames": "/aws/a",
+      "query": " fields @message | limit 5 "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "logGroupNames must be a JSON array."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "recursos",
+   "config": {
+    "accessKeyId": " AKIDPRUEBA ",
+    "secretAccessKey": "wJalrXUtnFEMI/K7MDENG+bPxRfiCYPRUEBA",
+    "sessionToken": "IQoJb3Jp//Z2lu+X2Vj==",
+    "region": "eu-west-2"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://tagging.eu-west-2.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/eu-west-2/tagging/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-security-token;x-amz-target, Signature=ec471455483129a59fceaedb135251d75214072874eb99bbf1f53433a2b330d8",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-security-token": "IQoJb3Jp//Z2lu+X2Vj==",
+       "x-amz-target": "ResourceGroupsTaggingAPI_20170126.GetResources"
+      },
+      "body": {
+       "ResourcesPerPage": 100,
+       "ResourceTypeFilters": [
+        "ec2:instance",
+        "s3"
+       ],
+       "TagFilters": [
+        {
+         "Key": "env",
+         "Values": [
+          "prod",
+          "1"
+         ]
+        }
+       ]
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJQYWdpbmF0aW9uVG9rZW4iOiJzaWd1ZSIsIlJlc291cmNlVGFnTWFwcGluZ0xpc3QiOlt7IlJlc291cmNlQVJOIjoiYXJuOmF3czpzMzo6OnVubyIsIlRhZ3MiOlt7IktleSI6ImVudiIsIlZhbHVlIjoicHJvZCJ9LHsiS2V5IjoidmFjw61vIiwiVmFsdWUiOiIifV19LHsiUmVzb3VyY2VBUk4iOiJhcm46MiJ9XX0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "aws_list_resources",
+     "args": {
+      "resourceTypes": "[\"ec2:instance\",\"s3\"]",
+      "tagKey": "env",
+      "tagValues": [
+       "prod",
+       1
+      ]
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "2 resource(s):\n\n[\n  {\n    \"arn\": \"arn:aws:s3:::uno\",\n    \"tags\": {\n      \"env\": \"prod\",\n      \"vacío\": \"\"\n    }\n  },\n  {\n    \"arn\": \"arn:2\",\n    \"tags\": {}\n  }\n]\n\n(more resources available — refine with resourceTypes/tags)"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "recursos por etiqueta",
+   "config": {
+    "accessKeyId": " AKIDPRUEBA ",
+    "secretAccessKey": "wJalrXUtnFEMI/K7MDENG+bPxRfiCYPRUEBA"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://tagging.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/tagging/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=a33da64577ab95ccfeb5f73081c284cd68254e5127ad49f0fc8ff0c3ff1632c7",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "ResourceGroupsTaggingAPI_20170126.GetResources"
+      },
+      "body": {
+       "ResourcesPerPage": 100,
+       "TagFilters": [
+        {
+         "Key": "env"
+        }
+       ]
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJSZXNvdXJjZVRhZ01hcHBpbmdMaXN0IjpbXSwiUGFnaW5hdGlvblRva2VuIjoiIn0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "aws_list_resources",
+     "args": {
+      "tagKey": "env"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "0 resource(s):\n\n[]"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "recursos, tipos inválidos",
+   "config": {
+    "accessKeyId": " AKIDPRUEBA ",
+    "secretAccessKey": "wJalrXUtnFEMI/K7MDENG+bPxRfiCYPRUEBA"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "aws_list_resources",
+     "args": {
+      "resourceTypes": "{\"a\":1}"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "resourceTypes must be a non-empty JSON array."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "recursos, valores inválidos",
+   "config": {
+    "accessKeyId": " AKIDPRUEBA ",
+    "secretAccessKey": "wJalrXUtnFEMI/K7MDENG+bPxRfiCYPRUEBA"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "aws_list_resources",
+     "args": {
+      "tagKey": "a",
+      "tagValues": "prod"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "tagValues must be a JSON array."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "credencial rechazada",
+   "config": {
+    "accessKeyId": " AKIDPRUEBA ",
+    "secretAccessKey": "wJalrXUtnFEMI/K7MDENG+bPxRfiCYPRUEBA"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://logs.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/logs/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=a3e6b9d4bba1a1bcf36268611e39bf547c56883468497b35bb9ffc016c686769",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "Logs_20140328.DescribeLogGroups"
+      },
+      "body": {
+       "limit": 50
+      }
+     },
+     "reply": {
+      "status": 400,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJfX3R5cGUiOiJVbnJlY29nbml6ZWRDbGllbnRFeGNlcHRpb24iLCJtZXNzYWdlIjoiVGhlIHNlY3VyaXR5IHRva2VuIGluY2x1ZGVkIGluIHRoZSByZXF1ZXN0IGlzIGludmFsaWQuIn0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "aws_list_log_groups",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "AWS logs error: The security token included in the request is invalid."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "firma vencida",
+   "config": {
+    "accessKeyId": " AKIDPRUEBA ",
+    "secretAccessKey": "wJalrXUtnFEMI/K7MDENG+bPxRfiCYPRUEBA"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://logs.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/logs/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=a3e6b9d4bba1a1bcf36268611e39bf547c56883468497b35bb9ffc016c686769",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "Logs_20140328.DescribeLogGroups"
+      },
+      "body": {
+       "limit": 50
+      }
+     },
+     "reply": {
+      "status": 403,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJNZXNzYWdlIjoiU2lnbmF0dXJlIGV4cGlyZWQifQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "aws_list_log_groups",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "AWS logs error: Signature expired"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "falla con tipo",
+   "config": {
+    "accessKeyId": " AKIDPRUEBA ",
+    "secretAccessKey": "wJalrXUtnFEMI/K7MDENG+bPxRfiCYPRUEBA"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://logs.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/logs/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=a3e6b9d4bba1a1bcf36268611e39bf547c56883468497b35bb9ffc016c686769",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "Logs_20140328.DescribeLogGroups"
+      },
+      "body": {
+       "limit": 50
+      }
+     },
+     "reply": {
+      "status": 400,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJfX3R5cGUiOiJUaHJvdHRsaW5nRXhjZXB0aW9uIn0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "aws_list_log_groups",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "AWS logs error: ThrottlingException"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "falla larga",
+   "config": {
+    "accessKeyId": " AKIDPRUEBA ",
+    "secretAccessKey": "wJalrXUtnFEMI/K7MDENG+bPxRfiCYPRUEBA"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://logs.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/logs/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=a3e6b9d4bba1a1bcf36268611e39bf547c56883468497b35bb9ffc016c686769",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "Logs_20140328.DescribeLogGroups"
+      },
+      "body": {
+       "limit": 50
+      }
+     },
+     "reply": {
+      "status": 400,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJtZXNzYWdlIjoibW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tIn0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "aws_list_log_groups",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "AWS logs error: mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm…"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "no existe",
+   "config": {
+    "accessKeyId": " AKIDPRUEBA ",
+    "secretAccessKey": "wJalrXUtnFEMI/K7MDENG+bPxRfiCYPRUEBA"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://logs.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/logs/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=a3e6b9d4bba1a1bcf36268611e39bf547c56883468497b35bb9ffc016c686769",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "Logs_20140328.DescribeLogGroups"
+      },
+      "body": {
+       "limit": 50
+      }
+     },
+     "reply": {
+      "status": 404,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "aws_list_log_groups",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "AWS logs error: HTTP 404"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "falla vacía",
+   "config": {
+    "accessKeyId": " AKIDPRUEBA ",
+    "secretAccessKey": "wJalrXUtnFEMI/K7MDENG+bPxRfiCYPRUEBA"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://logs.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/logs/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=a3e6b9d4bba1a1bcf36268611e39bf547c56883468497b35bb9ffc016c686769",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "Logs_20140328.DescribeLogGroups"
+      },
+      "body": {
+       "limit": 50
+      }
+     },
+     "reply": {
+      "status": 503,
+      "headers": {},
+      "body": ""
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "aws_list_log_groups",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "AWS logs error: HTTP 503"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "falla sin JSON",
+   "config": {
+    "accessKeyId": " AKIDPRUEBA ",
+    "secretAccessKey": "wJalrXUtnFEMI/K7MDENG+bPxRfiCYPRUEBA"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://logs.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/logs/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=a3e6b9d4bba1a1bcf36268611e39bf547c56883468497b35bb9ffc016c686769",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "Logs_20140328.DescribeLogGroups"
+      },
+      "body": {
+       "limit": 50
+      }
+     },
+     "reply": {
+      "status": 502,
+      "headers": {},
+      "body": "PGh0bWw+"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "aws_list_log_groups",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "AWS returned a non-JSON response (HTTP 502)."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "respuesta sin JSON",
+   "config": {
+    "accessKeyId": " AKIDPRUEBA ",
+    "secretAccessKey": "wJalrXUtnFEMI/K7MDENG+bPxRfiCYPRUEBA"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://logs.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/logs/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=a3e6b9d4bba1a1bcf36268611e39bf547c56883468497b35bb9ffc016c686769",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "Logs_20140328.DescribeLogGroups"
+      },
+      "body": {
+       "limit": 50
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {},
+      "body": "aG9sYQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "aws_list_log_groups",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "AWS returned a non-JSON response (HTTP 200)."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "respuesta vacía",
+   "config": {
+    "accessKeyId": " AKIDPRUEBA ",
+    "secretAccessKey": "wJalrXUtnFEMI/K7MDENG+bPxRfiCYPRUEBA"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://logs.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/logs/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=a3e6b9d4bba1a1bcf36268611e39bf547c56883468497b35bb9ffc016c686769",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "Logs_20140328.DescribeLogGroups"
+      },
+      "body": {
+       "limit": 50
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {},
+      "body": ""
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "aws_list_log_groups",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No log groups found."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "redirección",
+   "config": {
+    "accessKeyId": " AKIDPRUEBA ",
+    "secretAccessKey": "wJalrXUtnFEMI/K7MDENG+bPxRfiCYPRUEBA"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://logs.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/logs/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=a3e6b9d4bba1a1bcf36268611e39bf547c56883468497b35bb9ffc016c686769",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "Logs_20140328.DescribeLogGroups"
+      },
+      "body": {
+       "limit": 50
+      }
+     },
+     "reply": {
+      "status": 302,
+      "headers": {
+       "location": "https://otro.com"
+      },
+      "body": ""
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "aws_list_log_groups",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Could not reach AWS (logs): the server answered with a redirect"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "sin conexión",
+   "config": {
+    "accessKeyId": " AKIDPRUEBA ",
+    "secretAccessKey": "wJalrXUtnFEMI/K7MDENG+bPxRfiCYPRUEBA"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://logs.us-east-1.amazonaws.com/",
+      "headers": {
+       "authorization": "AWS4-HMAC-SHA256 Credential=AKIDPRUEBA/20260101/us-east-1/logs/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-target, Signature=a3e6b9d4bba1a1bcf36268611e39bf547c56883468497b35bb9ffc016c686769",
+       "content-type": "application/x-amz-json-1.1",
+       "x-amz-date": "20260101T000000Z",
+       "x-amz-target": "Logs_20140328.DescribeLogGroups"
+      },
+      "body": {
+       "limit": 50
+      }
+     },
+     "reply": {
+      "error": "sin red"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "aws_list_log_groups",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Could not reach AWS (logs): sin red"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

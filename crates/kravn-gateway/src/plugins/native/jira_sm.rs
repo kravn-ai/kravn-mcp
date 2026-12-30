@@ -5,7 +5,7 @@ use super::atlassian::Site;
 use super::jira::browse;
 use crate::plugins::api::Host;
 use crate::plugins::js::{
-    arg, encode, flag, given, json, list, raw_arg, text, text_or, truthy, whole,
+    arg, encode, given, list, raw_arg, stringify, text, text_or, truthy, whole_limit, yes,
 };
 use crate::plugins::sdk::{Args, ToolResult};
 use anyhow::Result;
@@ -69,7 +69,7 @@ impl Desk<'_> {
 
     /// Hasta `maxResults` filas, juntando páginas.
     async fn rows(&self, path: &str, default: f64) -> Result<Vec<Value>> {
-        let want = whole(self.args, "maxResults", default, 1.0, 100.0) as usize;
+        let want = whole_limit(self.args, "maxResults", default, 1.0, 100.0) as usize;
         let mark = if path.contains('?') { '&' } else { '?' };
         let mut rows = Vec::new();
         while rows.len() < want {
@@ -188,7 +188,7 @@ impl Desk<'_> {
             .map(|f| {
                 let value = match &f["value"] {
                     Value::String(value) => value.clone(),
-                    other => json(other),
+                    other => stringify(other),
                 };
                 format!("{}: {value}", text(given([&f["label"], &f["fieldId"]])))
             })
@@ -338,7 +338,7 @@ impl Desk<'_> {
             return Ok(ToolResult::error("Error: issueKey and body are required."));
         }
         // Un comentario público lo ve el cliente: un "false" escrito como texto también lo deja interno.
-        let public = self.args.get("public").is_none_or(flag);
+        let public = self.args.get("public").is_none_or(yes);
         let path = format!("/request/{}/comment", encode(&key));
         self.post(&path, &json!({ "body": body, "public": public }))
             .await?;
