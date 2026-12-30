@@ -1,0 +1,2044 @@
+{
+ "now": 1767225600,
+ "cases": [
+  {
+   "name": "sin configurar",
+   "config": {
+    "tenantId": "a",
+    "clientId": " ",
+    "clientSecret": "c"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "sharepoint_list_sites",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "SharePoint is not configured. Set Tenant ID, Client ID and Client Secret in the plugin config (an Entra app registration with Application permissions Sites.Read.All or Sites.Selected + Files.Read.All)."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "herramienta desconocida",
+   "config": {
+    "tenantId": " t1/x ",
+    "clientId": "cliente",
+    "clientSecret": "secreto &ñ",
+    "region": " eur "
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "nada",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Unknown tool: nada"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "buscar",
+   "config": {
+    "tenantId": " t1/x ",
+    "clientId": "cliente",
+    "clientSecret": "secreto &ñ",
+    "region": " eur "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/t1%2Fx/oauth2/v2.0/token",
+      "headers": {
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "client_id=cliente&client_secret=secreto+%26%C3%B1&scope=https%3A%2F%2Fgraph.microsoft.com%2F.default&grant_type=client_credentials"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjM1OTl9"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://graph.microsoft.com/v1.0/search/query",
+      "headers": {
+       "authorization": "Bearer ficha",
+       "content-type": "application/json"
+      },
+      "body": {
+       "requests": [
+        {
+         "entityTypes": [
+          "driveItem"
+         ],
+         "query": {
+          "queryString": "informe \"final\""
+         },
+         "from": 0,
+         "size": 10,
+         "region": "EUR"
+        }
+       ]
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJ2YWx1ZSI6W3siaGl0c0NvbnRhaW5lcnMiOlt7ImhpdHMiOlt7InJlc291cmNlIjp7Im5hbWUiOiJhLmRvY3giLCJ3ZWJVcmwiOiJodHRwczovL2EuY29tL2EiLCJpZCI6ImkxIiwicGFyZW50UmVmZXJlbmNlIjp7ImRyaXZlSWQiOiJkMSJ9fX0seyJyZXNvdXJjZSI6e319LHt9XX1dfV19"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "sharepoint_search",
+     "args": {
+      "query": " informe \"final\" "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Top 3 matches for \"informe \"final\"\":\n\n• a.docx  —  https://a.com/a\n  driveId=d1 itemId=i1\n• (unnamed)  —  \n  driveId= itemId=\n• (unnamed)  —  \n  driveId= itemId="
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "buscar con tope",
+   "config": {
+    "tenantId": " t1/x ",
+    "clientId": "cliente",
+    "clientSecret": "secreto &ñ",
+    "region": " eur "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/t1%2Fx/oauth2/v2.0/token",
+      "headers": {
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "client_id=cliente&client_secret=secreto+%26%C3%B1&scope=https%3A%2F%2Fgraph.microsoft.com%2F.default&grant_type=client_credentials"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjM1OTl9"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://graph.microsoft.com/v1.0/search/query",
+      "headers": {
+       "authorization": "Bearer ficha",
+       "content-type": "application/json"
+      },
+      "body": {
+       "requests": [
+        {
+         "entityTypes": [
+          "driveItem"
+         ],
+         "query": {
+          "queryString": "x"
+         },
+         "from": 0,
+         "size": 25,
+         "region": "EUR"
+        }
+       ]
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJ2YWx1ZSI6W3siaGl0c0NvbnRhaW5lcnMiOlt7ImhpdHMiOltdfV19XX0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "sharepoint_search",
+     "args": {
+      "query": "x",
+      "size": 90
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No SharePoint files matched \"x\"."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "buscar de a uno",
+   "config": {
+    "tenantId": " t1/x ",
+    "clientId": "cliente",
+    "clientSecret": "secreto &ñ",
+    "region": " eur "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/t1%2Fx/oauth2/v2.0/token",
+      "headers": {
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "client_id=cliente&client_secret=secreto+%26%C3%B1&scope=https%3A%2F%2Fgraph.microsoft.com%2F.default&grant_type=client_credentials"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjM1OTl9"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://graph.microsoft.com/v1.0/search/query",
+      "headers": {
+       "authorization": "Bearer ficha",
+       "content-type": "application/json"
+      },
+      "body": {
+       "requests": [
+        {
+         "entityTypes": [
+          "driveItem"
+         ],
+         "query": {
+          "queryString": "x"
+         },
+         "from": 0,
+         "size": 1,
+         "region": "EUR"
+        }
+       ]
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "sharepoint_search",
+     "args": {
+      "query": "x",
+      "size": -3
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No SharePoint files matched \"x\"."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "buscar nada",
+   "config": {
+    "tenantId": " t1/x ",
+    "clientId": "cliente",
+    "clientSecret": "secreto &ñ",
+    "region": " eur "
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "sharepoint_search",
+     "args": {
+      "query": "  "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Error: query is required."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "buscar sin región",
+   "config": {
+    "tenantId": " t1/x ",
+    "clientId": "cliente",
+    "clientSecret": "secreto &ñ",
+    "region": ""
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "sharepoint_search",
+     "args": {
+      "query": " informe \"final\" "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Search needs a Region. The Microsoft Graph Search API requires a \"region\" for app-only requests — set the Region field in the plugin config to your M365 tenant's geo (e.g. NAM, EUR, BRA, APC, GBR, IND)."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "buscar, respuesta rara",
+   "config": {
+    "tenantId": " t1/x ",
+    "clientId": "cliente",
+    "clientSecret": "secreto &ñ",
+    "region": " eur "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/t1%2Fx/oauth2/v2.0/token",
+      "headers": {
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "client_id=cliente&client_secret=secreto+%26%C3%B1&scope=https%3A%2F%2Fgraph.microsoft.com%2F.default&grant_type=client_credentials"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjM1OTl9"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://graph.microsoft.com/v1.0/search/query",
+      "headers": {
+       "authorization": "Bearer ficha",
+       "content-type": "application/json"
+      },
+      "body": {
+       "requests": [
+        {
+         "entityTypes": [
+          "driveItem"
+         ],
+         "query": {
+          "queryString": "informe \"final\""
+         },
+         "from": 0,
+         "size": 10,
+         "region": "EUR"
+        }
+       ]
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {},
+      "body": "aG9sYQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "sharepoint_search",
+     "args": {
+      "query": " informe \"final\" "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No SharePoint files matched \"informe \"final\"\"."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "sitios",
+   "config": {
+    "tenantId": " t1/x ",
+    "clientId": "cliente",
+    "clientSecret": "secreto &ñ",
+    "region": " eur "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/t1%2Fx/oauth2/v2.0/token",
+      "headers": {
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "client_id=cliente&client_secret=secreto+%26%C3%B1&scope=https%3A%2F%2Fgraph.microsoft.com%2F.default&grant_type=client_credentials"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjM1OTl9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://graph.microsoft.com/v1.0/sites?$top=25",
+      "headers": {
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJ2YWx1ZSI6W3siZGlzcGxheU5hbWUiOiJWZW50YXMiLCJuYW1lIjoidiIsIndlYlVybCI6Imh0dHBzOi8vYS5jb20vdiIsImlkIjoiczEifSx7ImRpc3BsYXlOYW1lIjoiIiwibmFtZSI6Im4iLCJpZCI6InMyIn0se30seyJpZCI6bnVsbH1dfQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "sharepoint_list_sites",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Sites:\n\n• Ventas  —  https://a.com/v\n  siteId=s1\n• n  —  \n  siteId=s2\n• (site)  —  \n  siteId=undefined\n• (site)  —  \n  siteId=null"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "sitios por nombre",
+   "config": {
+    "tenantId": " t1/x ",
+    "clientId": "cliente",
+    "clientSecret": "secreto &ñ",
+    "region": " eur "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/t1%2Fx/oauth2/v2.0/token",
+      "headers": {
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "client_id=cliente&client_secret=secreto+%26%C3%B1&scope=https%3A%2F%2Fgraph.microsoft.com%2F.default&grant_type=client_credentials"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjM1OTl9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://graph.microsoft.com/v1.0/sites?search=ventas%20%26%20%C3%B1",
+      "headers": {
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJ2YWx1ZSI6W119"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "sharepoint_list_sites",
+     "args": {
+      "search": "ventas & ñ"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No sites found."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "documentos",
+   "config": {
+    "tenantId": " t1/x ",
+    "clientId": "cliente",
+    "clientSecret": "secreto &ñ",
+    "region": " eur "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/t1%2Fx/oauth2/v2.0/token",
+      "headers": {
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "client_id=cliente&client_secret=secreto+%26%C3%B1&scope=https%3A%2F%2Fgraph.microsoft.com%2F.default&grant_type=client_credentials"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjM1OTl9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://graph.microsoft.com/v1.0/sites/a.com%2C1%2C2/drive/root/children",
+      "headers": {
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJ2YWx1ZSI6W3sibmFtZSI6IkNhcnBldGEiLCJmb2xkZXIiOnsiY2hpbGRDb3VudCI6MX0sInNpemUiOjAsIndlYlVybCI6Imh0dHBzOi8vYS5jb20vYyIsImlkIjoiaTEiLCJwYXJlbnRSZWZlcmVuY2UiOnsiZHJpdmVJZCI6ImQxIn19LHsibmFtZSI6ImEucGRmIiwic2l6ZSI6MTIzNCwiaWQiOiJpMiJ9LHt9XX0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "sharepoint_list_documents",
+     "args": {
+      "siteId": "a.com,1,2"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Contents of document library root:\n\n• [DIR ] Carpeta (0 bytes)  —  https://a.com/c\n  driveId=d1 itemId=i1\n• [FILE] a.pdf (1234 bytes)  —  \n  driveId= itemId=i2\n• [FILE] undefined  —  \n  driveId= itemId=undefined"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "documentos de una carpeta",
+   "config": {
+    "tenantId": " t1/x ",
+    "clientId": "cliente",
+    "clientSecret": "secreto &ñ",
+    "region": " eur "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/t1%2Fx/oauth2/v2.0/token",
+      "headers": {
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "client_id=cliente&client_secret=secreto+%26%C3%B1&scope=https%3A%2F%2Fgraph.microsoft.com%2F.default&grant_type=client_credentials"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjM1OTl9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://graph.microsoft.com/v1.0/sites/s%2F1/drive/root:/Informes%202026/%C3%B1%23%3F:/children",
+      "headers": {
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJ2YWx1ZSI6W3sibmFtZSI6IngiLCJpZCI6ImkifV19"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "sharepoint_list_documents",
+     "args": {
+      "siteId": "s/1",
+      "path": "//Informes 2026/ñ#?/"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Contents of Informes 2026/ñ#?:\n\n• [FILE] x  —  \n  driveId= itemId=i"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "carpeta vacía",
+   "config": {
+    "tenantId": " t1/x ",
+    "clientId": "cliente",
+    "clientSecret": "secreto &ñ",
+    "region": " eur "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/t1%2Fx/oauth2/v2.0/token",
+      "headers": {
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "client_id=cliente&client_secret=secreto+%26%C3%B1&scope=https%3A%2F%2Fgraph.microsoft.com%2F.default&grant_type=client_credentials"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjM1OTl9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://graph.microsoft.com/v1.0/sites/a.com%2C1%2C2/drive/root/children",
+      "headers": {
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJ2YWx1ZSI6W119"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "sharepoint_list_documents",
+     "args": {
+      "siteId": "a.com,1,2"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "This folder is empty."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "documentos sin sitio",
+   "config": {
+    "tenantId": " t1/x ",
+    "clientId": "cliente",
+    "clientSecret": "secreto &ñ",
+    "region": " eur "
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "sharepoint_list_documents",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Error: siteId is required."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "leer",
+   "config": {
+    "tenantId": " t1/x ",
+    "clientId": "cliente",
+    "clientSecret": "secreto &ñ",
+    "region": " eur "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/t1%2Fx/oauth2/v2.0/token",
+      "headers": {
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "client_id=cliente&client_secret=secreto+%26%C3%B1&scope=https%3A%2F%2Fgraph.microsoft.com%2F.default&grant_type=client_credentials"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjM1OTl9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://graph.microsoft.com/v1.0/drives/b!1%2Fx/items/01A",
+      "headers": {
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJuYW1lIjoibm90YS50eHQiLCJzaXplIjoxMiwiZmlsZSI6eyJtaW1lVHlwZSI6InRleHQvcGxhaW4ifSwid2ViVXJsIjoiaHR0cHM6Ly9hLmNvbS9uIn0="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://graph.microsoft.com/v1.0/drives/b!1%2Fx/items/01A/content",
+      "headers": {
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "text/plain"
+      },
+      "body": "aG9sYSDDsWFuZMO6Cg=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "sharepoint_read_document",
+     "args": {
+      "driveId": "b!1/x",
+      "itemId": "01A"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "# nota.txt\nhttps://a.com/n\n\nhola ñandú\n"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "leer por ruta",
+   "config": {
+    "tenantId": " t1/x ",
+    "clientId": "cliente",
+    "clientSecret": "secreto &ñ",
+    "region": " eur "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/t1%2Fx/oauth2/v2.0/token",
+      "headers": {
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "client_id=cliente&client_secret=secreto+%26%C3%B1&scope=https%3A%2F%2Fgraph.microsoft.com%2F.default&grant_type=client_credentials"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjM1OTl9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://graph.microsoft.com/v1.0/sites/s1/drive/root:/a%20b/t.csv",
+      "headers": {
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJuYW1lIjoidGFibGEuY3N2Iiwic2l6ZSI6MTIsImZpbGUiOnsibWltZVR5cGUiOiJ0ZXh0L2NzdiJ9LCJ3ZWJVcmwiOiJodHRwczovL2EuY29tL24ifQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://graph.microsoft.com/v1.0/sites/s1/drive/root:/a%20b/t.csv:/content",
+      "headers": {
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {},
+      "body": "YTtiCjE7IngseSIK"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "sharepoint_read_document",
+     "args": {
+      "siteId": "s1",
+      "path": "/a b/t.csv"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "# tabla.csv\nhttps://a.com/n\n\n# Sheet: Sheet1\na,b\n1,\"x,y\""
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "leer sin datos",
+   "config": {
+    "tenantId": " t1/x ",
+    "clientId": "cliente",
+    "clientSecret": "secreto &ñ",
+    "region": " eur "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/t1%2Fx/oauth2/v2.0/token",
+      "headers": {
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "client_id=cliente&client_secret=secreto+%26%C3%B1&scope=https%3A%2F%2Fgraph.microsoft.com%2F.default&grant_type=client_credentials"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjM1OTl9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://graph.microsoft.com/v1.0/drives/b!1%2Fx/items/01A",
+      "headers": {
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {},
+      "body": ""
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://graph.microsoft.com/v1.0/drives/b!1%2Fx/items/01A/content",
+      "headers": {
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {},
+      "body": "aWd1YWwgZXMgdGV4dG8="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "sharepoint_read_document",
+     "args": {
+      "driveId": "b!1/x",
+      "itemId": "01A"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "# file\n\n\nigual es texto"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "leer lo que no tiene texto",
+   "config": {
+    "tenantId": " t1/x ",
+    "clientId": "cliente",
+    "clientSecret": "secreto &ñ",
+    "region": " eur "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/t1%2Fx/oauth2/v2.0/token",
+      "headers": {
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "client_id=cliente&client_secret=secreto+%26%C3%B1&scope=https%3A%2F%2Fgraph.microsoft.com%2F.default&grant_type=client_credentials"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjM1OTl9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://graph.microsoft.com/v1.0/drives/b!1%2Fx/items/01A",
+      "headers": {
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJuYW1lIjoiZm90by5wbmciLCJzaXplIjoxMiwiZmlsZSI6eyJtaW1lVHlwZSI6ImltYWdlL3BuZyJ9LCJ3ZWJVcmwiOiJodHRwczovL2EuY29tL24ifQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://graph.microsoft.com/v1.0/drives/b!1%2Fx/items/01A/content",
+      "headers": {
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {},
+      "body": "iVBORwAA"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "sharepoint_read_document",
+     "args": {
+      "driveId": "b!1/x",
+      "itemId": "01A"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "\"foto.png\" (image/png, 12 bytes) has no extractable text — it may be an image or a scanned PDF (no text layer). Open it at: https://a.com/n"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "leer vacío",
+   "config": {
+    "tenantId": " t1/x ",
+    "clientId": "cliente",
+    "clientSecret": "secreto &ñ",
+    "region": " eur "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/t1%2Fx/oauth2/v2.0/token",
+      "headers": {
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "client_id=cliente&client_secret=secreto+%26%C3%B1&scope=https%3A%2F%2Fgraph.microsoft.com%2F.default&grant_type=client_credentials"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjM1OTl9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://graph.microsoft.com/v1.0/drives/b!1%2Fx/items/01A",
+      "headers": {
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJuYW1lIjoieCIsIndlYlVybCI6Imh0dHBzOi8vYS5jb20vbiJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://graph.microsoft.com/v1.0/drives/b!1%2Fx/items/01A/content",
+      "headers": {
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {},
+      "body": "IAo="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "sharepoint_read_document",
+     "args": {
+      "driveId": "b!1/x",
+      "itemId": "01A"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "\"x\" (unknown type, 0 bytes) has no extractable text — it may be an image or a scanned PDF (no text layer). Open it at: https://a.com/n"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "leer uno enorme",
+   "config": {
+    "tenantId": " t1/x ",
+    "clientId": "cliente",
+    "clientSecret": "secreto &ñ",
+    "region": " eur "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/t1%2Fx/oauth2/v2.0/token",
+      "headers": {
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "client_id=cliente&client_secret=secreto+%26%C3%B1&scope=https%3A%2F%2Fgraph.microsoft.com%2F.default&grant_type=client_credentials"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjM1OTl9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://graph.microsoft.com/v1.0/drives/b!1%2Fx/items/01A",
+      "headers": {
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJuYW1lIjoibm90YS50eHQiLCJzaXplIjoyNjIxNDQwMSwiZmlsZSI6eyJtaW1lVHlwZSI6InRleHQvcGxhaW4ifSwid2ViVXJsIjoiaHR0cHM6Ly9hLmNvbS9uIn0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "sharepoint_read_document",
+     "args": {
+      "driveId": "b!1/x",
+      "itemId": "01A"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "\"nota.txt\" is too large to read inline (26214401 bytes). Open it at: https://a.com/n"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "leer sin decir cuál",
+   "config": {
+    "tenantId": " t1/x ",
+    "clientId": "cliente",
+    "clientSecret": "secreto &ñ",
+    "region": " eur "
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "sharepoint_read_document",
+     "args": {
+      "driveId": "a",
+      "path": "b"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Error: provide either {driveId,itemId} or {siteId,path}."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "leer, no se baja",
+   "config": {
+    "tenantId": " t1/x ",
+    "clientId": "cliente",
+    "clientSecret": "secreto &ñ",
+    "region": " eur "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/t1%2Fx/oauth2/v2.0/token",
+      "headers": {
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "client_id=cliente&client_secret=secreto+%26%C3%B1&scope=https%3A%2F%2Fgraph.microsoft.com%2F.default&grant_type=client_credentials"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjM1OTl9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://graph.microsoft.com/v1.0/drives/b!1%2Fx/items/01A",
+      "headers": {
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJuYW1lIjoibm90YS50eHQiLCJzaXplIjoxMiwiZmlsZSI6eyJtaW1lVHlwZSI6InRleHQvcGxhaW4ifSwid2ViVXJsIjoiaHR0cHM6Ly9hLmNvbS9uIn0="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://graph.microsoft.com/v1.0/drives/b!1%2Fx/items/01A/content",
+      "headers": {
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 403,
+      "headers": {},
+      "body": ""
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "sharepoint_read_document",
+     "args": {
+      "driveId": "b!1/x",
+      "itemId": "01A"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Could not download file: HTTP 403"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "leer, se corta",
+   "config": {
+    "tenantId": " t1/x ",
+    "clientId": "cliente",
+    "clientSecret": "secreto &ñ",
+    "region": " eur "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/t1%2Fx/oauth2/v2.0/token",
+      "headers": {
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "client_id=cliente&client_secret=secreto+%26%C3%B1&scope=https%3A%2F%2Fgraph.microsoft.com%2F.default&grant_type=client_credentials"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjM1OTl9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://graph.microsoft.com/v1.0/drives/b!1%2Fx/items/01A",
+      "headers": {
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJuYW1lIjoibm90YS50eHQiLCJzaXplIjoxMiwiZmlsZSI6eyJtaW1lVHlwZSI6InRleHQvcGxhaW4ifSwid2ViVXJsIjoiaHR0cHM6Ly9hLmNvbS9uIn0="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://graph.microsoft.com/v1.0/drives/b!1%2Fx/items/01A/content",
+      "headers": {
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "error": "se cortó"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "sharepoint_read_document",
+     "args": {
+      "driveId": "b!1/x",
+      "itemId": "01A"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "se cortó"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "leer, no está",
+   "config": {
+    "tenantId": " t1/x ",
+    "clientId": "cliente",
+    "clientSecret": "secreto &ñ",
+    "region": " eur "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/t1%2Fx/oauth2/v2.0/token",
+      "headers": {
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "client_id=cliente&client_secret=secreto+%26%C3%B1&scope=https%3A%2F%2Fgraph.microsoft.com%2F.default&grant_type=client_credentials"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjM1OTl9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://graph.microsoft.com/v1.0/drives/b!1%2Fx/items/01A",
+      "headers": {
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 404,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJlcnJvciI6eyJtZXNzYWdlIjoiaXRlbU5vdEZvdW5kIn19"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "sharepoint_read_document",
+     "args": {
+      "driveId": "b!1/x",
+      "itemId": "01A"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Not found (check the site/item id)."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "sin permiso",
+   "config": {
+    "tenantId": " t1/x ",
+    "clientId": "cliente",
+    "clientSecret": "secreto &ñ",
+    "region": " eur "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/t1%2Fx/oauth2/v2.0/token",
+      "headers": {
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "client_id=cliente&client_secret=secreto+%26%C3%B1&scope=https%3A%2F%2Fgraph.microsoft.com%2F.default&grant_type=client_credentials"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjM1OTl9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://graph.microsoft.com/v1.0/sites?$top=25",
+      "headers": {
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 403,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJlcnJvciI6eyJjb2RlIjoieCIsIm1lc3NhZ2UiOiJBY2Nlc3MgZGVuaWVkIn19"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "sharepoint_list_sites",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Access denied"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "error 500 raro",
+   "config": {
+    "tenantId": " t1/x ",
+    "clientId": "cliente",
+    "clientSecret": "secreto &ñ",
+    "region": " eur "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/t1%2Fx/oauth2/v2.0/token",
+      "headers": {
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "client_id=cliente&client_secret=secreto+%26%C3%B1&scope=https%3A%2F%2Fgraph.microsoft.com%2F.default&grant_type=client_credentials"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjM1OTl9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://graph.microsoft.com/v1.0/sites?$top=25",
+      "headers": {
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 500,
+      "headers": {},
+      "body": "PGh0bWw+"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "sharepoint_list_sites",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Graph HTTP 500"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "sin conexión",
+   "config": {
+    "tenantId": " t1/x ",
+    "clientId": "cliente",
+    "clientSecret": "secreto &ñ",
+    "region": " eur "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/t1%2Fx/oauth2/v2.0/token",
+      "headers": {
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "client_id=cliente&client_secret=secreto+%26%C3%B1&scope=https%3A%2F%2Fgraph.microsoft.com%2F.default&grant_type=client_credentials"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjM1OTl9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://graph.microsoft.com/v1.0/sites?$top=25",
+      "headers": {
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "error": "fetch failed"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "sharepoint_list_sites",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "fetch failed"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "credencial inválida",
+   "config": {
+    "tenantId": " t1/x ",
+    "clientId": "cliente",
+    "clientSecret": "secreto &ñ",
+    "region": " eur "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/t1%2Fx/oauth2/v2.0/token",
+      "headers": {
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "client_id=cliente&client_secret=secreto+%26%C3%B1&scope=https%3A%2F%2Fgraph.microsoft.com%2F.default&grant_type=client_credentials"
+     },
+     "reply": {
+      "status": 401,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJlcnJvciI6ImludmFsaWRfY2xpZW50IiwiZXJyb3JfZGVzY3JpcHRpb24iOiJBQURTVFM3MDAwMjE1OiBJbnZhbGlkIGNsaWVudCBzZWNyZXQifQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "sharepoint_list_sites",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Microsoft sign-in failed: AADSTS7000215: Invalid client secret"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "entrada sin token",
+   "config": {
+    "tenantId": " t1/x ",
+    "clientId": "cliente",
+    "clientSecret": "secreto &ñ",
+    "region": " eur "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/t1%2Fx/oauth2/v2.0/token",
+      "headers": {
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "client_id=cliente&client_secret=secreto+%26%C3%B1&scope=https%3A%2F%2Fgraph.microsoft.com%2F.default&grant_type=client_credentials"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {},
+      "body": "bmFkYQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "sharepoint_list_sites",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Microsoft sign-in failed: HTTP 200"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "entrada sin conexión",
+   "config": {
+    "tenantId": " t1/x ",
+    "clientId": "cliente",
+    "clientSecret": "secreto &ñ",
+    "region": " eur "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/t1%2Fx/oauth2/v2.0/token",
+      "headers": {
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "client_id=cliente&client_secret=secreto+%26%C3%B1&scope=https%3A%2F%2Fgraph.microsoft.com%2F.default&grant_type=client_credentials"
+     },
+     "reply": {
+      "error": "fetch failed"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "sharepoint_list_sites",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "fetch failed"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "el token se guarda",
+   "config": {
+    "tenantId": " t1/x ",
+    "clientId": "cliente",
+    "clientSecret": "secreto &ñ",
+    "region": " eur "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/t1%2Fx/oauth2/v2.0/token",
+      "headers": {
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "client_id=cliente&client_secret=secreto+%26%C3%B1&scope=https%3A%2F%2Fgraph.microsoft.com%2F.default&grant_type=client_credentials"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjM1OTl9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://graph.microsoft.com/v1.0/sites?$top=25",
+      "headers": {
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://graph.microsoft.com/v1.0/sites?$top=25",
+      "headers": {
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "sharepoint_list_sites",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No sites found."
+        }
+       ],
+       "isError": false
+      }
+     }
+    },
+    {
+     "tool": "sharepoint_list_sites",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No sites found."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "un token por vencer se renueva",
+   "config": {
+    "tenantId": " t1/x ",
+    "clientId": "cliente",
+    "clientSecret": "secreto &ñ",
+    "region": " eur "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/t1%2Fx/oauth2/v2.0/token",
+      "headers": {
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "client_id=cliente&client_secret=secreto+%26%C3%B1&scope=https%3A%2F%2Fgraph.microsoft.com%2F.default&grant_type=client_credentials"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImV4cGlyZXNfaW4iOjMwfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://graph.microsoft.com/v1.0/sites?$top=25",
+      "headers": {
+       "authorization": "Bearer corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/t1%2Fx/oauth2/v2.0/token",
+      "headers": {
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "client_id=cliente&client_secret=secreto+%26%C3%B1&scope=https%3A%2F%2Fgraph.microsoft.com%2F.default&grant_type=client_credentials"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjM1OTl9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://graph.microsoft.com/v1.0/sites?$top=25",
+      "headers": {
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "sharepoint_list_sites",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No sites found."
+        }
+       ],
+       "isError": false
+      }
+     }
+    },
+    {
+     "tool": "sharepoint_list_sites",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No sites found."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

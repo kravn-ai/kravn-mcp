@@ -16,7 +16,9 @@ pub mod plugins;
 pub mod routes;
 pub mod services;
 pub mod settings;
+pub mod text;
 pub mod version;
+pub mod worker;
 
 use crate::http::{audit::changes, body, cors, detach, error::ApiError, log, security, ui};
 use crate::services::App;

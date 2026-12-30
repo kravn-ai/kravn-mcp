@@ -1,10 +1,11 @@
 use anyhow::Result;
 use kravn_gateway::http::server::{serve, Limits};
-use kravn_gateway::{app, config::Env, db::Store, logger, services::Services};
+use kravn_gateway::{app, config::Env, db::Store, logger, services::Services, worker};
 use tokio::signal::unix::{signal, SignalKind};
 
 #[tokio::main]
 async fn main() -> Result<()> {
+    worker::serve_if_asked();
     let env = Env::from_process()?;
     logger::init(env.production);
 

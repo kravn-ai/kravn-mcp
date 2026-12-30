@@ -1,0 +1,2521 @@
+{
+ "now": 1767225600,
+ "cases": [
+  {
+   "name": "sin configurar",
+   "config": {
+    "clientId": "x",
+    "clientSecret": "y"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "linkedin_me",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "LinkedIn is not configured. Set the OAuth Client ID, Client Secret and a member Refresh Token (scopes openid profile email w_member_social)."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "herramienta desconocida",
+   "config": {
+    "clientId": "cliente",
+    "clientSecret": "secreto",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "nada",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Unknown tool: nada"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "perfil",
+   "config": {
+    "clientId": "cliente",
+    "clientSecret": "secreto",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://www.linkedin.com/oauth/v2/accessToken",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&refresh_token=renovar&client_id=cliente&client_secret=secreto"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjUxODQwMDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.linkedin.com/v2/userinfo",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJzdWIiOiJhYmMxMjMiLCJuYW1lIjoiQW5hIMORIiwiZW1haWwiOiJhbmFAYS5jb20iLCJsb2NhbGUiOnsibGFuZ3VhZ2UiOiJlcyIsImNvdW50cnkiOiJBUiJ9LCJwaWN0dXJlIjoiaHR0cHM6Ly9hLmNvbS94LnBuZyJ9"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "linkedin_me",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "LinkedIn profile:\nName: Ana Ñ\nEmail: ana@a.com\nLocale: es-AR\nMember id: abc123\nPicture: https://a.com/x.png"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "perfil con idioma en texto",
+   "config": {
+    "clientId": "cliente",
+    "clientSecret": "secreto",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://www.linkedin.com/oauth/v2/accessToken",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&refresh_token=renovar&client_id=cliente&client_secret=secreto"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjUxODQwMDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.linkedin.com/v2/userinfo",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJzdWIiOjcsImxvY2FsZSI6ImVzX0FSIiwibmFtZSI6IiJ9"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "linkedin_me",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "LinkedIn profile:\nLocale: es_AR\nMember id: 7"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "perfil con idioma a medias",
+   "config": {
+    "clientId": "cliente",
+    "clientSecret": "secreto",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://www.linkedin.com/oauth/v2/accessToken",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&refresh_token=renovar&client_id=cliente&client_secret=secreto"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjUxODQwMDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.linkedin.com/v2/userinfo",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJsb2NhbGUiOnsibGFuZ3VhZ2UiOiJlcyJ9fQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "linkedin_me",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "LinkedIn profile:\nLocale: es-undefined"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "perfil vacío",
+   "config": {
+    "clientId": "cliente",
+    "clientSecret": "secreto",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://www.linkedin.com/oauth/v2/accessToken",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&refresh_token=renovar&client_id=cliente&client_secret=secreto"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjUxODQwMDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.linkedin.com/v2/userinfo",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "linkedin_me",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No profile fields were returned."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "perfil sin cuerpo",
+   "config": {
+    "clientId": "cliente",
+    "clientSecret": "secreto",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://www.linkedin.com/oauth/v2/accessToken",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&refresh_token=renovar&client_id=cliente&client_secret=secreto"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjUxODQwMDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.linkedin.com/v2/userinfo",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {},
+      "body": ""
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "linkedin_me",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No profile fields were returned."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "perfil que no es JSON",
+   "config": {
+    "clientId": "cliente",
+    "clientSecret": "secreto",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://www.linkedin.com/oauth/v2/accessToken",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&refresh_token=renovar&client_id=cliente&client_secret=secreto"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjUxODQwMDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.linkedin.com/v2/userinfo",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {},
+      "body": "PGh0bWw+"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "linkedin_me",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No profile fields were returned."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "publicar",
+   "config": {
+    "clientId": "cliente",
+    "clientSecret": "secreto",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://www.linkedin.com/oauth/v2/accessToken",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&refresh_token=renovar&client_id=cliente&client_secret=secreto"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjUxODQwMDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.linkedin.com/v2/userinfo",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJzdWIiOiJhYmMxMjMiLCJuYW1lIjoiQW5hIMORIiwiZW1haWwiOiJhbmFAYS5jb20iLCJsb2NhbGUiOnsibGFuZ3VhZ2UiOiJlcyIsImNvdW50cnkiOiJBUiJ9LCJwaWN0dXJlIjoiaHR0cHM6Ly9hLmNvbS94LnBuZyJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://api.linkedin.com/rest/posts",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha",
+       "content-type": "application/json",
+       "linkedin-version": "202505",
+       "x-restli-protocol-version": "2.0.0"
+      },
+      "body": {
+       "author": "urn:li:person:abc123",
+       "commentary": "Hola ñ 😀",
+       "visibility": "PUBLIC",
+       "distribution": {
+        "feedDistribution": "MAIN_FEED",
+        "targetEntities": [],
+        "thirdPartyDistributionChannels": []
+       },
+       "lifecycleState": "PUBLISHED",
+       "isReshareDisabledByAuthor": false
+      }
+     },
+     "reply": {
+      "status": 201,
+      "headers": {
+       "x-restli-id": "urn:li:share:1"
+      },
+      "body": ""
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "linkedin_create_post",
+     "args": {
+      "text": " Hola ñ 😀 "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Post published as public (urn:li:share:1)."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "publicar con enlace y otra versión",
+   "config": {
+    "clientId": "cliente",
+    "clientSecret": "secreto",
+    "refreshToken": "renovar",
+    "apiVersion": " 202601 "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://www.linkedin.com/oauth/v2/accessToken",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&refresh_token=renovar&client_id=cliente&client_secret=secreto"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjUxODQwMDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.linkedin.com/v2/userinfo",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJzdWIiOiJhYmMxMjMiLCJuYW1lIjoiQW5hIMORIiwiZW1haWwiOiJhbmFAYS5jb20iLCJsb2NhbGUiOnsibGFuZ3VhZ2UiOiJlcyIsImNvdW50cnkiOiJBUiJ9LCJwaWN0dXJlIjoiaHR0cHM6Ly9hLmNvbS94LnBuZyJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://api.linkedin.com/rest/posts",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha",
+       "content-type": "application/json",
+       "linkedin-version": "202601",
+       "x-restli-protocol-version": "2.0.0"
+      },
+      "body": {
+       "author": "urn:li:person:abc123",
+       "commentary": "Hola ñ 😀",
+       "visibility": "CONNECTIONS",
+       "distribution": {
+        "feedDistribution": "MAIN_FEED",
+        "targetEntities": [],
+        "thirdPartyDistributionChannels": []
+       },
+       "lifecycleState": "PUBLISHED",
+       "isReshareDisabledByAuthor": false,
+       "content": {
+        "article": {
+         "source": "https://a.com/x",
+         "title": "Título",
+         "description": "Algo"
+        }
+       }
+      }
+     },
+     "reply": {
+      "status": 201,
+      "headers": {
+       "x-linkedin-id": "urn:li:ugcPost:2"
+      },
+      "body": ""
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "linkedin_create_post",
+     "args": {
+      "text": " Hola ñ 😀 ",
+      "visibility": "CONNECTIONS",
+      "linkUrl": " https://a.com/x ",
+      "linkTitle": "Título",
+      "linkDescription": "Algo"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Post published as connections (urn:li:ugcPost:2)."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "publicar con enlace solo",
+   "config": {
+    "clientId": "cliente",
+    "clientSecret": "secreto",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://www.linkedin.com/oauth/v2/accessToken",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&refresh_token=renovar&client_id=cliente&client_secret=secreto"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjUxODQwMDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.linkedin.com/v2/userinfo",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJzdWIiOiJhYmMxMjMiLCJuYW1lIjoiQW5hIMORIiwiZW1haWwiOiJhbmFAYS5jb20iLCJsb2NhbGUiOnsibGFuZ3VhZ2UiOiJlcyIsImNvdW50cnkiOiJBUiJ9LCJwaWN0dXJlIjoiaHR0cHM6Ly9hLmNvbS94LnBuZyJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://api.linkedin.com/rest/posts",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha",
+       "content-type": "application/json",
+       "linkedin-version": "202505",
+       "x-restli-protocol-version": "2.0.0"
+      },
+      "body": {
+       "author": "urn:li:person:abc123",
+       "commentary": "Hola ñ 😀",
+       "visibility": "PUBLIC",
+       "distribution": {
+        "feedDistribution": "MAIN_FEED",
+        "targetEntities": [],
+        "thirdPartyDistributionChannels": []
+       },
+       "lifecycleState": "PUBLISHED",
+       "isReshareDisabledByAuthor": false,
+       "content": {
+        "article": {
+         "source": "https://a.com"
+        }
+       }
+      }
+     },
+     "reply": {
+      "status": 201,
+      "headers": {},
+      "body": ""
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "linkedin_create_post",
+     "args": {
+      "text": " Hola ñ 😀 ",
+      "visibility": "otra",
+      "linkUrl": "https://a.com",
+      "linkTitle": " "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Post published as public."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "publicar sin texto",
+   "config": {
+    "clientId": "cliente",
+    "clientSecret": "secreto",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "linkedin_create_post",
+     "args": {
+      "text": " "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Error: `text` is required."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "publicar sin autor",
+   "config": {
+    "clientId": "cliente",
+    "clientSecret": "secreto",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://www.linkedin.com/oauth/v2/accessToken",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&refresh_token=renovar&client_id=cliente&client_secret=secreto"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjUxODQwMDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.linkedin.com/v2/userinfo",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJuYW1lIjoieCJ9"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "linkedin_create_post",
+     "args": {
+      "text": "x"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Could not resolve the member id (userinfo returned no `sub`)."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "publicar, rechazado",
+   "config": {
+    "clientId": "cliente",
+    "clientSecret": "secreto",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://www.linkedin.com/oauth/v2/accessToken",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&refresh_token=renovar&client_id=cliente&client_secret=secreto"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjUxODQwMDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.linkedin.com/v2/userinfo",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJzdWIiOiJhYmMxMjMiLCJuYW1lIjoiQW5hIMORIiwiZW1haWwiOiJhbmFAYS5jb20iLCJsb2NhbGUiOnsibGFuZ3VhZ2UiOiJlcyIsImNvdW50cnkiOiJBUiJ9LCJwaWN0dXJlIjoiaHR0cHM6Ly9hLmNvbS94LnBuZyJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://api.linkedin.com/rest/posts",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha",
+       "content-type": "application/json",
+       "linkedin-version": "202505",
+       "x-restli-protocol-version": "2.0.0"
+      },
+      "body": {
+       "author": "urn:li:person:abc123",
+       "commentary": "Hola ñ 😀",
+       "visibility": "PUBLIC",
+       "distribution": {
+        "feedDistribution": "MAIN_FEED",
+        "targetEntities": [],
+        "thirdPartyDistributionChannels": []
+       },
+       "lifecycleState": "PUBLISHED",
+       "isReshareDisabledByAuthor": false
+      }
+     },
+     "reply": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJtZXNzYWdlIjoiQ29udGVudCBpcyBhIGR1cGxpY2F0ZSJ9"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "linkedin_create_post",
+     "args": {
+      "text": " Hola ñ 😀 "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Error publishing the post: Content is a duplicate"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "publicar, rechazado con descripción",
+   "config": {
+    "clientId": "cliente",
+    "clientSecret": "secreto",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://www.linkedin.com/oauth/v2/accessToken",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&refresh_token=renovar&client_id=cliente&client_secret=secreto"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjUxODQwMDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.linkedin.com/v2/userinfo",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJzdWIiOiJhYmMxMjMiLCJuYW1lIjoiQW5hIMORIiwiZW1haWwiOiJhbmFAYS5jb20iLCJsb2NhbGUiOnsibGFuZ3VhZ2UiOiJlcyIsImNvdW50cnkiOiJBUiJ9LCJwaWN0dXJlIjoiaHR0cHM6Ly9hLmNvbS94LnBuZyJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://api.linkedin.com/rest/posts",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha",
+       "content-type": "application/json",
+       "linkedin-version": "202505",
+       "x-restli-protocol-version": "2.0.0"
+      },
+      "body": {
+       "author": "urn:li:person:abc123",
+       "commentary": "Hola ñ 😀",
+       "visibility": "PUBLIC",
+       "distribution": {
+        "feedDistribution": "MAIN_FEED",
+        "targetEntities": [],
+        "thirdPartyDistributionChannels": []
+       },
+       "lifecycleState": "PUBLISHED",
+       "isReshareDisabledByAuthor": false
+      }
+     },
+     "reply": {
+      "status": 403,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJlcnJvcl9kZXNjcmlwdGlvbiI6Ik5vdCBlbm91Z2ggcGVybWlzc2lvbnMifQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "linkedin_create_post",
+     "args": {
+      "text": " Hola ñ 😀 "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Error publishing the post: Not enough permissions"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "publicar, rechazado sin motivo",
+   "config": {
+    "clientId": "cliente",
+    "clientSecret": "secreto",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://www.linkedin.com/oauth/v2/accessToken",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&refresh_token=renovar&client_id=cliente&client_secret=secreto"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjUxODQwMDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.linkedin.com/v2/userinfo",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJzdWIiOiJhYmMxMjMiLCJuYW1lIjoiQW5hIMORIiwiZW1haWwiOiJhbmFAYS5jb20iLCJsb2NhbGUiOnsibGFuZ3VhZ2UiOiJlcyIsImNvdW50cnkiOiJBUiJ9LCJwaWN0dXJlIjoiaHR0cHM6Ly9hLmNvbS94LnBuZyJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://api.linkedin.com/rest/posts",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha",
+       "content-type": "application/json",
+       "linkedin-version": "202505",
+       "x-restli-protocol-version": "2.0.0"
+      },
+      "body": {
+       "author": "urn:li:person:abc123",
+       "commentary": "Hola ñ 😀",
+       "visibility": "PUBLIC",
+       "distribution": {
+        "feedDistribution": "MAIN_FEED",
+        "targetEntities": [],
+        "thirdPartyDistributionChannels": []
+       },
+       "lifecycleState": "PUBLISHED",
+       "isReshareDisabledByAuthor": false
+      }
+     },
+     "reply": {
+      "status": 500,
+      "headers": {},
+      "body": "eA=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "linkedin_create_post",
+     "args": {
+      "text": " Hola ñ 😀 "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Error publishing the post: HTTP 500"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "publicar, motivo largo",
+   "config": {
+    "clientId": "cliente",
+    "clientSecret": "secreto",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://www.linkedin.com/oauth/v2/accessToken",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&refresh_token=renovar&client_id=cliente&client_secret=secreto"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjUxODQwMDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.linkedin.com/v2/userinfo",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJzdWIiOiJhYmMxMjMiLCJuYW1lIjoiQW5hIMORIiwiZW1haWwiOiJhbmFAYS5jb20iLCJsb2NhbGUiOnsibGFuZ3VhZ2UiOiJlcyIsImNvdW50cnkiOiJBUiJ9LCJwaWN0dXJlIjoiaHR0cHM6Ly9hLmNvbS94LnBuZyJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://api.linkedin.com/rest/posts",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha",
+       "content-type": "application/json",
+       "linkedin-version": "202505",
+       "x-restli-protocol-version": "2.0.0"
+      },
+      "body": {
+       "author": "urn:li:person:abc123",
+       "commentary": "Hola ñ 😀",
+       "visibility": "PUBLIC",
+       "distribution": {
+        "feedDistribution": "MAIN_FEED",
+        "targetEntities": [],
+        "thirdPartyDistributionChannels": []
+       },
+       "lifecycleState": "PUBLISHED",
+       "isReshareDisabledByAuthor": false
+      }
+     },
+     "reply": {
+      "status": 400,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJtZXNzYWdlIjoibW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tIn0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "linkedin_create_post",
+     "args": {
+      "text": " Hola ñ 😀 "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Error publishing the post: mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm…"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "publicar, falla el perfil",
+   "config": {
+    "clientId": "cliente",
+    "clientSecret": "secreto",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://www.linkedin.com/oauth/v2/accessToken",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&refresh_token=renovar&client_id=cliente&client_secret=secreto"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjUxODQwMDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.linkedin.com/v2/userinfo",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 403,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJtZXNzYWdlIjoiTm90IGVub3VnaCBwZXJtaXNzaW9ucyJ9"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "linkedin_create_post",
+     "args": {
+      "text": "x"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "LinkedIn error: Not enough permissions"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "publicar, token revocado",
+   "config": {
+    "clientId": "cliente",
+    "clientSecret": "secreto",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://www.linkedin.com/oauth/v2/accessToken",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&refresh_token=renovar&client_id=cliente&client_secret=secreto"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjUxODQwMDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.linkedin.com/v2/userinfo",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJzdWIiOiJhYmMxMjMiLCJuYW1lIjoiQW5hIMORIiwiZW1haWwiOiJhbmFAYS5jb20iLCJsb2NhbGUiOnsibGFuZ3VhZ2UiOiJlcyIsImNvdW50cnkiOiJBUiJ9LCJwaWN0dXJlIjoiaHR0cHM6Ly9hLmNvbS94LnBuZyJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://api.linkedin.com/rest/posts",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha",
+       "content-type": "application/json",
+       "linkedin-version": "202505",
+       "x-restli-protocol-version": "2.0.0"
+      },
+      "body": {
+       "author": "urn:li:person:abc123",
+       "commentary": "x",
+       "visibility": "PUBLIC",
+       "distribution": {
+        "feedDistribution": "MAIN_FEED",
+        "targetEntities": [],
+        "thirdPartyDistributionChannels": []
+       },
+       "lifecycleState": "PUBLISHED",
+       "isReshareDisabledByAuthor": false
+      }
+     },
+     "reply": {
+      "status": 401,
+      "headers": {},
+      "body": ""
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://www.linkedin.com/oauth/v2/accessToken",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&refresh_token=renovar&client_id=cliente&client_secret=secreto"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJudWV2YSJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://api.linkedin.com/rest/posts",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer nueva",
+       "content-type": "application/json",
+       "linkedin-version": "202505",
+       "x-restli-protocol-version": "2.0.0"
+      },
+      "body": {
+       "author": "urn:li:person:abc123",
+       "commentary": "x",
+       "visibility": "PUBLIC",
+       "distribution": {
+        "feedDistribution": "MAIN_FEED",
+        "targetEntities": [],
+        "thirdPartyDistributionChannels": []
+       },
+       "lifecycleState": "PUBLISHED",
+       "isReshareDisabledByAuthor": false
+      }
+     },
+     "reply": {
+      "status": 201,
+      "headers": {
+       "x-restli-id": "urn:li:share:1"
+      },
+      "body": ""
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "linkedin_create_post",
+     "args": {
+      "text": "x"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Post published as public (urn:li:share:1)."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "el token se guarda",
+   "config": {
+    "clientId": "cliente",
+    "clientSecret": "secreto",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://www.linkedin.com/oauth/v2/accessToken",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&refresh_token=renovar&client_id=cliente&client_secret=secreto"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjUxODQwMDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.linkedin.com/v2/userinfo",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJzdWIiOiJhYmMxMjMiLCJuYW1lIjoiQW5hIMORIiwiZW1haWwiOiJhbmFAYS5jb20iLCJsb2NhbGUiOnsibGFuZ3VhZ2UiOiJlcyIsImNvdW50cnkiOiJBUiJ9LCJwaWN0dXJlIjoiaHR0cHM6Ly9hLmNvbS94LnBuZyJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.linkedin.com/v2/userinfo",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJzdWIiOiJhYmMxMjMiLCJuYW1lIjoiQW5hIMORIiwiZW1haWwiOiJhbmFAYS5jb20iLCJsb2NhbGUiOnsibGFuZ3VhZ2UiOiJlcyIsImNvdW50cnkiOiJBUiJ9LCJwaWN0dXJlIjoiaHR0cHM6Ly9hLmNvbS94LnBuZyJ9"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "linkedin_me",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "LinkedIn profile:\nName: Ana Ñ\nEmail: ana@a.com\nLocale: es-AR\nMember id: abc123\nPicture: https://a.com/x.png"
+        }
+       ],
+       "isError": false
+      }
+     }
+    },
+    {
+     "tool": "linkedin_me",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "LinkedIn profile:\nName: Ana Ñ\nEmail: ana@a.com\nLocale: es-AR\nMember id: abc123\nPicture: https://a.com/x.png"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "el token por vencer no se usa",
+   "config": {
+    "clientId": "cliente",
+    "clientSecret": "secreto",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://www.linkedin.com/oauth/v2/accessToken",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&refresh_token=renovar&client_id=cliente&client_secret=secreto"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJ1bm8iLCJleHBpcmVzX2luIjoxMH0="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.linkedin.com/v2/userinfo",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer uno"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJzdWIiOiJhYmMxMjMiLCJuYW1lIjoiQW5hIMORIiwiZW1haWwiOiJhbmFAYS5jb20iLCJsb2NhbGUiOnsibGFuZ3VhZ2UiOiJlcyIsImNvdW50cnkiOiJBUiJ9LCJwaWN0dXJlIjoiaHR0cHM6Ly9hLmNvbS94LnBuZyJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://www.linkedin.com/oauth/v2/accessToken",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&refresh_token=renovar&client_id=cliente&client_secret=secreto"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJkb3MifQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.linkedin.com/v2/userinfo",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer dos"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJzdWIiOiJhYmMxMjMiLCJuYW1lIjoiQW5hIMORIiwiZW1haWwiOiJhbmFAYS5jb20iLCJsb2NhbGUiOnsibGFuZ3VhZ2UiOiJlcyIsImNvdW50cnkiOiJBUiJ9LCJwaWN0dXJlIjoiaHR0cHM6Ly9hLmNvbS94LnBuZyJ9"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "linkedin_me",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "LinkedIn profile:\nName: Ana Ñ\nEmail: ana@a.com\nLocale: es-AR\nMember id: abc123\nPicture: https://a.com/x.png"
+        }
+       ],
+       "isError": false
+      }
+     }
+    },
+    {
+     "tool": "linkedin_me",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "LinkedIn profile:\nName: Ana Ñ\nEmail: ana@a.com\nLocale: es-AR\nMember id: abc123\nPicture: https://a.com/x.png"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "token revocado",
+   "config": {
+    "clientId": "cliente",
+    "clientSecret": "secreto",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://www.linkedin.com/oauth/v2/accessToken",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&refresh_token=renovar&client_id=cliente&client_secret=secreto"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjUxODQwMDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.linkedin.com/v2/userinfo",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 401,
+      "headers": {},
+      "body": ""
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://www.linkedin.com/oauth/v2/accessToken",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&refresh_token=renovar&client_id=cliente&client_secret=secreto"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJudWV2YSIsImV4cGlyZXNfaW4iOiJ4In0="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.linkedin.com/v2/userinfo",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer nueva"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJzdWIiOiJhYmMxMjMiLCJuYW1lIjoiQW5hIMORIiwiZW1haWwiOiJhbmFAYS5jb20iLCJsb2NhbGUiOnsibGFuZ3VhZ2UiOiJlcyIsImNvdW50cnkiOiJBUiJ9LCJwaWN0dXJlIjoiaHR0cHM6Ly9hLmNvbS94LnBuZyJ9"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "linkedin_me",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "LinkedIn profile:\nName: Ana Ñ\nEmail: ana@a.com\nLocale: es-AR\nMember id: abc123\nPicture: https://a.com/x.png"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "token revocado dos veces",
+   "config": {
+    "clientId": "cliente",
+    "clientSecret": "secreto",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://www.linkedin.com/oauth/v2/accessToken",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&refresh_token=renovar&client_id=cliente&client_secret=secreto"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjUxODQwMDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.linkedin.com/v2/userinfo",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 401,
+      "headers": {},
+      "body": ""
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://www.linkedin.com/oauth/v2/accessToken",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&refresh_token=renovar&client_id=cliente&client_secret=secreto"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjUxODQwMDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.linkedin.com/v2/userinfo",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 401,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJtZXNzYWdlIjoiRXhwaXJlZCBhY2Nlc3MgdG9rZW4ifQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "linkedin_me",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "LinkedIn error: Expired access token"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "token rechazado",
+   "config": {
+    "clientId": "cliente",
+    "clientSecret": "secreto",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://www.linkedin.com/oauth/v2/accessToken",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&refresh_token=renovar&client_id=cliente&client_secret=secreto"
+     },
+     "reply": {
+      "status": 400,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJlcnJvciI6ImludmFsaWRfcmVxdWVzdCIsImVycm9yX2Rlc2NyaXB0aW9uIjoiVGhlIHByb3ZpZGVkIHJlZnJlc2ggdG9rZW4gaXMgaW52YWxpZCJ9"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "linkedin_me",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "LinkedIn token refresh failed: The provided refresh token is invalid"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "token rechazado, corto",
+   "config": {
+    "clientId": "cliente",
+    "clientSecret": "secreto",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://www.linkedin.com/oauth/v2/accessToken",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&refresh_token=renovar&client_id=cliente&client_secret=secreto"
+     },
+     "reply": {
+      "status": 400,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJlcnJvciI6ImludmFsaWRfcmVxdWVzdCJ9"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "linkedin_me",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "LinkedIn token refresh failed: invalid_request"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "token vacío",
+   "config": {
+    "clientId": "cliente",
+    "clientSecret": "secreto",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://www.linkedin.com/oauth/v2/accessToken",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&refresh_token=renovar&client_id=cliente&client_secret=secreto"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "linkedin_me",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "LinkedIn token refresh failed: HTTP 200"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "token que no es JSON",
+   "config": {
+    "clientId": "cliente",
+    "clientSecret": "secreto",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://www.linkedin.com/oauth/v2/accessToken",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&refresh_token=renovar&client_id=cliente&client_secret=secreto"
+     },
+     "reply": {
+      "status": 502,
+      "headers": {},
+      "body": "eA=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "linkedin_me",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "LinkedIn token endpoint returned a non-JSON response (HTTP 502)."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "token sin conexión",
+   "config": {
+    "clientId": "cliente",
+    "clientSecret": "secreto",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://www.linkedin.com/oauth/v2/accessToken",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&refresh_token=renovar&client_id=cliente&client_secret=secreto"
+     },
+     "reply": {
+      "error": "connection reset"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "linkedin_me",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Could not reach LinkedIn's token endpoint: connection reset"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "error con código",
+   "config": {
+    "clientId": "cliente",
+    "clientSecret": "secreto",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://www.linkedin.com/oauth/v2/accessToken",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&refresh_token=renovar&client_id=cliente&client_secret=secreto"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjUxODQwMDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.linkedin.com/v2/userinfo",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 400,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJlcnJvciI6InJhcm8ifQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "linkedin_me",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "LinkedIn error: raro"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "error sin motivo",
+   "config": {
+    "clientId": "cliente",
+    "clientSecret": "secreto",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://www.linkedin.com/oauth/v2/accessToken",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&refresh_token=renovar&client_id=cliente&client_secret=secreto"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjUxODQwMDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.linkedin.com/v2/userinfo",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 500,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "linkedin_me",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "LinkedIn error: HTTP 500"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "error sin cuerpo",
+   "config": {
+    "clientId": "cliente",
+    "clientSecret": "secreto",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://www.linkedin.com/oauth/v2/accessToken",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&refresh_token=renovar&client_id=cliente&client_secret=secreto"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjUxODQwMDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.linkedin.com/v2/userinfo",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 500,
+      "headers": {},
+      "body": ""
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "linkedin_me",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "LinkedIn error: HTTP 500"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "error que no es JSON",
+   "config": {
+    "clientId": "cliente",
+    "clientSecret": "secreto",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://www.linkedin.com/oauth/v2/accessToken",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&refresh_token=renovar&client_id=cliente&client_secret=secreto"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjUxODQwMDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.linkedin.com/v2/userinfo",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 502,
+      "headers": {},
+      "body": "PGh0bWw+"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "linkedin_me",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "LinkedIn error (HTTP 502)."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "no existe",
+   "config": {
+    "clientId": "cliente",
+    "clientSecret": "secreto",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://www.linkedin.com/oauth/v2/accessToken",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&refresh_token=renovar&client_id=cliente&client_secret=secreto"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjUxODQwMDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.linkedin.com/v2/userinfo",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 404,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJtZXNzYWdlIjoiTm8gcm91dGUifQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "linkedin_me",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "LinkedIn error: No route"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "sin conexión",
+   "config": {
+    "clientId": "cliente",
+    "clientSecret": "secreto",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://www.linkedin.com/oauth/v2/accessToken",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&refresh_token=renovar&client_id=cliente&client_secret=secreto"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjUxODQwMDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.linkedin.com/v2/userinfo",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "error": "the request timed out"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "linkedin_me",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Could not reach LinkedIn: the request timed out"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "redirección",
+   "config": {
+    "clientId": "cliente",
+    "clientSecret": "secreto",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://www.linkedin.com/oauth/v2/accessToken",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&refresh_token=renovar&client_id=cliente&client_secret=secreto"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYSIsImV4cGlyZXNfaW4iOjUxODQwMDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.linkedin.com/v2/userinfo",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 301,
+      "headers": {
+       "location": "https://otro.com"
+      },
+      "body": ""
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "linkedin_me",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Could not reach LinkedIn: the server answered with a redirect"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -28,9 +28,36 @@ pub fn number_text(n: f64) -> String {
         "0".into()
     } else if n.is_infinite() {
         if n > 0.0 { "Infinity" } else { "-Infinity" }.into()
-    } else {
+    } else if (1e-6..1e21).contains(&n.abs()) {
         n.to_string()
+    } else {
+        let text = format!("{n:e}");
+        match text.split_once("e-") {
+            Some(_) => text,
+            None => text.replace('e', "e+"),
+        }
     }
+}
+
+/// `${value}`: a diferencia de `text`, lo que falta se nota.
+pub fn template(value: Option<&Value>) -> String {
+    match value {
+        None => "undefined".into(),
+        Some(Value::Null) => "null".into(),
+        Some(value) => text(value),
+    }
+}
+
+/// Un objeto con los campos que existen, como lo escribe `JSON.stringify`.
+pub fn object<const N: usize>(fields: [(&str, Option<Value>); N]) -> Value {
+    let fields = fields.into_iter();
+    let fields = fields.filter_map(|(name, value)| Some((name.to_owned(), value?)));
+    Value::Object(fields.collect())
+}
+
+/// `JSON.stringify(value, null, 2)`.
+pub fn pretty(value: &Value) -> String {
+    serde_json::to_string_pretty(value).expect("un JSON propio se puede escribir")
 }
 
 /// `String(args.name ?? '').trim()`.
@@ -95,6 +122,17 @@ pub fn text_or(value: &Value, default: &str) -> String {
     }
 }
 
+/// `Object.entries(object)`: las claves que son un número van primero y en orden.
+pub fn entries(object: &Map<String, Value>) -> Vec<(&String, &Value)> {
+    let index = |key: &str| {
+        let n = key.parse::<u32>().ok()?;
+        (n != u32::MAX && n.to_string() == key).then_some(n)
+    };
+    let mut entries: Vec<_> = object.iter().collect();
+    entries.sort_by_key(|(key, _)| index(key).map_or(u64::MAX, u64::from));
+    entries
+}
+
 /// `value ?? []`.
 pub fn list(value: &Value) -> &[Value] {
     value.as_array().map_or(&[], Vec::as_slice)
@@ -122,6 +160,12 @@ const COMPONENT: &AsciiSet = &NON_ALPHANUMERIC
 /// `encodeURIComponent(text)`.
 pub fn encode(text: &str) -> String {
     utf8_percent_encode(text, COMPONENT).to_string()
+}
+
+/// `new URLSearchParams(pairs).toString()`.
+pub fn query(pairs: &[(&str, &str)]) -> String {
+    let mut out = form_urlencoded::Serializer::new(String::new());
+    out.extend_pairs(pairs).finish()
 }
 
 #[cfg(test)]
@@ -153,7 +197,30 @@ mod tests {
         for value in [json!("inf"), json!("nan"), json!("12px"), json!({})] {
             assert!(number(Some(&value)).is_nan(), "{value}");
         }
+        for (n, expected) in [
+            (1e21, "1e+21"),
+            (-1.5e-7, "-1.5e-7"),
+            (1e20, "100000000000000000000"),
+            (0.000001, "0.000001"),
+        ] {
+            assert_eq!(number_text(n), expected);
+        }
+        let ids = json!({ "b": 1, "10": 1, "01": 1, "2": 1, "-1": 1 });
+        let keys = entries(ids.as_object().unwrap());
+        let keys: Vec<_> = keys.into_iter().map(|(key, _)| key.as_str()).collect();
+        assert_eq!(keys, ["2", "10", "b", "01", "-1"]);
+        let missing = json!({ "a": null });
+        assert_eq!(template(missing.get("a")), "null");
+        assert_eq!(template(missing.get("b")), "undefined");
+        assert_eq!(
+            object([("a", missing.get("a").cloned()), ("b", None)]),
+            missing
+        );
         assert_eq!(encode("a b/ñ'(1)~"), "a%20b%2F%C3%B1'(1)~");
+        assert_eq!(
+            query(&[("a", "b c&*~ñ"), ("$d", "")]),
+            "a=b+c%26*%7E%C3%B1&%24d="
+        );
         assert_eq!(first([&json!(""), &json!(0), &json!("x")]), "x");
         assert_eq!(
             (clip("ñandú", 5), clip("ñandú", 2)),

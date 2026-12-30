@@ -1,0 +1,102 @@
+{
+  "manifest": {
+    "id": "kravn-http",
+    "name": "HTTP Request",
+    "version": "0.1.0",
+    "type": "mcp-server",
+    "description": "A configurable API connector with three lock levels: PINNED (fire one exact request — a \"Postman saved request\"), SCOPED (a base URL the client calls paths under), or OPEN (any public URL). Auth headers are applied server-side and never leak to the model or across a cross-host redirect. JSON comes back as TOML and HTML as Markdown to save tokens. SSRF-guarded. Add it again per API.",
+    "author": "Kravn",
+    "priority": 100,
+    "setup": "Add one connector per API (add the integration again for another API, each with its own credentials). Pick a **Mode**:\n• **Pinned** — the tightest: the client can only fire ONE exact request. Set **API base URL** to the full request URL, choose the **Method**, and optionally a fixed body. The model cannot change the URL, path or method — ideal for a sensitive or write endpoint (a \"Postman saved request\").\n• **Scoped** — set **API base URL** to the API ROOT (e.g. https://api.github.com); the client calls paths under it (/repos/…, /users/…). Or set it to a single endpoint the client calls with no path. The model can never reach another host (redirects to a different host are refused).\n• **Open** — advanced: the client may call ANY public URL (private/internal/metadata always blocked). No base URL; broadest surface — use only when you really want a general HTTP tool.\n• **Default headers (JSON)** — e.g. {\"Authorization\":\"Bearer …\"}. Applied to every request in Pinned/Scoped, encrypted at rest, never shown to the model or chat, and never re-sent across a redirect to another host. NOT applied in Open mode (the client chooses the host, so a stored credential would leak).\n• **Read-only** — (Scoped/Open) allow only GET/HEAD so clients cannot change anything. Mutating calls can be put behind the approval gate.",
+    "seedDisabled": true,
+    "configSchema": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "title": "Mode",
+          "enum": [
+            "pinned",
+            "scoped",
+            "open"
+          ],
+          "default": "scoped",
+          "description": "How much the client may vary the request. pinned = fire ONE exact request (set the full URL + Method below); the client cannot change it. scoped = the API base URL below is a lock; the client picks paths under that one host. open = the client may call ANY public URL (no host lock)."
+        },
+        "baseUrl": {
+          "type": "string",
+          "title": "API base URL / request URL",
+          "description": "PINNED: the full request URL (e.g. https://api.example.com/orders). SCOPED: the API ROOT (e.g. https://api.example.com — the client calls paths like /users/1) or a single endpoint (called with no path). The model can never reach another host. Leave empty for OPEN mode."
+        },
+        "method": {
+          "type": "string",
+          "title": "Method (Pinned mode)",
+          "enum": [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE",
+            "HEAD"
+          ],
+          "default": "GET",
+          "description": "The single HTTP method a PINNED connector is allowed to use. Ignored in Scoped/Open mode (the client chooses the method there, subject to Read-only)."
+        },
+        "body": {
+          "type": "string",
+          "title": "Fixed body (Pinned mode, optional)",
+          "description": "An optional fixed request body sent with a PINNED POST/PUT/PATCH. Ignored in other modes."
+        },
+        "defaultHeaders": {
+          "type": "string",
+          "title": "Default headers (JSON)",
+          "description": "Auth added to every request in Pinned/Scoped mode, e.g. {\"Authorization\":\"Bearer …\",\"X-Api-Key\":\"…\"}. Encrypted at rest; never shown to the model or chat, and never sent to a different host. NOT applied in Open mode (the client picks the host, so a stored credential would leak).",
+          "secret": true
+        },
+        "readOnly": {
+          "type": "boolean",
+          "title": "Read-only (GET/HEAD only)",
+          "description": "Scoped/Open: block POST/PUT/PATCH/DELETE so clients can only read."
+        }
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "http_request",
+      "description": "Call the API this connector is configured for and return the body compactly: JSON as TOML and HTML as Markdown (to save tokens); anything else is plain text. Behaviour depends on how the admin configured it: PINNED — fires one fixed request; call with no arguments (url/method are ignored). SCOPED — pass a PATH under the base URL (e.g. /repos/owner/name), or omit url / pass \"/\" to call the base URL exactly. OPEN — pass a full http(s) URL. Authentication is applied automatically by the connector. Can mutate (POST/PUT/PATCH/DELETE) unless the connector is read-only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "SCOPED: a PATH under the base URL (e.g. /users/1); omit or pass \"/\" for the base URL exactly. OPEN: a full http(s) URL. Ignored for a PINNED connector."
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE",
+              "HEAD"
+            ],
+            "description": "HTTP method (default GET). Ignored for a PINNED connector."
+          },
+          "headers": {
+            "type": "object",
+            "description": "Extra request headers as a flat key→value object. The connector may already add auth headers.",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "body": {
+            "type": "string",
+            "description": "Request body for POST/PUT/PATCH (a raw string, e.g. a JSON payload). Ignored for GET/HEAD and for a PINNED connector."
+          }
+        }
+      }
+    }
+  ]
+}

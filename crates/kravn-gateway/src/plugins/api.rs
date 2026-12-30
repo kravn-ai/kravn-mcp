@@ -1,12 +1,14 @@
 //! Cómo los plugins hablan con otros sistemas. Nunca abren una conexión por su cuenta: piden a un `Host`, que
 //! en el gateway pasa por las conexiones protegidas y en las pruebas repite respuestas grabadas del TS.
 
-use crate::outbound::{read, reason, Outbound, Route, Tls};
+use super::js;
+use crate::outbound::{read, read_part, reason, Outbound, Route, Tls};
 use anyhow::{anyhow, bail, Result};
 use async_trait::async_trait;
 use reqwest::header::HeaderMap;
 use serde::Serialize;
 use serde_json::Value;
+use std::borrow::Cow;
 use std::sync::Arc;
 use std::time::Duration;
 use time::OffsetDateTime;
@@ -26,12 +28,14 @@ pub enum Redirect {
 pub struct Request {
     pub method: &'static str,
     pub url: String,
-    pub headers: Vec<(&'static str, String)>,
+    pub headers: Vec<(Cow<'static, str>, String)>,
     pub body: Option<Vec<u8>>,
     pub redirect: Redirect,
     pub timeout: Duration,
     /// Una respuesta más grande es una falla.
     pub max_bytes: usize,
+    /// En vez de fallar, una respuesta más grande se corta.
+    pub truncate: bool,
     /// La dirección la eligió un agente o un usuario: la red interna queda prohibida siempre.
     pub strict: bool,
     pub tls: Tls,
@@ -48,19 +52,26 @@ impl Request {
             redirect: Redirect::Error,
             timeout: Duration::from_secs(20),
             max_bytes: 10_000_000,
+            truncate: false,
             strict: false,
             tls: Tls::default(),
         }
     }
 
-    pub fn header(mut self, name: &'static str, value: impl Into<String>) -> Self {
-        self.headers.push((name, value.into()));
+    pub fn header(mut self, name: impl Into<Cow<'static, str>>, value: impl Into<String>) -> Self {
+        self.headers.push((name.into(), value.into()));
         self
     }
 
     pub fn json(self, body: &impl Serialize) -> Self {
         let body = serde_json::to_vec(body).expect("un JSON propio se puede escribir");
         self.header("content-type", "application/json").body(body)
+    }
+
+    /// Un formulario, como el que piden los servidores de tokens.
+    pub fn form(self, fields: &[(&str, &str)]) -> Self {
+        self.header("content-type", "application/x-www-form-urlencoded")
+            .body(js::query(fields))
     }
 
     pub fn body(mut self, body: impl Into<Vec<u8>>) -> Self {
@@ -124,7 +135,7 @@ impl Host for Live {
         let method = reqwest::Method::from_bytes(request.method.as_bytes())?;
         let mut call = self.0.request(method, &request.url, &route)?;
         for (name, value) in request.headers {
-            call = call.header(name, value);
+            call = call.header(name.as_ref(), value);
         }
         if let Some(body) = request.body {
             call = call.body(body);
@@ -138,7 +149,11 @@ impl Host for Live {
         Ok(Reply {
             status: res.status().as_u16(),
             headers: res.headers().clone(),
-            body: read(res, request.max_bytes).await?,
+            body: if request.truncate {
+                read_part(res, request.max_bytes).await?
+            } else {
+                read(res, request.max_bytes).await?
+            },
         })
     }
 
