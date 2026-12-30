@@ -5,7 +5,7 @@ use crate::audit::Audit;
 use crate::auth::{jwt::Jwt, rate_limit::RateLimiter, service::AuthService, sso::oidc::Oidc};
 use crate::cluster::SharedStore;
 use crate::config::{secret, Env};
-use crate::crypto::Encryptor;
+use crate::crypto::{kms, Encryptor};
 use crate::db::{teams, Store};
 use crate::events::Events;
 use crate::logstore::LogStore;
@@ -71,8 +71,9 @@ impl Services {
         if let Err(error) = teams::reconcile_admins(&db).await {
             tracing::error!(error = %format!("{error:#}"), "platform-admin reconciliation failed");
         }
-        let shared = Arc::new(SharedStore::default());
-        let encryptor = Encryptor::new(secret);
+        let shared = SharedStore::open(env.redis.clone(), env.extra_ca.as_deref()).await?;
+        let shared = Arc::new(shared);
+        let encryptor = kms::encryptor(env.kms.as_ref(), secret, &db, &outbound).await?;
         let audit = Audit::load(db.clone(), settings.clone(), outbound.clone()).await?;
         let audit = Arc::new(audit);
         let (metrics, logs, events) = <(Arc<Metrics>, Arc<LogStore>, Arc<Events>)>::default();

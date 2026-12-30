@@ -15,6 +15,7 @@ pub mod logger;
 pub mod logstore;
 pub mod mcp;
 pub mod metrics;
+pub mod otel;
 pub mod outbound;
 pub mod plugins;
 pub mod routes;
@@ -81,7 +82,8 @@ pub fn app(services: App) -> Router {
     // La capa común envuelve al enrutador entero, no a cada ruta. De afuera hacia adentro: log, métricas,
     // origen, headers de seguridad, fin asegurado, fallas, cuerpo y auditoría.
     let origins = cors::origins(&services.env);
-    Router::new()
+    let traced = services.env.otel.is_some();
+    let routes = Router::new()
         .fallback_service(routes.with_state(services.clone()))
         .layer(from_fn_with_state(services.clone(), changes))
         .layer(map_response(without_allow))
@@ -89,7 +91,14 @@ pub fn app(services: App) -> Router {
         .layer(CatchPanicLayer::custom(panicked))
         .layer(from_fn(detach::run))
         .layer(from_fn(security::headers))
-        .layer(from_fn_with_state(origins, cors::apply))
+        .layer(from_fn_with_state(origins, cors::apply));
+    // Las trazas van adentro de las métricas, que son las que averiguan qué ruta atendió.
+    let routes = if traced {
+        routes.layer(from_fn(otel::requests))
+    } else {
+        routes
+    };
+    routes
         .layer(from_fn_with_state(services, metrics::count))
         .layer(from_fn(log::requests))
 }

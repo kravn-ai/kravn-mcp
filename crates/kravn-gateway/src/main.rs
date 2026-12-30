@@ -1,6 +1,6 @@
 use anyhow::Result;
 use kravn_gateway::http::server::{serve, Limits};
-use kravn_gateway::{app, config::Env, db::Store, logger, services::Services};
+use kravn_gateway::{app, config::Env, db::Store, logger, otel, services::Services};
 use tokio::signal::unix::{signal, SignalKind};
 
 #[tokio::main]
@@ -18,6 +18,9 @@ async fn main() -> Result<()> {
 
     let address = (env.host.clone(), env.port);
     let services = Services::start(env).await?;
+    if let Some(config) = &services.env.otel {
+        otel::start(config, services.outbound.clone());
+    }
     let listener = tokio::net::TcpListener::bind(&address).await?;
     services.start_background();
     tracing::info!("Kravn is up on http://{}:{}", address.0, address.1);
@@ -27,6 +30,7 @@ async fn main() -> Result<()> {
     })
     .await;
     services.shut_down().await;
+    otel::flush().await;
     Ok(())
 }
 

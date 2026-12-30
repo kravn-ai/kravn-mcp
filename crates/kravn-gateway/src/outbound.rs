@@ -33,6 +33,10 @@ pub struct Route {
     /// Para direcciones que elige un agente o un usuario: la red interna queda prohibida aunque la
     /// configuración la permita para los servidores que cargó el operador.
     pub strict: bool,
+    /// Para la infraestructura que el operador define por variables de entorno, como un KMS o un colector de
+    /// trazas. Es de confianza igual que la base de datos y suele ser interna, así que no la limita la
+    /// configuración del panel. Los metadatos de la nube siguen prohibidos.
+    pub operator: bool,
     /// Sigue las redirecciones. Sin esto, la redirección es la respuesta.
     pub follow: bool,
     pub tls: Tls,
@@ -45,6 +49,13 @@ impl Route {
             ..Self::default()
         }
     }
+
+    pub fn operator() -> Self {
+        Self {
+            operator: true,
+            ..Self::default()
+        }
+    }
 }
 
 /// Lo que decide si se puede conectar.
@@ -52,10 +63,14 @@ impl Route {
 struct Rules {
     settings: Arc<Settings>,
     strict: bool,
+    operator: bool,
 }
 
 impl Rules {
     fn host_blocked(&self, host: &str) -> bool {
+        if self.operator {
+            return false;
+        }
         let blocked = &self.settings.get().security.ssrf_blocked_hosts;
         // `metadata.internal.` es el mismo nombre que `metadata.internal`.
         let host = host.trim_end_matches('.');
@@ -66,8 +81,8 @@ impl Rules {
         if self.host_blocked(&ip.to_string()) || is_metadata(ip) {
             return false;
         }
-        let private_allowed =
-            !self.strict && self.settings.get().security.ssrf_allow_private_networks;
+        let private_allowed = self.operator
+            || !self.strict && self.settings.get().security.ssrf_allow_private_networks;
         private_allowed || !is_private(ip)
     }
 
@@ -145,23 +160,25 @@ impl Outbound {
         Self { extra_ca, ..self }
     }
 
-    fn rules(&self, strict: bool) -> Rules {
+    fn rules(&self, strict: bool, operator: bool) -> Rules {
         Rules {
             settings: self.settings.clone(),
             strict,
+            operator,
         }
     }
 
     /// Revisa una dirección antes de guardarla o usarla, para avisar con un mensaje claro.
     pub fn check(&self, url: &str, strict: bool) -> Result<Url> {
         let url = Url::parse(url).map_err(|_| anyhow!("Invalid URL."))?;
-        self.rules(strict).check(&url)?;
+        self.rules(strict, false).check(&url)?;
         Ok(url)
     }
 
     /// Empieza un pedido. Quien lo manda le pone el tiempo límite.
     pub fn request(&self, method: Method, url: &str, route: &Route) -> Result<RequestBuilder> {
-        let url = self.check(url, route.strict)?;
+        let url = Url::parse(url).map_err(|_| anyhow!("Invalid URL."))?;
+        self.rules(route.strict, route.operator).check(&url)?;
         Ok(self.client(route)?.request(method, url))
     }
 
@@ -188,7 +205,7 @@ impl Outbound {
     }
 
     fn build(&self, route: &Route) -> Result<Client> {
-        let rules = self.rules(route.strict);
+        let rules = self.rules(route.strict, route.operator);
         let redirects = if route.follow {
             let rules = rules.clone();
             Policy::custom(move |hop: Attempt| match rules.check(hop.url()) {
@@ -452,6 +469,21 @@ mod tests {
         let other = server("/").await;
         let res = open.get(&other, &Route::default()).unwrap().send().await;
         assert!(res.is_err());
+    }
+
+    #[tokio::test]
+    async fn the_infrastructure_of_the_operator_can_be_internal_but_never_the_metadata() {
+        let out = outbound(json!({
+            "ssrfAllowPrivateNetworks": false, "ssrfBlockedHosts": ["localhost"],
+        }))
+        .await;
+        let base = server("/").await;
+        assert!(out.get(&base, &Route::default()).is_err());
+        let res = out.get(&base, &Route::operator()).unwrap().send().await;
+        assert_eq!(res.unwrap().status(), 200);
+        for url in ["http://169.254.169.254/", "http://[fd00:ec2::254]/"] {
+            assert!(out.get(url, &Route::operator()).is_err(), "{url}");
+        }
     }
 
     /// Un servidor TLS local con ese certificado, que contesta "hola".

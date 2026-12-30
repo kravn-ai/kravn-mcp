@@ -234,6 +234,12 @@ fn max_files(limits: &str) -> Option<f64> {
 #[derive(Clone, Default)]
 pub struct Handler(Arc<OnceLock<String>>);
 
+impl Handler {
+    pub fn route(&self) -> &str {
+        self.0.get().map_or("unmatched", String::as_str)
+    }
+}
+
 /// Cuenta cada pedido con su ruta declarada (`/api/users/{id}`), nunca con la dirección que llegó: cada
 /// dirección distinta sería una serie nueva para siempre. Lo mismo vale para el método.
 pub async fn count(State(app): State<App>, mut req: Request, next: Next) -> Response {
@@ -251,9 +257,8 @@ pub async fn count(State(app): State<App>, mut req: Request, next: Next) -> Resp
         _ => "other",
     };
     let res = next.run(req).await;
-    let route = handler.0.get().map_or("unmatched", String::as_str);
     let status = res.status();
-    let labels = [method, route, status.as_str()];
+    let labels = [method, handler.route(), status.as_str()];
     app.metrics.http_requests.add(&labels, 1.0);
     res
 }

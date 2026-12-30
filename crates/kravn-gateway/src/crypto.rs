@@ -1,6 +1,8 @@
 //! Contraseñas, cifrado de credenciales e identificadores. Espejo de `crypto.ts`, con los mismos formatos:
 //! lo que guardó el gateway TS se lee acá.
 
+pub mod kms;
+
 use aes_gcm::aead::{Aead, KeyInit};
 use aes_gcm::{Aes256Gcm, Nonce};
 use anyhow::{anyhow, bail, Result};
@@ -97,18 +99,29 @@ const PREFIX_KMS: &str = "enc:v2:";
 /// Cifra las credenciales que se guardan, con AES-256-GCM. Si algo falla, falla: nunca guarda ni entrega
 /// una credencial sin cifrar por error.
 ///
-/// Formato: `enc:v1:` y después, en base64url, nonce (12) + texto cifrado + etiqueta (16).
+/// Formato: `enc:v1:` (o `enc:v2:`, con la clave de un KMS) y después, en base64url, nonce (12) + texto
+/// cifrado + etiqueta (16).
 #[derive(Clone)]
 pub struct Encryptor {
-    cipher: Aes256Gcm,
+    /// Clave derivada del secreto de arranque. Con un KMS queda solo para leer lo que ya estaba guardado.
+    bootstrap: Aes256Gcm,
+    kms: Option<Aes256Gcm>,
 }
 
 impl Encryptor {
-    /// Clave derivada del secreto de arranque.
     pub fn new(secret: &str) -> Self {
         let key = Sha256::digest(secret.as_bytes());
         Self {
-            cipher: Aes256Gcm::new(&key),
+            bootstrap: Aes256Gcm::new(&key),
+            kms: None,
+        }
+    }
+
+    /// Lo nuevo se cifra con esta clave. Lo viejo se pasa a ella cuando se vuelve a guardar.
+    fn with_kms(self, key: &[u8; 32]) -> Self {
+        Self {
+            kms: Some(Aes256Gcm::new(key.into())),
+            ..self
         }
     }
 
@@ -121,21 +134,28 @@ impl Encryptor {
         if text.is_empty() || Self::is_encrypted(text) {
             return Ok(text.to_owned());
         }
+        let (prefix, cipher) = match &self.kms {
+            Some(kms) => (PREFIX_KMS, kms),
+            None => (PREFIX, &self.bootstrap),
+        };
         let nonce: [u8; 12] = rand::random();
-        let sealed = self
-            .cipher
+        let sealed = cipher
             .encrypt(Nonce::from_slice(&nonce), text.as_bytes())
             .map_err(|_| anyhow!("encryption failed"))?;
         let blob = [nonce.as_slice(), &sealed].concat();
-        Ok(format!("{PREFIX}{}", URL_SAFE_NO_PAD.encode(blob)))
+        Ok(format!("{prefix}{}", URL_SAFE_NO_PAD.encode(blob)))
     }
 
     /// Un texto sin prefijo se devuelve igual: es de antes de que hubiera cifrado.
     pub fn decrypt(&self, stored: &str) -> Result<String> {
-        let Some(blob) = stored.strip_prefix(PREFIX) else {
-            if stored.starts_with(PREFIX_KMS) {
+        let (blob, cipher) = if let Some(blob) = stored.strip_prefix(PREFIX) {
+            (blob, &self.bootstrap)
+        } else if let Some(blob) = stored.strip_prefix(PREFIX_KMS) {
+            let Some(kms) = &self.kms else {
                 bail!("cannot decrypt: value uses an encryption key this process does not hold (KMS/key misconfigured?)");
-            }
+            };
+            (blob, kms)
+        } else {
             return Ok(stored.to_owned());
         };
         let blob = URL_SAFE_NO_PAD.decode(blob)?;
@@ -143,8 +163,7 @@ impl Encryptor {
             bail!("cannot decrypt: the value is truncated");
         }
         let (nonce, sealed) = blob.split_at(12);
-        let text = self
-            .cipher
+        let text = cipher
             .decrypt(Nonce::from_slice(nonce), sealed)
             .map_err(|_| anyhow!("cannot decrypt: wrong key or altered value"))?;
         Ok(String::from_utf8(text)?)
@@ -240,6 +259,12 @@ mod tests {
         assert!(!verify_blocking("otra", text("passwordHash")));
         let encryptor = Encryptor::new(text("secret"));
         assert_eq!(encryptor.decrypt(text("encrypted")).unwrap(), text("plain"));
+        // Con un KMS se lee lo nuevo y lo de antes.
+        let key = STANDARD.decode(text("kmsKey")).unwrap().try_into();
+        let with_kms = encryptor.with_kms(&key.unwrap());
+        for sealed in ["encrypted", "encryptedWithKms"] {
+            assert_eq!(with_kms.decrypt(text(sealed)).unwrap(), text("plain"));
+        }
         for pair in vectors["slugs"].as_array().unwrap() {
             assert_eq!(slugify(pair[0].as_str().unwrap()), pair[1], "{pair}");
         }
