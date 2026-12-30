@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = ["kravn-gateway"]
+
+# Port de apps/gateway (TypeScript). El TS sigue corriendo hasta el corte:
+# no se borra nada de apps/ durante la migración.
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "BUSL-1.1"
+
+[workspace.dependencies]
+anyhow = "1"
+axum = "0.8"
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }

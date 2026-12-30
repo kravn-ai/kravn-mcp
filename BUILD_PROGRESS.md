@@ -1163,3 +1163,13 @@ attachment image/vision · object-storage for attachment bytes (currently base64
 Outlook send attachments >3 MB via draft + upload-session (Gmail already ≤25 MB inline) ·
 multi-instance phase 3: migrate seeded singleton natives to normal instances + clear the redundant
 `plugins.config` fallback + same-endpoint tool-name collision handling.
+
+## Port a Rust · slice 1: sistema (en progreso)
+
+- **Ubicación:** `crates/` (workspace `kravn-gateway`). El TS sigue en `apps/gateway` sin cambios hasta el corte.
+- **Portado:** `/healthz`, `/readyz`, 404 JSON de `/api/*`, headers de seguridad comunes, versión (`KRAVN_VERSION`
+  con fallback), `PORT` y `HOST` de arranque.
+- **Tests unitarios:** 15 en Rust, escritos con el código. `cargo fmt --check`, `clippy -D warnings` y `test` pasan.
+- **Paridad contra el TS:** idéntico en las rutas y headers del slice (ver `parity/scenarios/system/README.md`).
+- **Pendiente del slice:** la SPA del operador fuera de `/api` (divergencia conocida, slice aparte).
+- Verificado con Node 22: el Node 24 del shell no carga `better-sqlite3` compilado para 22.
