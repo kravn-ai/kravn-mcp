@@ -1,11 +1,13 @@
 //! Las rutas, agrupadas como en `apps/gateway/src/routes`.
 
+pub mod a2a;
 pub mod agents;
 pub mod approvals;
 pub mod audit;
 pub mod auth;
 pub mod endpoints;
 pub mod events;
+pub mod hooks;
 pub mod llm;
 pub mod logs;
 pub mod mcp;
@@ -22,5 +24,6 @@ pub mod setup;
 pub mod sso;
 pub mod system;
 pub mod teams;
+pub mod turns;
 pub mod usage;
 pub mod users;

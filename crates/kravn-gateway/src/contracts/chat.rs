@@ -1,8 +1,8 @@
 //! El chat, los agentes y las automatizaciones. Espejo de esa sección de `dtos.ts`.
 
-use super::schema::{array, boolean, int, object, one_of, string, Refusal, Schema};
+use super::schema::{array, boolean, int, object, one_of, string, unknown, Refusal, Schema};
 use serde::{Deserialize, Deserializer};
-use serde_json::Value;
+use serde_json::{json, Value};
 use std::sync::LazyLock;
 
 /// Distingue un `null`, que borra el valor, de lo que no vino, que lo deja como está.
@@ -235,3 +235,32 @@ fn agent(partial: bool) -> Schema {
 }
 pub static CREATE_AGENT: LazyLock<Schema> = LazyLock::new(|| agent(false));
 pub static UPDATE_AGENT: LazyLock<Schema> = LazyLock::new(|| agent(true));
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PostMessage {
+    pub content: String,
+    pub attachment_ids: Vec<String>,
+}
+
+pub static POST_MESSAGE: LazyLock<Schema> = LazyLock::new(|| {
+    object([
+        ("content", string().min(1).max(100_000)),
+        ("attachmentIds", array(string()).default(json!([]))),
+    ])
+});
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TestAutomation {
+    #[serde(default)]
+    pub payload: Value,
+    pub dry_run: bool,
+}
+
+pub static TEST_AUTOMATION: LazyLock<Schema> = LazyLock::new(|| {
+    object([
+        ("payload", unknown().optional()),
+        ("dryRun", boolean().default(true)),
+    ])
+});

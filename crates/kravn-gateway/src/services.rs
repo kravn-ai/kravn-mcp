@@ -4,6 +4,7 @@ use crate::approvals::Approvals;
 use crate::audit::Audit;
 use crate::auth::upstream_oauth::UpstreamOAuth;
 use crate::auth::{jwt::Jwt, rate_limit::RateLimiter, service::AuthService, sso::oidc::Oidc};
+use crate::automations::runner;
 use crate::cluster::SharedStore;
 use crate::config::{secret, Env};
 use crate::crypto::{kms, Encryptor};
@@ -146,6 +147,9 @@ impl Services {
 
     /// Lo que sigue corriendo mientras el gateway atiende.
     pub fn start_background(self: &Arc<Self>) {
+        if self.env.role.serves_chat() {
+            tokio::spawn(runner::schedule(self.clone()));
+        }
         let app = self.clone();
         tokio::spawn(async move {
             if let Err(error) = app.registry.sync_all().await {

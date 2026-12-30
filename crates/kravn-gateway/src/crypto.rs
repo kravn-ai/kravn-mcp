@@ -203,12 +203,13 @@ pub fn slugify(input: &str) -> String {
     }
 }
 
+pub fn hex(bytes: &[u8]) -> String {
+    bytes.iter().map(|b| format!("{b:02x}")).collect()
+}
+
 /// Primeros dígitos del SHA-256, para derivar identificadores cortos y estables.
 pub fn short_hash(input: &str, len: usize) -> String {
-    let hex: String = Sha256::digest(input.as_bytes())
-        .iter()
-        .map(|b| format!("{b:02x}"))
-        .collect();
+    let hex = hex(&Sha256::digest(input.as_bytes()));
     hex[..len.min(hex.len())].to_owned()
 }
 

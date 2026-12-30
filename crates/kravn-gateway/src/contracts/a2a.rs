@@ -1,6 +1,8 @@
 //! Lo que mandan otros agentes por A2A. Espejo de `packages/contracts/src/a2a.ts`.
 
-use super::schema::{array, boolean, int, literal, object, one_of, record, string, unknown, Schema};
+use super::schema::{
+    array, boolean, int, literal, object, one_of, record, string, unknown, Schema,
+};
 use serde::Deserialize;
 use serde_json::{Map, Value};
 use std::sync::LazyLock;

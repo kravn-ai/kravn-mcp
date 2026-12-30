@@ -1,6 +1,7 @@
 //! El gateway MCP de Kravn en Rust: el port de `apps/gateway`. Cómo se trabaja cada parte está en
 //! `.kravn/agents/porter.md`, y qué falta en `BUILD_PROGRESS.md`.
 
+pub mod a2a;
 pub mod approvals;
 pub mod audit;
 pub mod auth;
@@ -72,8 +73,14 @@ pub fn app(services: App) -> Router {
             .merge(routes::overview::routes())
             .merge(routes::events::routes())
             .merge(routes::mcp::routes())
+            .merge(routes::a2a::routes())
             .merge(routes::audit::routes());
         panel = ui::Ui::locate(services.env.static_dir.as_deref());
+    }
+    if role.serves_chat() {
+        routes = routes
+            .merge(routes::turns::routes())
+            .merge(routes::hooks::routes());
     }
     let unmatched = axum::routing::any(ui::fallback).with_state(panel);
     // Una ruta que existe con otro método responde como una que no existe, igual que Fastify.
