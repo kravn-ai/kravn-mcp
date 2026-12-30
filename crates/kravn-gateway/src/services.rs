@@ -1,6 +1,7 @@
 //! Arma los servicios que comparten todas las rutas. Espejo de `services.ts`.
 
 use crate::audit::Audit;
+use crate::auth::upstream_oauth::UpstreamOAuth;
 use crate::auth::{jwt::Jwt, rate_limit::RateLimiter, service::AuthService, sso::oidc::Oidc};
 use crate::cluster::SharedStore;
 use crate::config::{secret, Env};
@@ -27,6 +28,7 @@ pub struct Services {
     pub encryptor: Encryptor,
     pub shared: Arc<SharedStore>,
     pub oidc: Oidc,
+    pub upstream_oauth: UpstreamOAuth,
     pub metrics: Metrics,
     pub logins: RateLimiter,
     pub audit: Audit,
@@ -58,9 +60,11 @@ impl Services {
             tracing::error!(error = %format!("{error:#}"), "platform-admin reconciliation failed");
         }
         let shared = Arc::new(SharedStore::default());
+        let encryptor = Encryptor::new(secret);
         Ok(Arc::new(Self {
             logins: RateLimiter::new(shared.clone(), "login"),
-            encryptor: Encryptor::new(secret),
+            upstream_oauth: UpstreamOAuth::new(db.clone(), encryptor.clone(), outbound.clone()),
+            encryptor,
             oidc: Oidc::new(outbound.clone()),
             metrics: Metrics::default(),
             shared,

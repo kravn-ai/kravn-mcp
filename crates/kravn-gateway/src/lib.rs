@@ -39,7 +39,9 @@ pub fn app(services: App) -> Router {
         .merge(routes::system::routes())
         .merge(routes::setup::routes())
         .merge(routes::auth::routes())
-        .merge(routes::sso::routes());
+        .merge(routes::sso::routes())
+        .merge(routes::oauth::routes())
+        .merge(routes::server_oauth::routes());
     let mut panel = ui::Ui::none();
     if role.serves_gateway() {
         routes = routes

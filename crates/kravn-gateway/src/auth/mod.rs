@@ -2,9 +2,11 @@
 
 pub mod guard;
 pub mod jwt;
+pub mod oauth;
 pub mod rate_limit;
 pub mod service;
 pub mod sso;
+pub mod upstream_oauth;
 
 use crate::contracts::permissions::permissions_for_role;
 use crate::db::users::User;

@@ -159,6 +159,16 @@ impl Outbound {
         Ok(url)
     }
 
+    /// ¿Está afuera de la red interna? Lo que un servidor de afuera pide visitar no puede ser algo de adentro.
+    pub async fn is_public(&self, url: &Url) -> bool {
+        let rules = self.rules(true);
+        rules.check(url).is_ok()
+            && match url.domain() {
+                Some(name) => Rules::resolve(&rules, name).await.is_ok(),
+                None => true,
+            }
+    }
+
     /// Empieza un pedido. Quien lo manda le pone el tiempo límite.
     pub fn request(&self, method: Method, url: &str, route: &Route) -> Result<RequestBuilder> {
         let url = self.check(url, route.strict)?;
@@ -350,6 +360,20 @@ mod tests {
             .route("/ir", get(move || async move { Redirect::temporary(to) }));
         tokio::spawn(async { axum::serve(listener, routes).await });
         format!("http://localhost:{port}")
+    }
+
+    #[tokio::test]
+    async fn public_is_decided_by_where_it_leads() {
+        let out = outbound(json!({ "ssrfAllowPrivateNetworks": true })).await;
+        for (url, public) in [
+            ("https://8.8.8.8/", true),
+            ("http://10.0.0.1/", false),
+            ("http://[::1]/", false),
+            ("http://localhost:1/", false),
+            ("http://no-existe.invalid/", false),
+        ] {
+            assert_eq!(out.is_public(&url.parse().unwrap()).await, public, "{url}");
+        }
     }
 
     #[test]

@@ -3,7 +3,9 @@
 pub mod audit;
 pub mod auth;
 pub mod logs;
+pub mod oauth;
 pub mod scim;
+pub mod server_oauth;
 pub mod settings;
 pub mod setup;
 pub mod sso;

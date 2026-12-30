@@ -1,7 +1,7 @@
 //! OAuth con los servidores MCP que lo piden: a qué servidor de autorización, con qué cliente y los tokens.
 //! Espejo de `ServerOAuthRepo`. Todo lo que termina en `_enc` está cifrado.
 
-use super::{now, Store};
+use super::{now, Change, Store};
 use crate::params;
 use anyhow::Result;
 
@@ -25,7 +25,8 @@ pub struct Link {
 pub struct Pending {
     pub state: String,
     pub server_id: String,
-    pub code_verifier_enc: String,
+    /// El verificador de PKCE y con quién se empezó, cifrados juntos.
+    pub started_enc: String,
     pub redirect_uri: String,
     pub expires_at: String,
 }
@@ -52,7 +53,8 @@ pub async fn link(db: &Store, server_id: &str) -> Result<Option<Link>> {
     }))
 }
 
-/// Guarda el servidor de autorización y el cliente, sin tocar los tokens.
+/// Recuerda el servidor de autorización y el cliente de un intento. Si ya hay tokens no cambia nada: son de
+/// otro intento, y renovarlos con estos datos se los mandaría a quien no los emitió.
 pub async fn save_link(db: &Store, link: &Link) -> Result<()> {
     let at = now();
     db.run(
@@ -61,7 +63,8 @@ pub async fn save_link(db: &Store, link: &Link) -> Result<()> {
          VALUES (?,?,?,?,?,?,'','','',?,?)
          ON CONFLICT (server_id) DO UPDATE SET auth_server_url = excluded.auth_server_url,
            metadata = excluded.metadata, client_info_enc = excluded.client_info_enc, resource = excluded.resource,
-           scope = excluded.scope, updated_at = excluded.updated_at",
+           scope = excluded.scope, updated_at = excluded.updated_at
+         WHERE server_oauth.access_token_enc = ''",
         params![
             &link.server_id,
             &link.auth_server_url,
@@ -74,6 +77,42 @@ pub async fn save_link(db: &Store, link: &Link) -> Result<()> {
         ],
     )
     .await?;
+    Ok(())
+}
+
+/// Guarda los tokens con el servidor de autorización que los emitió. `false` si ya no hay a quién: el
+/// servidor se borró o se desconectó mientras tanto.
+pub async fn authorize(db: &Store, link: &Link) -> Result<bool> {
+    let done = db
+        .run(
+            "UPDATE server_oauth SET auth_server_url = ?, metadata = ?, client_info_enc = ?, resource = ?, scope = ?,
+               access_token_enc = ?, refresh_token_enc = ?, expires_at = ?, updated_at = ?
+             WHERE server_id = ?",
+            params![
+                &link.auth_server_url,
+                &link.metadata,
+                &link.client_info_enc,
+                &link.resource,
+                &link.scope,
+                &link.access_token_enc,
+                &link.refresh_token_enc,
+                &link.expires_at,
+                now(),
+                &link.server_id
+            ],
+        )
+        .await?;
+    Ok(done > 0)
+}
+
+/// Olvida todo lo de un servidor, también lo que cargó el operador.
+pub async fn forget(db: &Store, server_id: &str) -> Result<()> {
+    let changes = [
+        "DELETE FROM server_oauth WHERE server_id = ?",
+        "DELETE FROM server_oauth_pending WHERE server_id = ?",
+    ];
+    db.batch(&changes.map(|sql| Change::new(sql, params![server_id])))
+        .await?;
     Ok(())
 }
 
@@ -121,7 +160,7 @@ pub async fn create_pending(db: &Store, pending: &Pending) -> Result<()> {
         params![
             &pending.state,
             &pending.server_id,
-            &pending.code_verifier_enc,
+            &pending.started_enc,
             &pending.redirect_uri,
             &pending.expires_at,
             &at
@@ -143,7 +182,7 @@ pub async fn take_pending(db: &Store, state: &str) -> Result<Option<Pending>> {
     Ok(Some(Pending {
         state: row.text("state")?,
         server_id: row.text("server_id")?,
-        code_verifier_enc: row.text("code_verifier")?,
+        started_enc: row.text("code_verifier")?,
         redirect_uri: row.text("redirect_uri")?,
         expires_at: row.text("expires_at")?,
     }))
