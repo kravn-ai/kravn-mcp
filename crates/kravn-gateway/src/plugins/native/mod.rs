@@ -7,6 +7,7 @@ pub mod aws;
 pub mod azure;
 pub mod confluence;
 pub mod gcp;
+pub mod interpreter;
 pub mod jira;
 pub mod jira_sm;
 pub mod kubernetes;

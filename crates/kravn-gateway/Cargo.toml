@@ -48,6 +48,7 @@ tracing-subscriber.workspace = true
 unicode-normalization.workspace = true
 url.workspace = true
 uuid.workspace = true
+wasmtime.workspace = true
 x509-cert.workspace = true
 
 [dev-dependencies]

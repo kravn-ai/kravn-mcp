@@ -1,1 +1,5 @@
 target/
+
+# CPython para WASI: lo baja scripts/fetch-python.sh.
+assets/python/
+assets/python.*/

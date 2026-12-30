@@ -53,6 +53,8 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 unicode-normalization = "0.1"
 url = "2"
 uuid = { version = "1", features = ["v4"] }
+# La rama con soporte largo. Solo lo que hace falta para correr el Python de `interpreter/`.
+wasmtime = { version = "48", default-features = false, features = ["cranelift", "parallel-compilation", "runtime", "std"] }
 x509-cert = "0.3"
 
 # Las contraseñas se derivan con scrypt, que sin optimizar tarda diez veces más: las pruebas lo sufren.

@@ -11,6 +11,7 @@ pub mod crypto;
 pub mod db;
 pub mod events;
 pub mod http;
+pub mod interpreter;
 pub mod logger;
 pub mod logstore;
 pub mod mcp;
