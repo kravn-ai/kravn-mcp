@@ -367,6 +367,14 @@ mod tests {
         for value in [json!("inf"), json!("nan"), json!("12px"), json!({})] {
             assert!(number(Some(&value)).is_nan(), "{value}");
         }
+        for (n, expected) in [
+            (1e21, "1e+21"),
+            (-1.5e-7, "-1.5e-7"),
+            (1e20, "100000000000000000000"),
+            (0.000001, "0.000001"),
+        ] {
+            assert_eq!(number_text(n), expected);
+        }
         assert_eq!(encode("a b/ñ'(1)~"), "a%20b%2F%C3%B1'(1)~");
         assert_eq!(first([&json!(""), &json!(0), &json!("x")]), "x");
         assert_eq!(

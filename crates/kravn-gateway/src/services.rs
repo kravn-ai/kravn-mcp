@@ -14,8 +14,9 @@ use crate::metrics::Metrics;
 use crate::outbound::Outbound;
 use crate::plugins::api::{Host, Live};
 use crate::plugins::approval_gate::ApprovalGate;
-use crate::plugins::manager::{Code, Loader, Parts, Plugins};
-use crate::plugins::native;
+use crate::plugins::engine::{self, Engine};
+use crate::plugins::manager::{Code, Parts, Plugins};
+use crate::plugins::{native, native_hooks};
 use crate::settings::Settings;
 use crate::usage::Usage;
 use anyhow::{bail, Result};
@@ -84,11 +85,13 @@ impl Services {
         let host: Arc<dyn Host> = Arc::new(Live(outbound.clone()));
         let mut included = native::servers(&host);
         included.push(Code::Hook(Arc::new(ApprovalGate::new(approvals.clone()))));
+        included.extend(native_hooks::all(&logs, secret));
+        let engine = Engine::new(host, logs.clone(), engine::Limits::default());
         let parts = Parts {
             inbox: env.plugins_dir.clone(),
             native: included,
-            examples: &[],
-            loader: Arc::new(NoEngine),
+            examples: engine::EXAMPLES,
+            loader: Arc::new(engine),
         };
         let plugins = Plugins::new(db.clone(), encryptor.clone(), logs.clone(), parts);
         plugins.scan().await?;
@@ -150,13 +153,6 @@ impl Services {
 
 /// Lo que todavía no está portado.
 struct NoEngine;
-
-#[async_trait]
-impl Loader for NoEngine {
-    async fn load(&self, _: &str) -> Result<Code> {
-        bail!("JavaScript plugins are not available yet.")
-    }
-}
 
 #[async_trait]
 impl Tokens for NoEngine {

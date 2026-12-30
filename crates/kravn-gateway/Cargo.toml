@@ -37,6 +37,7 @@ rand.workspace = true
 regex.workspace = true
 reqwest.workspace = true
 roxmltree.workspace = true
+rquickjs.workspace = true
 rsa.workspace = true
 rustls.workspace = true
 scrypt.workspace = true

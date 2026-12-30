@@ -42,6 +42,8 @@ rand = "0.9"
 regex = "1"
 reqwest = { version = "0.12", default-features = false, features = ["brotli", "deflate", "gzip", "http2", "json", "multipart", "rustls-tls-webpki-roots", "stream"] }
 roxmltree = "0.21"
+# El motor de los plugins en JavaScript. QuickJS está en C: hacerlo en Rust puro costaría la compatibilidad.
+rquickjs = { version = "0.15", default-features = false, features = ["std", "loader", "parallel"] }
 rsa = { version = "0.10", features = ["pkcs1v15", "sha1"] }
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 scrypt = { version = "0.11", default-features = false }
