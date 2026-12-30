@@ -143,6 +143,15 @@ async fn requests_and_tools_are_traced_without_their_secrets() {
     kravn
         .post("/api/hooks/s3creta-ruta?t=s3creta-consulta", "", json!({}))
         .await;
+    kravn.post("/api/s3creta", "", json!({})).await;
+    let provider = json!({ "name": "P", "type": "openai-compatible", "baseUrl": "http://127.0.0.1:1", "apiKey": "s3creta-clave" });
+    let (_, answer) = kravn.post("/api/llm/providers", token, provider).await;
+    let chat = json!({ "providerId": answer["provider"]["id"], "model": "gpt" });
+    let (_, answer) = kravn.post("/api/chat/conversations", token, chat).await;
+    let id = answer["conversation"]["id"].as_str().unwrap();
+    let path = format!("/api/chat/conversations/{id}/messages");
+    let question = json!({ "content": "s3creta-pregunta" });
+    assert_eq!(kravn.post(&path, token, question).await.0, 400);
     assert!(kravn.stop().await < Duration::from_secs(5));
 
     let received = received.lock().unwrap();
@@ -184,7 +193,14 @@ async fn requests_and_tools_are_traced_without_their_secrets() {
     let nanos = |s: &Value, key: &str| s[key].as_str().unwrap().parse::<u128>().unwrap();
     assert!(nanos(request, "startTimeUnixNano") <= nanos(tool, "startTimeUnixNano"));
     assert!(nanos(tool, "endTimeUnixNano") <= nanos(request, "endTimeUnixNano"));
+    named("POST /api/hooks/{token}");
     named("POST unmatched");
+
+    let model = named("llm.chat openai-compatible");
+    let request = named("POST /api/chat/conversations/{id}/messages");
+    assert_eq!(model["parentSpanId"], request["spanId"]);
+    assert_eq!(model["status"], json!({ "code": 2 }));
+    assert_eq!(attribute(model, "llm.model")["stringValue"], "gpt");
 }
 
 #[tokio::test]

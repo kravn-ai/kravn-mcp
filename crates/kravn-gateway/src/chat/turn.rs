@@ -13,6 +13,7 @@ use crate::db::conversations::{self, Conversation, Message as Stored};
 use crate::db::llm::{self as providers, Provider};
 use crate::llm::{Message, Prompt, Said, Tool};
 use crate::mcp::registry::describe;
+use crate::otel;
 use crate::plugins::js;
 use crate::plugins::manager::Denied;
 use crate::plugins::sdk::{Call, File};
@@ -244,7 +245,19 @@ impl Talk<'_> {
                 tools,
                 web_search: self.chat.web_search,
             };
-            match app.models.complete(self.provider, &prompt).await {
+            let kind = json!(self.provider.kind);
+            let kind = kind.as_str().unwrap_or_default();
+            let asked = otel::span(
+                || format!("llm.chat {kind}"),
+                || {
+                    vec![
+                        ("llm.provider", kind.into()),
+                        ("llm.model", self.chat.model.as_str().into()),
+                    ]
+                },
+                app.models.complete(self.provider, &prompt),
+            );
+            match asked.await {
                 Ok(reply) => break reply,
                 Err(failure)
                     if failure.context_overflow && left > 0 && trim(&mut self.messages) =>

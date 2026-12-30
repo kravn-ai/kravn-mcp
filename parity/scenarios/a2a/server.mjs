@@ -46,7 +46,7 @@ export default async () => {
       { name: 'la tarjeta', path: '/.well-known/agent-card.json' }, asBeto('con uno solo no hace falta decir cuál', 'message/send', text('hola'), task('deBeto')),
       agent('dos', '', {}), agent('lenta', 'lento'), agent('rota', 'roto'), agent('cerrada', 'eco', { access: 'restricted' }), agent('apagada', 'eco', { enabled: false }),
       ana('servidor', 'POST', '/api/servers', { name: 'Remoto', transport: 'streamable-http', url: mcp.url }, { save: { servidor: (r) => r.server.id } }), ana('sincronizar', 'POST', '/api/servers/{servidor}/sync'),
-      ana('herramientas', 'GET', '/api/tools', undefined, { until: (body) => body.includes('"eco"'), save: { eco: (r) => r.tools.find((t) => t.name === 'eco').id } }),
+      ana('herramientas', 'GET', '/api/tools', undefined, { until: (body) => body.includes('"eco"'), save: { eco: (r) => r.tools.find((t) => t.name === 'eco')?.id } }),
       ana('endpoint', 'POST', '/api/mcp-endpoints', { name: 'Ventas', toolIds: ['{eco}'], access: 'authenticated', description: 'Vende' }), ana('endpoint cerrado', 'POST', '/api/mcp-endpoints', { name: 'Cerrado', access: 'restricted' }),
       settings('con los endpoints', { exposeEndpoints: true }),
       { name: 'la tarjeta, completa', path: '/.well-known/agent-card.json' }, { name: 'la tarjeta con sesión es la misma', path: '/.well-known/agent-card.json', token: 'ana' },

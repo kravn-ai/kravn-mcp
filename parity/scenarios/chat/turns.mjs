@@ -23,7 +23,7 @@ export default async () => {
   const chat = (as, name, provider, model, more) => as(`chat ${name}`, 'POST', C, { providerId: `{${provider}}`, model, ...more }, { save: { [name]: (r) => r.conversation.id } });
   const say = (as, name, id, content, more) => as(name, 'POST', `${C}/{${id}}/messages`, { content, ...more });
   const live = (name, id, content) => ana(name, 'POST', `${C}/{${id}}/messages/stream`, { content });
-  const ids = (names) => (r) => names.map((n) => r.tools.find((t) => t.name === n).id).join('","');
+  const ids = (names) => (r) => names.map((n) => r.tools.find((t) => t.name === n)?.id).join('","');
 
   return {
     stop: () => Promise.all([llm.stop(), mcp.stop()]),
@@ -37,7 +37,7 @@ export default async () => {
       ana('sin herramientas a mano', 'GET', '/api/chat/available-tools'),
       ana('servidor', 'POST', '/api/servers', { name: 'Remoto', transport: 'streamable-http', url: mcp.url }, { save: { servidor: (r) => r.server.id } }),
       ana('sincronizar', 'POST', '/api/servers/{servidor}/sync'),
-      ana('herramientas', 'GET', '/api/tools', undefined, { until: (body) => body.includes('"eco"'), save: { tools: ids(['eco', 'falla', 'rota', 'con espacio y ñ']), eco: ids(['eco']), falla: ids(['falla']) } }),
+      ana('herramientas', 'GET', '/api/tools', undefined, { until: (body) => ['eco', 'falla', 'rota', 'sin_esquema'].every((n) => body.includes(`"${n}"`)), save: { tools: ids(['eco', 'falla', 'rota', 'con espacio y ñ']), eco: ids(['eco']), falla: ids(['falla']) } }),
       ana('endpoint', 'POST', '/api/mcp-endpoints', { name: 'Ventas', toolIds: ['{tools}'], access: 'authenticated' }),
       ana('endpoint cerrado', 'POST', '/api/mcp-endpoints', { name: 'Cerrado', toolIds: ['{tools}'], access: 'restricted' }),
       ana('herramientas de ana', 'GET', '/api/chat/available-tools', undefined, { until: (body) => body.includes('"eco"') }),

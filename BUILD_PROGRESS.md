@@ -1170,7 +1170,7 @@ El gateway se porta de `apps/gateway` (TypeScript) a `crates/kravn-gateway`, por
 hasta el corte, que es cuando una instalación nueva pueda hacer exactamente lo mismo. Cómo se trabaja cada parte:
 `.kravn/agents/porter.md`. Cómo se compara con el TS: `parity/README.md`.
 
-**Rutas: 34 de 163.**
+**Rutas: todas (164).** Falta el corte: empaquetado, documentación de plugins y borrar `apps/gateway`.
 
 | Parte | Estado |
 |---|---|
@@ -1184,9 +1184,9 @@ hasta el corte, que es cuando una instalación nueva pueda hacer exactamente lo 
 | Métricas (`/metrics`) | hecho |
 | SSO: OIDC, SAML y SCIM | hecho |
 | Servidores MCP, registro de herramientas, endpoints MCP, OAuth de MCP | hecho |
-| Integraciones (plugins) y pipeline | hecho, menos el intérprete de código |
-| Modelos, chat, agentes, automatizaciones, A2A | falta |
-| Estado compartido en Redis, clave en un KMS, OpenTelemetry | falta; pedirlos corta el arranque |
+| Integraciones (plugins), pipeline e intérprete de código | hecho |
+| Modelos, chat, agentes, automatizaciones, A2A | hecho |
+| Estado compartido en Redis, clave en un KMS, OpenTelemetry | hecho |
 | MySQL/MariaDB y SQL Server | sin decidir; pedirlos corta el arranque |
 
 **Distinto del TS a propósito:** la lista completa está en [`crates/DIFFERENCES.md`](crates/DIFFERENCES.md).

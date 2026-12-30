@@ -1,6 +1,8 @@
 //! Compara el validador con respuestas reales de zod. Se regeneran con `parity/vectors/contracts.mjs`.
 
-use kravn_gateway::contracts::{a2a, auth, chat, llm, registry, schema::Issues, settings, sso, users};
+use kravn_gateway::contracts::{
+    a2a, auth, chat, llm, registry, schema::Issues, settings, sso, users,
+};
 use serde_json::{Map, Value};
 
 /// Devuelve los textos largos que el generador guardó como `{"$repeat": n}`.

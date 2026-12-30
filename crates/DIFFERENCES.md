@@ -108,6 +108,42 @@ avisar. `parity/` compara el resto pedido por pedido.
 - Un `code_challenge` que no es SHA-256 se rechaza al autorizar. El permiso muestra a qué aplicación vuelve y se
   contesta una sola vez.
 
+## Chat, automatizaciones y A2A
+
+- Un proveedor de modelos deshabilitado no se usa. El TS lo seguía usando en las conversaciones que ya lo tenían.
+- El límite de tiempo cubre la respuesta entera del modelo, que puede medir hasta 10 MB. Los errores no muestran la
+  clave, y si no se pudo conectar dicen por qué. El nombre de un modelo no puede cambiar la dirección a la que se llama.
+- Un mensaje viejo que hoy frenaría una política le llega al modelo como `[Message withheld by policy.]`. El TS lo
+  mandaba entero.
+- Los archivos del chat van solo a las herramientas que son plugins de Kravn. Con dos del mismo nombre vale el último.
+- El turno termina aunque quien pregunta se vaya, también sin transmisión en vivo.
+- Un archivo muy grande contesta 413, y un pedido que no es un formulario, 400. Los tamaños de texto son en caracteres.
+- Cambiar una plantilla o un recuerdo que no existe da 404. Dejar de compartir un proyecto también lo saca de las
+  automatizaciones de esa persona.
+- Automatizaciones: una fecha sin zona usa la de la automatización, y una que no se entiende da 400. No se aceptan una
+  expresión vacía ni un aviso firmado sin secreto. Borrar una borra sus conversaciones, menos las que alguien contestó.
+- El reloj corre hasta 8 a la vez; el TS, de a una. La dirección de un aviso no se escribe en los logs.
+- A2A: una tarea cancelada queda cancelada aunque el modelo conteste después. Sin un destino de aviso válido, el
+  encargo queda `rejected` y no se hace. Un destino no puede usar el identificador de otra tarea.
+- A2A: los datos mal se explican con `path` y `message`, y la auditoría anota de dónde vino también al terminar.
+
+## Intérprete de Python
+
+- Es CPython 3.14 sobre WASI, no Pyodide. No están `sqlite3`, `ssl`, `bz2`, `lzma`, `ctypes`, `mmap`,
+  `multiprocessing`, `fcntl`, `termios`, `tty`, `pty` ni `_zstd`.
+- Cada corrida empieza de cero: no queda nada de la anterior. Pasarse de memoria o de pila corta solo esa.
+- Los 30 segundos no cuentan el arranque. Además hay topes de 128 MB de disco, 4096 archivos y 256 abiertos.
+- La biblioteca es de solo lectura y no hay enlaces. En los nombres de los archivos que devuelve, los caracteres
+  invisibles y las barras pasan a `_`; los de más de 255 bytes se rechazan.
+- Ocupa entre 300 y 400 MB después de la primera corrida, más hasta 768 MB por cada una en curso.
+- Apagar una integración saca sus herramientas antes de contestar.
+
+## Redis, claves y trazas
+
+- Una `KRAVN_REDIS_URL` mal escrita no deja arrancar. Lo que se guardó en memoria durante una caída sigue valiendo.
+- Las trazas no llevan la dirección pedida ni el texto de los errores, que pueden tener secretos. Las rutas se escriben
+  `{id}`, y un pedido que no coincide con ninguna es `unmatched`. El tramo termina cuando salen los encabezados.
+
 ## Riesgos que tiene igual que el TS
 
 - El ingreso por SSO no queda atado al navegador que lo empezó, `InResponseTo` no se valida y se acepta SHA-1.
@@ -115,3 +151,10 @@ avisar. `parity/` compara el resto pedido por pedido.
 - Quien puede editar un servidor puede cambiarle la dirección, y Kravn manda la credencial guardada a la nueva.
 - El turno de las renovaciones de OAuth es por proceso, y los clientes registrados que nadie usa no se borran (hasta
   50.000).
+- Cambiar la dirección de un proveedor de modelos conserva la clave guardada.
+- Las herramientas elegidas en un proyecto, un agente o una automatización no pasan por los controles propios de un
+  endpoint, como pedir aprobación. Los globales valen siempre.
+
+## Volver atrás
+
+El TS no abre una base SQLite creada de cero por Rust. Al revés, sí.
