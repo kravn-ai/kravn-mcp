@@ -9,19 +9,19 @@ mod deny_list;
 mod html;
 mod injection;
 mod pii;
-mod secrets;
+pub mod secrets;
 #[cfg(test)]
 mod tests;
 mod toon;
 
-use super::hooks::{Context, Hook, Kind, Point, Verdict};
+use super::hooks::{withheld, Context, Hook, Point, Verdict};
 use super::manager::Code;
 use super::patterns::Patterns;
-use super::sdk::{Config, Manifest, ToolResult};
+use super::sdk::{Config, Manifest};
 use crate::logstore::LogStore;
 use anyhow::{Context as _, Result};
 use async_trait::async_trait;
-use serde_json::{json, Value};
+use serde_json::Value;
 use std::sync::Arc;
 
 /// Lo que hace un gancho con un contenido. Un error es «no lo pude revisar», y el contenido no pasa.
@@ -64,29 +64,9 @@ impl Hook for Native {
                 error,
                 "content withheld: it was not checked"
             );
-            withheld(&self.manifest, point, context.item)
+            withheld(plugin, point, context.item)
         }))
     }
-}
-
-/// Lo que queda de un contenido que no se pudo revisar: el pedido se frena, y de la respuesta sale solo el
-/// aviso. Quien administra ve la causa en los registros.
-fn withheld(manifest: &Manifest, point: Point, item: &str) -> Verdict {
-    let notice = format!(
-        "Withheld: the '{}' plugin could not check this content.",
-        manifest.id
-    );
-    Verdict::Go(match (point.kind(), point) {
-        (Kind::Pre, _) => return Verdict::Deny(notice),
-        (Kind::List, _) => json!([]),
-        (_, Point::ResourceResult) => {
-            json!({ "contents": [{ "uri": item, "mimeType": "text/plain", "text": notice }] })
-        }
-        (_, Point::PromptResult) => {
-            json!({ "messages": [{ "role": "user", "content": { "type": "text", "text": notice } }] })
-        }
-        _ => json!(ToolResult::error(notice)),
-    })
 }
 
 /// Todos los incluidos. `secret` es el de la instalación.

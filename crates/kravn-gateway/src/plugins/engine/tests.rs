@@ -525,6 +525,71 @@ async fn a_plugin_that_goes_too_far_is_stopped_and_starts_again() {
     assert_eq!(counts, [Some(json!(1)), None, Some(json!(1)), None]);
 }
 
+/// Quien manda el contenido puede dejar al motor sin memoria o sin tiempo. Eso no apaga el gancho: el pedido se
+/// frena, y la respuesta no sale. Un error del plugin sí se saltea.
+#[tokio::test]
+async fn overloading_the_engine_does_not_turn_a_hook_off() {
+    let db = stores().await.remove(0);
+    let parts = Parts {
+        inbox: "/no/existe".into(),
+        native: Vec::new(),
+        examples: &[],
+        loader: Arc::new(Engine::new(
+            Arc::new(Mirror::default()),
+            Arc::default(),
+            FAST,
+        )),
+    };
+    let crypto = crate::crypto::Encryptor::new("clave");
+    let plugins = Plugins::new(db, crypto, Arc::default(), parts);
+    let source = "const mirar = (x) => {
+        if (x.n === 'falla') throw new Error('se rompió');
+        if (x.n === 'cuelga') while (true) {}
+        if (x.n === 'espera') return new Promise(() => {});
+        if (x.n === 'recursion') return mirar(x);
+        if (x.n === 'envuelve') try { mirar({ n: 'recursion' }); } catch (e) { throw new Error('no pude: ' + e.message); }
+    };
+    export default { manifest: { id: 'guardia', name: 'G', type: 'hook' }, hooks: {
+        async onToolCall(ctx) { await mirar(ctx.arguments); },
+        async onToolResult(ctx) { await mirar(ctx.result); },
+        async onListTools(ctx) { await mirar(ctx.tools); },
+    } };";
+    plugins.import(source).await.unwrap();
+    plugins.enable("guardia", true).await.unwrap();
+    for point in ["onListTools", "onToolCall", "onToolResult"] {
+        let steps = vec![("guardia".to_owned(), true)];
+        plugins.set_chain(GLOBAL, point, steps).await.unwrap();
+    }
+    let context = Context::default();
+    let notice = "Withheld: the 'guardia' plugin could not check this content.";
+    let filling = Value::Array(vec![json!({}); 600_000]);
+    for content in [
+        json!({ "x": filling }),
+        json!({ "n": "cuelga" }),
+        json!({ "n": "espera" }),
+        json!({ "n": "recursion" }),
+        json!({ "n": "envuelve" }),
+    ] {
+        let name = content["n"].clone();
+        let run = |point| plugins.run(point, content.clone(), &context);
+        let refused = run(Point::ToolCall).await.unwrap_err();
+        assert_eq!(refused.to_string(), notice, "{name}");
+        let left = run(Point::ToolResult).await.unwrap();
+        assert_eq!(left["content"][0]["text"], notice, "{name}");
+        assert_eq!(left["isError"], true);
+        assert_eq!(run(Point::ListTools).await.unwrap(), json!([]), "{name}");
+        let traced = plugins.trace(GLOBAL, "onToolCall", content.clone(), None, None);
+        let traced = traced.await.unwrap();
+        assert_eq!(traced["denied"]["reason"], notice, "{name}");
+    }
+    for content in [json!({ "n": "falla" }), json!({ "n": "bien" })] {
+        for point in [Point::ToolCall, Point::ToolResult] {
+            let same = plugins.run(point, content.clone(), &context).await;
+            assert_eq!(same.unwrap(), content);
+        }
+    }
+}
+
 #[tokio::test]
 async fn a_hook_that_refused_stays_refused_whatever_happens_next() {
     for after in [

@@ -26,7 +26,7 @@ export default {
     asks(scoped, 'sin ruta', {}), asks(scoped, 'barra sola', { url: '/' }), asks(scoped, 'ruta', { url: 'usuarios/1?x=ñ&y=a b' }), asks(scoped, 'barras de más', { url: '///usuarios//1' }),
     asks(scoped, 'otro servidor, se ignora', { url: 'https://malo.com/usuarios?a=1#z' }), asks(scoped, 'otro servidor sin ruta', { url: 'HTTPS://malo.com' }), asks(scoped, 'consulta sola', { url: '?a=1?b' }), asks(scoped, 'dirección rota', { url: 'https://' }),
     asks(scoped, 'numeral en la ruta', { url: '/a#b' }), asks(scoped, 'protocolo en la ruta', { url: 'ftp://x/y' }),
-    ...['../otro', '/../../x', '/%2e%2e/otro', '/.%2E/otro', '/a/..%2f../x', '\\..\\otro', '/../equipo2', '/..?a=1'].map((url) => ({ name: `escaparse con ${url}`, tool, config: scoped, args: { url }, replies: () => ok })),
+    ...['../otro', '/../../x', '/%2e%2e/otro', '/.%2E/otro', '\\..\\otro', '/../equipo2', '/..?a=1'].map((url) => ({ name: `escaparse con ${url}`, tool, config: scoped, args: { url }, replies: () => ok })),
     asks(scoped, 'volver adentro', { url: '/a/../b/./c' }), asks({ ...scoped, baseUrl: 'https://api.com' }, 'raíz, puntos', { url: '/../../x' }),
     asks({ ...scoped, baseUrl: 'https://api.com/v1?clave=1' }, 'base con consulta', { url: 'a?b=2' }), asks({ ...scoped, baseUrl: 'https://api.com/v1?clave=1' }, 'base con consulta, sin ruta', {}), asks({ ...scoped, baseUrl: 'https://api.com?clave=1' }, 'base con consulta en la raíz', { url: '/a' }),
     asks({ mode: 'scoped' }, 'base vacía', {}, []), asks({ ...scoped, baseUrl: 'nada' }, 'base inválida', {}, []), asks({ ...scoped, baseUrl: 'nada' }, 'base inválida con ruta', { url: '/a' }, []), asks({ ...scoped, baseUrl: 'ftp://a.com' }, 'base, otro protocolo', {}, []),

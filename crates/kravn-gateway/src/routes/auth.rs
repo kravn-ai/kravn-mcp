@@ -48,11 +48,17 @@ async fn login(
     let limit = &settings.auth.login_rate_limit;
     let by_ip = format!("ip:{}", client.ip);
     let by_email = format!("email:{}", request.email.to_lowercase());
-    // Antes de mirar la contraseña solo se bloquea por IP. Hacerlo por correo dejaría que un tercero deje
-    // afuera a alguien probando claves con su dirección.
+    // Con el correo bloqueado no se mira la contraseña, salvo desde una IP que no falló nunca: si no, cualquiera
+    // dejaría afuera a otra persona probando claves con su dirección. Quien prueba desde muchas IP tiene un solo
+    // intento en cada una.
     let check = || async {
         if limit.enabled {
-            if let Some(wait) = app.logins.blocked_for(&by_ip, limit.max_attempts).await {
+            let logins = &app.logins;
+            let mut wait = logins.blocked_for(&by_ip, limit.max_attempts).await;
+            if wait.is_none() && logins.blocked_for(&by_ip, 1).await.is_some() {
+                wait = logins.blocked_for(&by_email, limit.max_attempts).await;
+            }
+            if let Some(wait) = wait {
                 return Err(blocked(wait));
             }
         }
@@ -76,8 +82,8 @@ async fn login(
         }
         Err(error) => return Err(error),
     };
+    // El de la IP queda: con una cuenta propia se lo podría reiniciar cada tanto y seguir probando con las ajenas.
     if limit.enabled {
-        app.logins.clear(&by_ip).await;
         app.logins.clear(&by_email).await;
     }
     Ok(Json(app.auth.open_session(&user, &client).await?))

@@ -223,7 +223,7 @@ impl Store {
                     .await
                     .with_context(|| format!("cannot open {}", file.display()))?;
                 SQLITE.run(&pool).await.context("schema migration failed")?;
-                Ok(Self::Sqlite(pool))
+                Self::Sqlite(pool).filled().await
             }
             Database::Postgres { url, schema } => {
                 // El error de una URL inválida puede repetirla entera, con la contraseña: no se encadena.
@@ -246,9 +246,16 @@ impl Store {
                     .run(&pool)
                     .await
                     .context("schema migration failed")?;
-                Ok(Self::Postgres(pool))
+                Self::Postgres(pool).filled().await
             }
         }
+    }
+
+    /// Completa lo que una migración en SQL no puede calcular.
+    async fn filled(self) -> Result<Self> {
+        let done = fingerprints::identify(&self).await;
+        done.context("schema migration failed")?;
+        Ok(self)
     }
 
     pub fn engine(&self) -> &'static str {
@@ -604,8 +611,14 @@ mod tests {
             )
             .await
             .unwrap();
+        // Como la que deja el TS: sin el identificador de la herramienta.
+        let old = "INSERT INTO tool_fingerprints (id, server_id, tool_name, approved_hash, approved_at, approved_by,
+                     first_seen_at, updated_at) VALUES ('fp_1','s1','read_file','h','t','ana','t','t')";
+        store.run(old, &[]).await.unwrap();
         store.close().await;
         let store = Store::open(&database).await.unwrap();
+        let known = fingerprints::by_id(&store, "fp_1").await.unwrap().unwrap();
+        assert_eq!(known.tool_id.as_deref(), Some("tl_s1_read-file"));
         assert_eq!(
             store
                 .all("SELECT * FROM settings", &[])

@@ -8,6 +8,7 @@ pub mod engine;
 pub mod hooks;
 pub mod js;
 pub mod manager;
+pub mod names;
 pub mod native;
 pub mod native_hooks;
 pub mod patterns;

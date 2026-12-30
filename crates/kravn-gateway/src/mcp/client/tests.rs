@@ -234,6 +234,36 @@ async fn an_sse_server_cannot_send_the_credential_elsewhere() {
     );
 }
 
+/// Un servidor de afuera no hace que Kravn llame a otro, ni con las credenciales ni sin ellas. Dentro del suyo,
+/// puede redirigir.
+#[tokio::test]
+async fn a_server_can_only_redirect_to_itself() {
+    let hits: Arc<Mutex<usize>> = Arc::default();
+    let seen = hits.clone();
+    let other = serve(Router::new().fallback(move |Json(message): Json<Value>| {
+        *seen.lock().unwrap() += 1;
+        async move { Json(reply(&message)) }
+    }))
+    .await;
+    let moved = |to: String| move || async move { axum::response::Redirect::temporary(&to) };
+    let answer = |Json(message): Json<Value>| async move { Json(reply(&message)) };
+    let routes = Router::new()
+        .route("/afuera", post(moved(format!("{other}/mcp"))))
+        .route("/adentro", post(moved("/mcp".into())))
+        .route("/mcp", post(answer));
+    let url = serve(routes).await;
+    for transport in ["streamable-http", "a2a"] {
+        let error = open(&server(transport, &format!("{url}/afuera"))).await;
+        if transport == "streamable-http" {
+            let error = format!("{:#}", error.err().unwrap());
+            assert!(error.contains(&format!("another one, {other}:")), "{error}");
+        }
+        assert_eq!(*hits.lock().unwrap(), 0, "{transport}");
+    }
+    let client = open(&server("streamable-http", &format!("{url}/adentro"))).await;
+    assert!(!client.unwrap().tools().await.unwrap().is_empty());
+}
+
 #[tokio::test]
 async fn a_local_program_talks_by_lines_and_does_not_see_our_secrets() {
     // Contesta lo justo, y como herramientas devuelve las variables que ve.

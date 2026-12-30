@@ -1,10 +1,28 @@
 //! Herramientas, recursos y prompts de los servidores conectados. Espejo de `RegistryRepo`.
 
 use super::{now, Change, Row, Store};
+use crate::crypto::{short_hash, slugify};
 use crate::params;
 use anyhow::Result;
 use serde::Serialize;
 use serde_json::{Map, Value};
+
+/// El largo de la columna de identificadores.
+const MAX_ID: usize = 64;
+
+/// Un identificador que siempre da lo mismo para el mismo servidor y la misma clave: los endpoints guardan
+/// estos identificadores, y tienen que seguir valiendo después de cada sincronización.
+pub fn stable_id(prefix: &str, server_id: &str, key: &str) -> String {
+    let slug = slugify(key);
+    let readable = format!("{prefix}_{server_id}_{slug}");
+    if readable.len() <= MAX_ID {
+        return readable;
+    }
+    let hash = short_hash(&format!("{server_id}\0{key}"), 12);
+    let used = prefix.len() + server_id.len() + hash.len() + 3;
+    let head: String = slug.chars().take(MAX_ID.saturating_sub(used)).collect();
+    format!("{prefix}_{server_id}_{head}_{hash}")
+}
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]

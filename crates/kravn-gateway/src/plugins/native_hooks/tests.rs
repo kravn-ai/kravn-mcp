@@ -1,5 +1,7 @@
 use super::*;
+use crate::plugins::hooks::Kind;
 use crate::plugins::sdk::Actor;
+use serde_json::json;
 
 fn hooks(logs: &Arc<LogStore>) -> Vec<Arc<dyn Hook>> {
     let code = all(logs, "clave-de-prueba").into_iter();

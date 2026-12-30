@@ -2,8 +2,9 @@
 
 use super::{now, Change, Row, Store};
 use crate::params;
-use anyhow::{Context, Result};
-use serde::Serialize;
+use crate::plugins::names::holds_secret;
+use anyhow::{bail, Context, Result};
+use serde::{Serialize, Serializer};
 use serde_json::{Map, Value};
 
 /// Un servidor como lo ve el panel: de los secretos solo se sabe si están.
@@ -20,7 +21,9 @@ pub struct Server {
     /// El programa de un servidor `stdio`, o el tipo de plugin de uno `plugin`.
     pub command: String,
     pub args: Vec<String>,
+    #[serde(serialize_with = "without_secrets")]
     pub env: Map<String, Value>,
+    #[serde(serialize_with = "without_secrets")]
     pub headers: Map<String, Value>,
     /// `none`, `bearer`, `basic` u `oauth`.
     pub auth_type: String,
@@ -34,6 +37,38 @@ pub struct Server {
     pub last_seen_at: Option<String>,
     pub created_at: String,
     pub updated_at: String,
+}
+
+/// Lo que se ve en lugar de un valor que parece un secreto. Quien edita lo puede devolver así: ver `restore`.
+pub const HIDDEN: &str = "[hidden]";
+
+fn without_secrets<S: Serializer>(values: &Map<String, Value>, out: S) -> Result<S::Ok, S::Error> {
+    out.collect_map(values.iter().map(|(name, value)| {
+        let value = match value {
+            Value::String(text) if holds_secret(name, text) => HIDDEN.into(),
+            value => value.clone(),
+        };
+        (name, value)
+    }))
+}
+
+pub fn has_secrets(values: &Map<String, Value>) -> bool {
+    values
+        .iter()
+        .any(|(name, value)| holds_secret(name, value.as_str().unwrap_or_default()))
+}
+
+/// Pone los valores guardados donde vino `HIDDEN`. Dice también si hubo alguno.
+pub fn restore(new: &mut Map<String, Value>, stored: &Map<String, Value>) -> Result<bool> {
+    let mut any = false;
+    for (name, value) in new.iter_mut().filter(|(_, value)| *value == HIDDEN) {
+        let Some(own) = stored.get(name) else {
+            bail!("The value of '{name}' is hidden and was not saved under that name. Enter it again.");
+        };
+        value.clone_from(own);
+        any = true;
+    }
+    Ok(any)
 }
 
 /// Lo que no sale del gateway. Las credenciales están cifradas.
@@ -107,6 +142,32 @@ pub async fn secrets(db: &Store, id: &str) -> Result<Secrets> {
         tls_client_key: row.text("tls_client_key")?,
         plugin_config: row.text("plugin_config")?,
     })
+}
+
+/// Los nombres que tuvo antes.
+pub async fn former_names(db: &Store, id: &str) -> Result<Vec<String>> {
+    let sql = "SELECT former_names FROM servers WHERE id = ?";
+    let row = db.get(sql, params![id]).await?;
+    row.map_or_else(|| Ok(Vec::new()), |row| row.json("former_names"))
+}
+
+/// Le cambia el nombre, y anota el que tenía: las reglas de aprobación escritas con él siguen valiendo.
+pub async fn rename(db: &Store, id: &str, name: &str, slug: &str) -> Result<()> {
+    let Some(before) = by_id(db, id).await? else {
+        return Ok(());
+    };
+    let mut former = former_names(db, id).await?;
+    for old in [before.name, before.slug] {
+        if old != name && old != slug && !former.contains(&old) {
+            former.push(old);
+        }
+    }
+    let changes = vec![
+        ("name", name.into()),
+        ("slug", slug.into()),
+        ("former_names", serde_json::to_string(&former)?.into()),
+    ];
+    db.update("servers", id, changes).await
 }
 
 /// Guarda uno nuevo. El estado y las fechas los pone la base; las credenciales ya vienen cifradas.

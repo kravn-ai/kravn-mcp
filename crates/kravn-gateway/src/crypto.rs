@@ -129,10 +129,14 @@ impl Encryptor {
         value.starts_with(PREFIX) || value.starts_with(PREFIX_KMS)
     }
 
-    /// Vacío queda vacío, y lo que ya está cifrado no se vuelve a cifrar.
+    /// Vacío queda vacío. Un texto que ya parece cifrado no se acepta: es el secreto de otro, copiado, y al
+    /// usarlo se lo descifraría para quien lo trajo.
     pub fn encrypt(&self, text: &str) -> Result<String> {
-        if text.is_empty() || Self::is_encrypted(text) {
-            return Ok(text.to_owned());
+        if text.is_empty() {
+            return Ok(String::new());
+        }
+        if Self::is_encrypted(text) {
+            bail!("A credential cannot start with \"enc:v1:\" or \"enc:v2:\". Enter the original value.");
         }
         let (prefix, cipher) = match &self.kms {
             Some(kms) => (PREFIX_KMS, kms),
@@ -180,7 +184,8 @@ pub fn new_jti() -> String {
     URL_SAFE_NO_PAD.encode(rand::random::<[u8; 16]>())
 }
 
-pub fn slugify(input: &str) -> String {
+/// Solo letras sin acentos, números y guiones.
+pub fn slug(input: &str) -> String {
     let mut out = String::new();
     let plain = input
         .to_lowercase()
@@ -194,7 +199,12 @@ pub fn slugify(input: &str) -> String {
             out.push('-');
         }
     }
-    let mut out = out.trim_end_matches('-').to_owned();
+    out.trim_end_matches('-').to_owned()
+}
+
+/// Lo mismo, corto y nunca vacío.
+pub fn slugify(input: &str) -> String {
+    let mut out = slug(input);
     out.truncate(60);
     if out.is_empty() {
         "item".into()
@@ -292,7 +302,7 @@ mod tests {
         assert_ne!(a, b);
         assert!(a.starts_with("enc:v1:") && !a.contains("tok"));
         assert_eq!(e.decrypt(&a).unwrap(), "tokén");
-        assert_eq!(e.encrypt(&a).unwrap(), a);
+        assert!(e.encrypt(&a).is_err() && e.encrypt("enc:v2:x").is_err());
         assert_eq!(e.encrypt("").unwrap(), "");
         assert_eq!(e.decrypt("en claro").unwrap(), "en claro");
     }

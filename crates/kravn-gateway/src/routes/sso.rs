@@ -46,7 +46,8 @@ async fn update(
     session.require("settings.write")?;
     let input: UpdateAuthConfig = body.parse(&UPDATE_AUTH_CONFIG)?;
     let current = AuthConfig::load(&app.db).await?;
-    let next = current.updated(input, &app.encryptor)?;
+    let next = current.updated(input, &app.encryptor);
+    let next = next.map_err(|e| ApiError::bad_request("validation_error", e.to_string()))?;
     let passwords_on = app.settings.get().auth.password_login_enabled;
     if !passwords_on && !next.has_reachable_admin() {
         return Err(ApiError::bad_request(

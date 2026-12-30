@@ -274,6 +274,7 @@ impl Remote {
     fn request(&self, method: reqwest::Method, url: &str) -> Result<reqwest::RequestBuilder> {
         let route = crate::outbound::Route {
             follow: true,
+            same_origin: true,
             tls: self.tls.clone(),
             ..Default::default()
         };

@@ -5,7 +5,7 @@
 //! Kubernetes le da al pod, nunca hacia una de la configuración ni siguiendo una redirección.
 
 use crate::outbound::Tls;
-use crate::plugins::api::{form, segment, Host, Reply, Request};
+use crate::plugins::api::{self, form, Host, Reply, Request};
 use crate::plugins::cache::{Cache, Key};
 use crate::plugins::js::{arg, arg_or, clip, first, flag, list, number, pretty, shown};
 use crate::plugins::js::{stringify, text, text_or, truthy, whole};
@@ -645,6 +645,15 @@ fn api_base(version: &str) -> Result<String> {
     Ok(format!("/{root}/{version}"))
 }
 
+/// El nombre de un objeto o de un espacio, como parte de la ruta. Kubernetes no acepta estos caracteres en ninguno, y
+/// resuelve la ruta ya decodificada: el espacio `prod/secrets` sería la lista de sus secretos.
+fn segment(name: &str) -> Result<String> {
+    if name.contains(['/', '%']) {
+        bail!("Invalid name \"{name}\".");
+    }
+    api::segment(name)
+}
+
 /// Un recurso, y no una parte de otro como `pods/log`.
 fn is_resource(kind: &Value) -> bool {
     let name = kind["name"].as_str();
@@ -657,10 +666,21 @@ fn count(args: &Args, name: &str, default: i64, max: i64) -> i64 {
     (if n == 0 { default } else { n }).clamp(1, max)
 }
 
-/// Tapa los valores de un secreto. También la copia que deja `kubectl apply` en una anotación, que los lleva
+/// Tapa los valores de un secreto, y los de cada uno si es una lista. También la copia que deja `kubectl apply` en una anotación, que los lleva
 /// enteros: para verlos está `k8s_get_secret`, que se puede poner bajo aprobación.
 fn redact(mut object: Value) -> Value {
-    if object["kind"] != "Secret" {
+    let kind = text(&object["kind"]);
+    if let Some(Value::Array(items)) = object.get_mut("items") {
+        for item in items {
+            // En una lista de un solo tipo, sus partes no lo dicen.
+            if kind == "SecretList" && item.is_object() {
+                item["kind"] = "Secret".into();
+            }
+            *item = redact(item.take());
+        }
+        return object;
+    }
+    if kind != "Secret" {
         return object;
     }
     for field in ["data", "stringData"] {
@@ -761,6 +781,10 @@ mod tests {
             json!({ "name": "..", "namespace": "prod" }),
             json!({ "name": ".", "namespace": "prod" }),
             json!({ "name": "a", "namespace": ".." }),
+            json!({ "name": "prod/secrets" }),
+            json!({ "name": "a%2Fb" }),
+            json!({ "name": "a", "namespace": "prod/secrets" }),
+            json!({ "name": "a", "namespace": "prod%2Fsecrets" }),
             json!({ "name": "a", "apiVersion": "v1/../../api/v1" }),
             json!({ "name": "a", "apiVersion": "v1?x=" }),
             json!({ "name": "a", "apiVersion": "../v1" }),
@@ -805,6 +829,18 @@ mod tests {
         assert_eq!(seen["metadata"]["annotations"]["a"], "b");
         let other = json!({ "kind": "ConfigMap", "data": { "k": "v" } });
         assert_eq!(redact(other.clone()), other);
+
+        let secret = json!({ "metadata": { "name": "s" }, "data": { "k": "c2VjcmV0bw==" } });
+        let mut named = secret.clone();
+        named["kind"] = "Secret".into();
+        let inner = json!({ "kind": "List", "items": [named] });
+        for list in [
+            json!({ "kind": "SecretList", "items": [secret] }),
+            json!({ "kind": "List", "items": [other, named, inner] }),
+        ] {
+            let seen = redact(list).to_string();
+            assert!(!seen.contains("c2Vj") && seen.contains(REDACTED), "{seen}");
+        }
     }
 
     #[tokio::test]

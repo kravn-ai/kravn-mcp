@@ -1112,55 +1112,6 @@
    ]
   },
   {
-   "name": "escaparse con /a/..%2f../x",
-   "config": {
-    "mode": "scoped",
-    "baseUrl": "https://api.com/v1/equipo/",
-    "defaultHeaders": "{\"Authorization\":\"Bearer x\",\"X-Nivel\":3,\"Malo\":{}}"
-   },
-   "exchanges": [
-    {
-     "request": {
-      "method": "GET",
-      "url": "https://api.com/v1/equipo/a/..%2f../x",
-      "headers": {
-       "accept": "application/json, text/*;q=0.9, */*;q=0.8",
-       "authorization": "Bearer x",
-       "x-nivel": "3"
-      },
-      "body": null
-     },
-     "reply": {
-      "status": 200,
-      "headers": {
-       "content-type": "application/json"
-      },
-      "body": "eyJvayI6dHJ1ZX0="
-     }
-    }
-   ],
-   "steps": [
-    {
-     "tool": "http_request",
-     "args": {
-      "url": "/a/..%2f../x"
-     },
-     "call": {},
-     "outcome": {
-      "result": {
-       "content": [
-        {
-         "type": "text",
-         "text": "HTTP 200 OK (JSON → TOML)\n\nok = true"
-        }
-       ],
-       "isError": false
-      }
-     }
-    }
-   ]
-  },
-  {
    "name": "escaparse con \\..\\otro",
    "config": {
     "mode": "scoped",

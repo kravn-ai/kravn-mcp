@@ -50,7 +50,10 @@ impl Default for Limits {
 pub enum Outcome {
     /// Lo que devolvió, en JSON.
     Done(String),
+    /// Lo que lanzó el plugin.
     Failed(String),
+    /// El motor no dio más, o no pudo recibir la entrada: el plugin no llegó a decidir nada.
+    Limit(String),
     /// Un gancho frenó el pedido.
     Denied(String),
 }
@@ -134,6 +137,11 @@ impl Vm {
     /// Corre hasta que no quede nada por hacer sin esperar.
     pub fn run(&mut self, task: Task) -> Result<(), Stopped> {
         *lock(&self.shared.deadline) = Some(Instant::now() + self.limits.burst);
+        // Si no entra, falla antes de que corra el plugin.
+        let failed: fn(u64, String) -> (u64, Outcome) = match task {
+            Task::Load(_) => |id, error| (id, Outcome::Failed(error)),
+            _ => |id, error| (id, Outcome::Limit(error)),
+        };
         let id = match task {
             Task::Load(_) => Some(0),
             Task::Call(_, id, _) => Some(id),
@@ -144,8 +152,8 @@ impl Vm {
         };
         self.context.with(|ctx| {
             if let Err(error) = enter(&ctx, task) {
-                let error = Outcome::Failed(thrown(&ctx, &error));
-                lock(&self.shared.outcomes).extend(id.map(|id| (id, error)));
+                let error = thrown(&ctx, &error);
+                lock(&self.shared.outcomes).extend(id.map(|id| failed(id, error)));
             }
             // Un paso que falla no frena a los demás: su promesa ya lo sabe.
             while ctx.drain_jobs().is_err() && !self.stopped() {}
@@ -261,6 +269,7 @@ fn native<'js>(
         let outcome = match kind.as_str() {
             "ok" => Outcome::Done(text),
             "deny" => Outcome::Denied(text),
+            "limit" => Outcome::Limit(text),
             _ => Outcome::Failed(text),
         };
         lock(&this.outcomes).push((id as u64, outcome));
