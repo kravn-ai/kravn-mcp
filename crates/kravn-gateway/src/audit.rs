@@ -1,5 +1,5 @@
-//! Auditoría a prueba de cambios. Espejo de `audit/audit.service.ts`, con el mismo formato de cadena: la que
-//! empezó un gateway la sigue y la verifica el otro.
+//! Auditoría a prueba de cambios. La cadena tiene el formato de siempre: la que empezó una versión anterior a Rust se
+//! sigue y se verifica acá.
 //!
 //! Cada evento lleva el hash del anterior, así que alterar uno rompe la cadena. Además sale por el log con
 //! `audit: true`, para que quede una copia fuera de Kravn. La cadena es de cada réplica.

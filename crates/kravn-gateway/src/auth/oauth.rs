@@ -1,4 +1,4 @@
-//! El servidor de autorización OAuth 2.1 de los endpoints MCP. Espejo de `auth/oauth.service.ts`.
+//! El servidor de autorización OAuth 2.1 de los endpoints MCP.
 //!
 //! Los clientes (Claude, Cursor…) se registran solos y no tienen secreto: lo que los protege es PKCE, una
 //! `redirect_uri` idéntica a la registrada, y códigos y tokens de renovación que sirven una sola vez. Quién es

@@ -1,4 +1,4 @@
-//! Los proyectos del chat, sus documentos y con quién se comparten. Espejo de esa parte de `ChatRepo`.
+//! Los proyectos del chat, sus documentos y con quién se comparten.
 //!
 //! Cada consulta lleva a quien la hace: lo que no es suyo ni se le compartió, no existe.
 

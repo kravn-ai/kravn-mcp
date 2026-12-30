@@ -2,9 +2,6 @@
 resolver = "2"
 members = ["kravn-gateway"]
 
-# Port de apps/gateway (TypeScript). El TS sigue corriendo hasta el corte:
-# no se borra nada de apps/ durante la migración.
-
 [workspace.package]
 version = "0.1.0"
 edition = "2021"

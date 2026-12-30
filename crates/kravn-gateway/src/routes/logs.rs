@@ -1,4 +1,4 @@
-//! La pantalla de registros: los últimos sucesos y los que van llegando. Espejo de `routes/logs.routes.ts`.
+//! La pantalla de registros: los últimos sucesos y los que van llegando.
 
 use crate::auth::guard::Session;
 use crate::auth::jwt::{Scope, Subject};

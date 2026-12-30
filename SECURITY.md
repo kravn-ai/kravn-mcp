@@ -12,6 +12,12 @@ an OAuth 2.1 authorization server, and executes admin-provided code (native + us
 The attack surface is real and the product **must be secure on its own** — a CDN/WAF (Cloudflare) is
 optional hardening, **never** a control we depend on.
 
+**Where the code is.** The gateway is one Rust binary. Unless noted, paths below are relative to
+`crates/kravn-gateway/src/`. Paths marked **[core]** are in `crates/kravn-connectors/src/` of the `kravn-core`
+repository, at the revision pinned in `crates/Cargo.toml`: the outgoing-request guard, TLS, the connectors, and
+the reader for uploaded documents. Differences from the old TypeScript gateway and the risks inherited from it
+are in `crates/DIFFERENCES.md`. Older rows of the change log (§8) keep the TypeScript file names.
+
 ---
 
 ## 0. The one rule
@@ -27,20 +33,29 @@ touches a security-sensitive surface (§5), run an adversarial review and fix co
 
 | Boundary | Who's on the other side | Primary token | Enforcement point |
 |---|---|---|---|
-| **Control plane** (`/api/*`, operator SPA) | Authenticated staff (admin/editor/viewer) | Unscoped session JWT (Bearer) | `authenticate` + `authorize(<perm>)` in `auth/plugin.ts` |
-| **Data plane** (`/mcp`, `/servers/:slug/mcp`) | Signed-in users AND external OAuth clients | Session JWT **or** `scope='mcp'` JWT | `mcp.routes.ts` (auth + `mcp.invoke` + server `access` policy) |
-| **OAuth 2.1 AS** (`/oauth/*`, `/.well-known/*`) | Untrusted third-party MCP clients | DCR client creds, auth codes, refresh tokens | `oauth.routes.ts` + `oauth.service.ts` |
-| **SSO/SAML/OIDC** (`/api/auth/sso/*`) | External IdP (EntraID, etc.) | Signed SAML assertion / OIDC id_token | `sso.service.ts` (signature + issuer checks) |
-| **Upstream MCP servers** | Third-party/self-hosted MCP endpoints | Per-server config (secrets encrypted) | `mcp/upstream.ts` |
-| **Plugins & stdio servers** | **Admin-authored code, runs in-process / as child** | — (trusted-admin surface) | `servers.routes.ts` gating + `upstream.ts` env sanitization |
+| **Control plane** (`/api/*`, operator SPA) | Authenticated staff (admin/editor/viewer) | Unscoped session JWT (Bearer) | `Session` extractor + `session.require(<perm>)` in `auth/guard.rs` |
+| **Data plane** (`/mcp`, `/endpoints/:slug/mcp`, and its older name `/servers/:slug/mcp`) | Signed-in users AND external OAuth clients | Session JWT **or** `scope='mcp'` JWT | `routes/mcp.rs` (auth + `mcp.invoke`) + `mcp/access.rs` (endpoint `access` policy) |
+| **OAuth 2.1 AS** (`/oauth/*`, `/.well-known/*`) | Untrusted third-party MCP clients | DCR client creds, auth codes, refresh tokens | `routes/oauth.rs` + `auth/oauth.rs` |
+| **SSO/SAML/OIDC** (`/api/auth/sso/*`) | External IdP (EntraID, etc.) | Signed SAML assertion / OIDC id_token | `auth/sso.rs`, `auth/sso/{oidc,saml,xmldsig}.rs` (signature + issuer checks) |
+| **Upstream MCP servers** | Third-party/self-hosted MCP endpoints | Per-server config (credentials encrypted) | `mcp/registry.rs`, `mcp/client/`, `outbound.rs` [core] |
+| **Imported plugins** | **Admin-authored JavaScript, runs in its own QuickJS engine** | — (trusted-admin surface) | `routes/plugins.rs` gating + limits in `plugins/engine/` |
+| **stdio servers** | **Admin-chosen program, runs as a child process** | — (trusted-admin surface) | `routes/servers.rs` gating + `mcp/client/stdio.rs` env sanitization |
 
 **Untrusted inputs:** request bodies/params/headers, SSO responses, OAuth params, upstream MCP tool output.
-**Trusted-but-dangerous:** user plugins (run in-process with full privilege) and stdio servers (arbitrary
-`command`/`args` → RCE). These are **admin-only by design**; the boundary is "only an admin can introduce
-executable code", enforced in code — not "the code is sandboxed" (it isn't).
+**Trusted-but-dangerous:** stdio servers (arbitrary `command`/`args` → RCE as the gateway user) and imported
+plugins. Both are **admin-only by design**; the boundary is "only an admin can introduce executable code",
+enforced in code.
+- A stdio server is **not** sandboxed. It gets a cleaned environment and nothing else is restricted.
+- An imported plugin runs in QuickJS (`plugins/engine/vm.rs`) with no files, processes, environment or
+  imports, 128 MB of memory, 2 s of computing at a time and 30 s per call. Its only way out is `fetch`, which goes
+  through the same guard as every other outgoing request. It still sees and can change the traffic it hooks, so
+  importing one stays an admin decision.
+- Built-in connectors are compiled in and run in the gateway process. They are not isolated from it.
+- Python from `kravn_run_python` is written by a model and treated as hostile: CPython on WASI
+  (`interpreter/`), with no network, host files or gateway environment, and a new instance per run.
 
 **Token scope model (never blur these):**
-- **unscoped** → full control-plane session. `authenticate` accepts ONLY this.
+- **unscoped** → full control-plane session. The `Session` extractor accepts ONLY this.
 - **`mcp`** → data-plane only (OAuth-issued, for MCP invocation). Rejected on the control plane.
 - **`handoff`** → one-time SSO→session exchange code (2-min TTL, atomic single-use).
 - **`logstream`** → one-time SSE ticket for `/api/logs/stream` (1-min TTL, atomic single-use).
@@ -49,33 +64,50 @@ executable code", enforced in code — not "the code is sandboxed" (it isn't).
 
 ## 2. Security invariants (must never be violated)
 
-1. **Auth tokens are Bearer-only and never travel in a URL.** SSE/redirect flows use short-lived,
-   purpose-scoped, **atomically single-use** tickets/codes (`consume()` in `repos.ts`, backed by the
-   `token_revocations.jti` PRIMARY KEY). Single-use enforcement is **atomic and fail-closed** — never
-   check-then-act, never swallow the duplicate-key error.
-2. **Scope confinement.** The control plane (`authenticate`) rejects **any** scoped token. Scoped tokens
+1. **Auth tokens never travel in a URL.** Clients send them as `Authorization: Bearer`. SSE/redirect flows use
+   short-lived, purpose-scoped, **atomically single-use** tickets/codes (`consume()` in `db/tokens.rs`, backed by
+   the `token_revocations.jti` PRIMARY KEY). Single-use enforcement is **atomic and fail-closed**: never
+   check-then-act, never swallow the duplicate-key error. The `Session` extractor also reads a `kravn_token`
+   cookie. The gateway never sets it; when one arrives, changes require the CSRF double-submit header while
+   `security.csrfEnabled` is on (the default). MCP endpoints do not read the cookie.
+2. **Scope confinement.** The control plane (`Session` in `auth/guard.rs`) rejects **any** scoped token. Scoped tokens
    reach only their one surface.
-3. **Authorize + own.** Every mutating route sits behind `authenticate` + `authorize(<permission>)`. Every
+3. **Authorize + own.** Every mutating control-plane route takes a `Session` and calls
+   `session.require(<permission>)`. The extractor alone only proves who is asking: a handler that forgets `require`
+   is open to every signed-in user. Only per-user routes (chat, own sessions, OAuth consent, `/api/events`) skip it. Every
    per-user / per-team read additionally enforces **ownership/membership** — a permission is not authority
    over *someone else's* resource (IDOR). Multi-tenant data paths are scoped by `user_id` / team.
 4. **No secret paired with a caller-supplied URL. No redirect origin derived from request headers.**
-   Redirect targets come from server config (`KRAVN_PUBLIC_URL` / `KRAVN_CLIENT_URL`), never from `Host`
-   or `X-Forwarded-*`.
-5. **stdio/plugins are admin-only.** Creating/patching/syncing a `stdio` server requires `role==='admin'`
-   **and** `KRAVN_ALLOW_STDIO`; child processes get a **sanitized env** (no secret inheritance, no
-   loader-injection vars — see `DANGEROUS_ENV` in `upstream.ts`).
-6. **Secrets are encrypted at rest, write-only, fail-closed.** Config fields marked `secret:true` are
-   AES-256-GCM encrypted (`Encryptor`), masked in every API/UI response, decrypted only at runtime.
-7. **Defense-in-depth transport controls, set in the app.** Security headers on **every** response (staged
-   at `onRequest`), strict CORS allowlist, configurable `trustProxy` (never blindly `true`). The app is
-   safe without a CDN.
-8. **Errors don't leak.** Client mistakes → 4xx with a generic message; never a stack trace, DB error,
-   schema shape (`ZodError.issues`), or internal detail. Unexpected → 500 generic.
-9. **All SQL is parameterized** (`Store` `?`-placeholders via knex.raw) and **schema identifiers are
-   validated** (`KRAVN_DB_SCHEMA` is a simple-identifier check). Never interpolate untrusted input into SQL
-   or qualify identifiers with a caller-influenced schema.
-10. **SSO signatures are verified.** SAML: `wantAssertionsSigned:true` (EntraID signs the assertion).
-    OIDC discovery URLs must be **public HTTPS** (SSRF guard rejects loopback/private/link-local/metadata).
+   The return after SSO goes to a relative path or to `KRAVN_CLIENT_URL`, never to an address from the request
+   (`back()` in `routes/sso.rs`). **Set `KRAVN_PUBLIC_URL`** (or the public URL in settings): without it
+   `http/base_url.rs` falls back to `X-Forwarded-Host` / `Host` to build the OIDC `redirect_uri`, the SAML reply
+   address and the OAuth metadata, and only the list registered at the identity provider limits it.
+5. **stdio/plugins are admin-only.** Creating/patching/syncing a `stdio` server requires `role == "admin"`
+   **and** `KRAVN_ALLOW_STDIO` (`check_stdio` in `routes/servers.rs`; the variable defaults to `true`, set it to
+   `false` to turn stdio off, also for servers already stored). Child processes get a **sanitized env** (no secret
+   inheritance, no loader-injection vars, see `INHERITED` and `DANGEROUS` in `mcp/client/stdio.rs`). Importing a
+   plugin requires `settings.write`, which only `admin` has.
+6. **Secrets are encrypted at rest, write-only, fail-closed.** Config fields marked `secret: true`, upstream
+   credentials and TLS keys, SSO secrets and model keys are AES-256-GCM encrypted (`Encryptor` in `crypto.rs`),
+   masked in every API/UI response, and decrypted only at runtime. `env` and `headers` of an MCP server are
+   **not** encrypted in the database: values that look like secrets are only hidden in answers
+   (`db/servers.rs`). Put credentials in the auth field or in a plugin's secret field.
+7. **Defense-in-depth transport controls, set in the app.** Security headers on responses, errors included
+   (`http/security.rs`, layered in `lib.rs`), strict CORS allowlist, configurable `KRAVN_TRUST_PROXY` (never
+   blindly `true`). Exception: `OPTIONS` requests answered by `http/cors.rs` do not carry the security headers. The
+   app is safe without a CDN.
+8. **Errors don't leak.** Client mistakes → 4xx; never a stack trace, DB error or internal detail. Unexpected →
+   500 generic, with the cause only in the log (`http/error.rs`). A malformed body gets a generic message; a
+   body that fails validation also gets `details` with the path and message of each wrong field, and nothing else.
+9. **All SQL is parameterized** (`Store` `?`-placeholders in `db/mod.rs`, bound through `sqlx`) and **schema
+   identifiers are validated** (`KRAVN_DB_SCHEMA` is a simple-identifier check in `config/database.rs`). Never
+   interpolate untrusted input into SQL: `format!` in a query is only for constants of the code. Never qualify
+   identifiers with a caller-influenced schema.
+10. **SSO signatures are verified.** SAML: the assertion must be signed (EntraID signs the assertion); only the text
+    the signature covered is read. OIDC: the ID token must be RS256, signed by the provider's published keys, with
+    issuer, audience, expiry and nonce checked. OIDC addresses must be **HTTPS**, and a discovery URL with a
+    loopback/private/link-local/metadata address or a local name is refused (see §4.3 for names that resolve
+    inside).
 
 ---
 
@@ -83,26 +115,31 @@ executable code", enforced in code — not "the code is sandboxed" (it isn't).
 
 | Area | Control | Where |
 |---|---|---|
-| Local auth | Rate-limit + progressive lockout on login; reserved-email + promotion safeguards; TOCTOU-safe delete | `auth.service.ts`, `auth.routes.ts` |
-| Local auth | Disable local auth (SSO-only) + promote an EntraID user to admin | `settings` + `auth.routes.ts` |
-| SSO | SAML assertion-signature verification (`wantAssertionsSigned`, `wantAuthnResponseSigned:false`), multi-cert rollover; `@fastify/formbody` for POST binding | `sso.service.ts`, `app.ts` |
-| SSO | OIDC discovery **SSRF guard** (`assertPublicHttpsUrl`); reject `email_verified:false` | `sso.service.ts` |
-| SSO→session | One-time **`handoff` code** in redirect (not a raw token) → `POST /api/auth/exchange`, **atomic single-use** | `sso.routes.ts`, `auth.routes.ts` |
-| AuthZ | RBAC (admin `*` / editor / viewer) enforced by `authorize()`; `authenticate` rejects scoped tokens | `packages/contracts/src/permissions.ts`, `auth/plugin.ts` |
-| AuthZ | **Admin-console gate**: every control-plane route (all use `authorize()`) requires role `admin` OR membership in the Platform Administrator Team. A pure MCP consumer (authenticated, not in the team) is denied the console but can still use chat/MCP. Team is seeded/reconciled with all admins; promotion joins it, demotion leaves it. Chat/MCP/OAuth-consent/`/api/auth/me` are consumer paths and intentionally NOT gated. | `auth/plugin.ts`, `db/repos.ts` (TeamsRepo), `services.ts` |
-| AuthZ | Team-roster read requires membership or admin (anti-IDOR) | `teams.routes.ts` |
-| MCP data-plane | `mcp.invoke` required; per-server `access` = `public` / `authenticated` / `restricted` (`allowedRoles`/`allowedTeams`) | `mcp.routes.ts`, `chat.routes.ts` |
-| RCE surface | stdio create/patch/sync admin-gated + `KRAVN_ALLOW_STDIO`; child env sanitized (`DANGEROUS_ENV`) | `servers.routes.ts`, `mcp/upstream.ts` |
-| Logs (SSE) | `logstream` ticket (1-min, **atomic single-use**), never a session token in `?ticket=` | `logs.routes.ts` |
-| OAuth 2.1 AS | DCR (RFC 7591) rate-limited + capped; PKCE S256; **atomic** single-use auth codes & rotating hashed refresh tokens (`Store.delCount`); consent **binding cookie** (anti-fixation); `Cache-Control: no-store` | `oauth.routes.ts`, `oauth.service.ts`, `repos.ts` |
-| Single-use tokens | `TokensRepo.consume(jti)` — atomic first-wins via `token_revocations` PK, fail-closed | `db/repos.ts` |
-| Transport | Security headers every response (`onRequest`): CSP, HSTS, `X-Content-Type-Options`, `X-Frame-Options:DENY`, `Referrer-Policy`, `Permissions-Policy` | `app.ts` |
-| Transport | CORS allowlist (only `publicUrl`/`clientUrl` origins; `credentials:false`); configurable `trustProxy` (default 1 hop, anti-XFF-forgery) | `app.ts`, `config/env.ts` |
-| Secrets | AES-256-GCM `Encryptor` (`enc:v1:`), write-only masking, idempotent | `plugins/manager.ts` |
-| Input | zod validation + maxlength; malformed body → 400; DB errors sanitized (`describeSyncError`) | route handlers, `app.ts` |
-| Metrics | `/metrics` requires `KRAVN_METRICS_TOKEN` (or auth); 404 when disabled | `system.routes.ts` |
-| Logging | Request logs strip the query string (no token/ticket leakage); secrets never logged | `app.ts` |
-| DB | Parameterized SQL only; `KRAVN_DB_SCHEMA` validated; identifiers unqualified | `db/store.ts`, `db/knex.ts` |
+| Local auth | Rate-limit + lockout until the window ends, on login (by IP and email) and registration; same work for unknown emails; password hashing limited to one per core; reserved-email + promotion safeguards; TOCTOU-safe demote/disable/delete | `routes/auth.rs`, `auth/service.rs`, `auth/rate_limit.rs`, `crypto.rs`, `routes/users.rs` |
+| Local auth | Disable local auth (SSO-only), refused if no SSO admin could enter + promote an EntraID user to admin (closes old sessions and password first) | `routes/settings.rs`, `routes/sso.rs`, `auth/sso.rs` |
+| SSO | SAML: signed assertion required, a response signature is checked if present; audience and validity window required; issuer checked when configured and recipient when the response names one; one use per assertion; RSA keys of 2048 bits or more; no DTD or processing instructions; multi-cert rollover | `auth/sso/saml.rs`, `auth/sso/xmldsig.rs`, `auth/sso.rs` |
+| SSO | OIDC: PKCE, `state`, `nonce`, RS256 only, HTTPS only; discovery **SSRF guard** (`discovery_document`); reject `email_verified: false` | `auth/sso/oidc.rs` |
+| SSO→session | One-time **`handoff` code** in redirect (not a raw token) → `POST /api/auth/exchange`, **atomic single-use** | `routes/sso.rs`, `auth/service.rs` |
+| AuthZ | RBAC (admin `*` / editor / viewer) enforced by `session.require()`; `Session` rejects scoped tokens | `contracts/permissions.rs`, `auth/guard.rs` |
+| AuthZ | **Admin-console gate**: every control-plane route (all call `session.require()`) requires role `admin` OR membership in the Platform Administrator Team. A pure MCP consumer (authenticated, not in the team) is denied the console but can still use chat/MCP. Team is seeded/reconciled with all admins; promotion joins it, demotion leaves it. Chat/MCP/OAuth-consent/`/api/auth/me` are consumer paths and intentionally NOT gated. | `auth/guard.rs`, `db/teams.rs`, `services.rs` |
+| AuthZ | Team-roster read requires membership or admin (anti-IDOR) | `routes/teams.rs` |
+| MCP data-plane | Per-endpoint `access` = `public` (no sign-in) / `authenticated` / `restricted` (`allowedTeams`; being an admin does not bypass it). Except for `public`, `mcp.invoke` is required. `allowedRoles` only lifts the per-team tool limit | `routes/mcp.rs`, `mcp/access.rs`, `chat/access.rs`, `chat/tools.rs` |
+| RCE surface | stdio create/patch/sync admin-gated + `KRAVN_ALLOW_STDIO`; child env sanitized (`INHERITED`, `DANGEROUS`) | `routes/servers.rs`, `mcp/registry.rs`, `mcp/client/stdio.rs` |
+| Imported plugins | One QuickJS engine per plugin: no files, processes, environment or imports; memory, computing and call limits; network only through `outbound.rs`. A hook stopped by a limit blocks the call or withholds the result; an ordinary error in a hook skips it | `plugins/engine/`, `plugins/hooks.rs` |
+| Python tool | CPython on WASI in Wasmtime: no network, in-memory disk, 30 s and 768 MB per run | `interpreter/` |
+| Uploaded documents | Text extraction in a separate process with an empty environment, 640 MB and 30 s | `worker.rs`, `text/` [core] |
+| Outgoing requests | Single HTTP client. Names are resolved and checked at connect time, redirects are checked again, cloud metadata is always blocked, private networks depend on `security.ssrfAllowPrivateNetworks` (**on** by default) and are always blocked (`strict`) for addresses an agent picks in the HTTP connector and for A2A callbacks. An imported plugin's `fetch` follows the setting | `outbound.rs` [core], `settings.rs` |
+| Logs (SSE) | `logstream` ticket (1-min, **atomic single-use**), never a session token in `?ticket=`; the permission is checked again every 30 s | `routes/logs.rs` |
+| OAuth 2.1 AS | DCR (RFC 7591) rate-limited + capped; PKCE S256; **atomic** single-use auth codes & rotating hashed refresh tokens (`DELETE … RETURNING`); consent **binding cookie** (anti-fixation); `Cache-Control: no-store` | `routes/oauth.rs`, `auth/oauth.rs`, `db/oauth.rs` |
+| Single-use tokens | `tokens::consume(jti)`: atomic first-wins via `token_revocations` PK, fail-closed | `db/tokens.rs` |
+| Transport | Security headers on responses, errors included (not on `OPTIONS` answered by CORS): CSP, HSTS, `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` | `http/security.rs`, `lib.rs` |
+| Transport | CORS allowlist (only `KRAVN_PUBLIC_URL`/`KRAVN_CLIENT_URL` origins, plus the local dev ports outside production; never allows credentials); configurable `KRAVN_TRUST_PROXY` (default 1 hop, anti-XFF-forgery) | `http/cors.rs`, `config/proxy.rs` |
+| Secrets | AES-256-GCM `Encryptor` (`enc:v1:`, `enc:v2:` with a KMS), write-only masking; input that already looks encrypted is refused; a stored plugin secret does not follow a new server address | `crypto.rs`, `crypto/kms.rs`, `plugins/config.rs` |
+| Input | Schema validation + maxlength; 5 MB body limit; malformed body → 400; DB errors sanitized (`describe`) | `contracts/`, `http/body.rs`, `http/error.rs`, `mcp/registry.rs` |
+| Metrics | `/metrics` requires `KRAVN_METRICS_TOKEN` (or, if unset, the token of any account); 404 when disabled | `routes/system.rs` |
+| Logging | Request logs strip the query string and the webhook token in the path; secrets never logged | `http/log.rs` |
+| Audit | Append-only, hash-chained log of changes, with secrets removed (see §4.8 for its limit with several replicas) | `http/audit.rs`, `audit.rs`, `db/audit.rs` |
+| DB | SQLite and PostgreSQL only, any other `DATABASE_URL` stops the start; parameterized SQL only; `KRAVN_DB_SCHEMA` validated; identifiers unqualified | `config/database.rs`, `db/mod.rs`, `migrations/` (next to `src/`) |
 
 ---
 
@@ -111,8 +148,8 @@ executable code", enforced in code — not "the code is sandboxed" (it isn't).
 1. **Team entitlements cover MCPs + tools, but not resources/prompts (by design).** Per-team access is
    enforced at two levels: level 1 = which virtual servers a team may use (`virtual_servers.allowed_teams`,
    only when `access:'restricted'`); level 2 = which of that server's TOOLS (`team_server_tools`, empty ⇒
-   all). Enforcement narrows `scope.tools` in `mcp.routes.ts` + `chat.service.ts` (covers tools/list &
-   tools/call); the raw `/api/tools/:id/invoke` playground and the global `/mcp` catalog are admin-only so
+   all). Enforcement narrows the tools in `mcp/downstream.rs` (`Scope::of`) + `chat/tools.rs`, both with
+   `allowed_tools` in `mcp/access.rs` (covers tools/list & tools/call); the raw `/api/tools/:id/invoke` playground and the global `/mcp` catalog are admin-only so
    neither bypasses it; membership is loaded **live** from the DB on every request (revoking a member cuts
    an existing OAuth token's access immediately). **Limitation:** a granted team member sees ALL of that
    server's **resources and prompts** — the subset is tools-only. To scope resources/prompts, put them in a
@@ -123,12 +160,23 @@ executable code", enforced in code — not "the code is sandboxed" (it isn't).
    Cloudflare in a live probe. Confirm at the origin and check Cloudflare Transform/Managed-Headers rules.
    Enable "Always Use HTTPS" + HSTS at the ingress regardless (the app cannot force TLS it doesn't
    terminate).
-3. **OIDC deeper SSRF.** Discovery URL is guarded; a restricted dispatcher for `openid-client`'s
-   subsequent calls is a follow-up.
+3. **OIDC and names that resolve inside.** Every OIDC call (discovery, keys, token, userinfo) goes through
+   `outbound.rs`: HTTPS only, no redirects, 10 s, 1 MB, cloud metadata always blocked. But while
+   `security.ssrfAllowPrivateNetworks` is on (**the default**), a public-looking discovery name that resolves to a
+   private address is accepted, and so are private addresses in the endpoints the discovery document
+   publishes. Turn the setting off if the identity provider is external.
 4. **Handoff code TTL** is a fixed 2 min (mitigated by atomic single-use). Make configurable if needed.
 5. **CORS trailing-dot** normalization is cosmetic (browsers never send a trailing-dot Origin).
-6. **Last-admin anti-lockout uses an in-process mutex** (`withAdminLock`) + a count check. It serializes within one gateway process but not across replicas, so two pods concurrently demoting/disabling two *different* admins could in theory drop the count to zero. Acceptable for single-replica or low-concurrency admin ops; a cross-dialect atomic guard (or a DB advisory lock) is the follow-up. Pre-dates the ABM change. Disabling an admin also leaves their Platform-Administrator-Team row (harmless — a disabled user can't authenticate, so the membership is inert).
-7. **Cross-replica shared store (rate limit + OIDC login state) is best-effort.** With `KRAVN_REDIS_URL` set (the Helm chart deploys **Dragonfly**, RESP-compatible), the brute-force counters and in-flight OIDC `state` are shared across pods (`cluster/shared-store.ts`) — so login/DCR limits and OIDC callbacks are correct behind N replicas. On a store **outage** each pod transparently degrades to its own in-process counters (per-pod limiting — the single-replica guarantee, never fail-open, never a crash; an unreachable/misconfigured URL only logs and degrades). Two accepted consequences: (a) during an outage the effective login-attempt budget is per-pod × replicas until the store returns; (b) the in-memory **log ring buffer** (`logstore.ts`) remains per-pod (a UI log view shows only the serving pod's slice) — a durable shared event store is a separate follow-up. When `KRAVN_REDIS_URL` is unset (single replica) behavior is unchanged. The OIDC pending claim is atomic and single-use (`GETDEL` / memory get-and-delete), so a replayed/raced `state` cannot be reused; the PKCE verifier is stored server-side only. A brownout (store reachable but slow) is bounded by a circuit breaker (one timed-out probe per cooldown, not per request). Redis key growth under a spray is bounded by short TTLs + the per-IP login limit + the 254-char email cap; the memory fallback additionally hard-caps entry count. Two accepted follow-ups on the **bundled** Dragonfly: it has **no `requirepass`** (a same-namespace pod is fenced off by an optional NetworkPolicy, default-on, but not authenticated — use an external managed store with a `redis://:password@` URL for real auth), and it runs `noeviction` (an OOM flood rejects writes → the safe per-pod degrade, never a crash).
+6. **Last-admin anti-lockout uses an in-process mutex** (`admin_changes` in `services.rs`, taken in `routes/users.rs` and `routes/scim.rs`) + a check that another enabled admin exists. It serializes within one gateway process but not across replicas, so two pods concurrently demoting/disabling two *different* admins could in theory drop the count to zero. Acceptable for single-replica or low-concurrency admin ops; an atomic guard in the database (or a DB advisory lock) is the follow-up. Pre-dates the ABM change. Disabling an admin also leaves their Platform-Administrator-Team row (harmless — a disabled user can't authenticate, so the membership is inert).
+7. **Cross-replica shared store (rate limit + OIDC login state) is best-effort.** With `KRAVN_REDIS_URL` set (the Helm chart deploys **Dragonfly**, RESP-compatible), the brute-force counters and in-flight OIDC `state` are shared across pods (`cluster.rs`, `cluster/redis.rs`) — so login/DCR limits and OIDC callbacks are correct behind N replicas. On a store **outage** each pod transparently degrades to its own in-process counters (per-pod limiting — the single-replica guarantee, never fail-open, never a crash; an unreachable server only logs and degrades). A malformed `KRAVN_REDIS_URL` stops the start. Two accepted consequences: (a) during an outage the effective login-attempt budget is per-pod × replicas until the store returns; (b) the in-memory **log ring buffer** (`logstore.rs`) remains per-pod (a UI log view shows only the serving pod's slice) — a durable shared event store is a separate follow-up. When `KRAVN_REDIS_URL` is unset (single replica) behavior is unchanged. The OIDC pending claim is atomic and single-use (`GETDEL` / memory get-and-delete), so a replayed/raced `state` cannot be reused; the PKCE verifier is stored server-side only. A brownout (store reachable but slow) is bounded by a 1 s limit per command and a 3 s cooldown after a failure. Redis key growth under a spray is bounded by short TTLs + the per-IP login limit + the 254-char email cap; the memory fallback is also trimmed to 50,000 entries, at most every 30 s. Two accepted follow-ups on the **bundled** Dragonfly: it has **no `requirepass`** (a same-namespace pod is fenced off by an optional NetworkPolicy, default-on, but not authenticated — use an external managed store with a `redis://:password@` URL for real auth), and it runs `noeviction` (an OOM flood rejects writes → the safe per-pod degrade, never a crash).
+8. **The audit hash chain assumes one replica.** `audit.rs` keeps the last hash in memory and reads it from the
+   database only at start. With several replicas writing, each continues its own chain and
+   `POST /api/audit/verify` reports a break although nobody changed anything. The check also covers only the last
+   1,000 events, and the hashes are not keyed: someone who can write to the database can rebuild the chain. For
+   evidence, send the events to a SIEM (`observability.auditWebhookUrl`). Inherited from the TypeScript version.
+9. **Sign-in risks inherited from the TypeScript version.** An SSO sign-in is not tied to the browser that started
+   it, SAML `InResponseTo` is not checked, SHA-1 signatures are accepted, and an existing local account is joined to
+   the SSO one with the same email. The full list of inherited risks is at the end of `crates/DIFFERENCES.md`.
 
 ---
 
@@ -137,12 +185,14 @@ executable code", enforced in code — not "the code is sandboxed" (it isn't).
 Treat a change as security-sensitive — and run the adversarial review in §7 — if it touches **any** of:
 
 - Authentication, sessions, JWTs, tokens, tickets, or the `consume()`/revocation path.
-- Authorization: routes, `authorize()`/permissions, roles, team/ownership checks, the MCP `access` policy.
+- Authorization: routes, `session.require()`/permissions, roles, team/ownership checks, the MCP `access` policy.
 - The OAuth AS, SSO/SAML/OIDC, or any redirect/callback.
 - MCP invocation, virtual-server config, upstream connection, stdio, or the plugin system.
-- Any new route, or a change to CORS, security headers, `trustProxy`, error handling, or logging.
+- Any new route, or a change to CORS, security headers, `KRAVN_TRUST_PROXY`, error handling, or logging.
 - DB access (new SQL, new columns), secret handling, or `KRAVN_DB_SCHEMA` usage.
 - Anything parsing untrusted input (bodies, files, SSO/OAuth payloads, upstream tool output).
+- The `kravn-core` revision in `crates/Cargo.toml` (it brings the outgoing-request guard and the connectors), or
+  any new dependency or `unsafe` block.
 
 If in doubt, it's sensitive.
 
@@ -150,16 +200,18 @@ If in doubt, it's sensitive.
 
 ## 6. Per-change security checklist (run against your diff, every time)
 
-- [ ] **New/changed routes** are behind `authenticate` + the correct `authorize(<perm>)`; mutating routes are not reachable by viewer/editor unless intended.
+- [ ] **New/changed routes** take a `Session` and call `session.require(<perm>)` with the correct permission; mutating routes are not reachable by viewer/editor unless intended.
 - [ ] **Ownership/membership** is enforced on every per-user/per-team read & write (not just the permission) — no IDOR by id enumeration.
-- [ ] **No token in any URL**; SSE/redirect uses a scoped, **atomically** single-use ticket/code (`consume()`), fail-closed. No new `.catch(()=>{})` that swallows a uniqueness/consume failure.
+- [ ] **No token in any URL**; SSE/redirect uses a scoped, **atomically** single-use ticket/code (`consume()`), fail-closed. No new `let _ =`, `.ok()` or `unwrap_or` that swallows a uniqueness/consume failure.
 - [ ] **Scope**: control-plane paths reject scoped tokens; a scoped token can't reach a new surface.
 - [ ] **No secret + caller URL**; no redirect origin from `Host`/`X-Forwarded-*`.
-- [ ] **stdio/plugin/exec** paths stay admin-gated; child env stays sanitized.
-- [ ] **Secrets** you add are `secret:true` (encrypted, masked, never returned/logged).
-- [ ] **Input** validated (zod + limits); malformed → 4xx; **errors leak nothing** (no stack/DB/schema/`ZodError.issues`).
-- [ ] **SQL** parameterized; no schema/identifier interpolation; migration append-only.
-- [ ] **Headers/CORS/trustProxy** unaffected or correctly updated; new response types still get security headers.
+- [ ] **stdio/plugin/exec** paths stay admin-gated; child env stays sanitized; plugin engine and Python limits stay in place.
+- [ ] **Outgoing requests** go through `outbound.rs`, with `strict` for addresses chosen by a user or an agent; no other HTTP client.
+- [ ] **Secrets** you add are `secret: true` or go through `Encryptor` (encrypted, masked, never returned/logged).
+- [ ] **Input** validated (a schema in `contracts/` + limits); malformed → 4xx; **errors leak nothing** (no stack or DB detail; validation answers only name the field and the problem).
+- [ ] **SQL** parameterized; no schema/identifier interpolation; new migration added for **both** SQLite and PostgreSQL (`crates/kravn-gateway/migrations/`), never editing a shipped one.
+- [ ] **Headers/CORS/`KRAVN_TRUST_PROXY`** unaffected or correctly updated; new response types still get security headers.
+- [ ] **Automated checks pass.** From `crates/`: `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace` (run `sh scripts/fetch-python.sh` once before). From the root: `pnpm build`, `pnpm typecheck`, `pnpm check:i18n`.
 - [ ] **Runtime-validated** the specific control you touched (positive **and** negative case).
 - [ ] If §5 sensitive: **adversarial review run**, confirmed findings fixed, refuted ones noted.
 
@@ -174,8 +226,10 @@ If in doubt, it's sensitive.
    races): fan out readers by lens (access-control / auth-changes / OAuth / MCP authz) → collect candidate
    findings → **adversarially verify each** (default to *refuted* unless a concrete exploit path is traced
    in code) → fix only what survives, at corrected severity. Do not trust a finding you haven't traced.
-3. **Runtime tests** for the exact controls changed — e.g. concurrent single-use (exactly one winner),
-   scope rejection (403 on control plane), non-member roster read (403), editor→stdio (403).
+3. **The automated checks** of §6. They are necessary, not sufficient: they do not replace the review.
+4. **Runtime tests** for the exact controls changed — e.g. concurrent single-use (exactly one winner),
+   scope rejection (403 on control plane), non-member roster read (403), editor→stdio (403). Keep them as tests in
+   `crates/kravn-gateway/tests/` or next to the code, with the negative case too.
 
 Findings are ranked by verified severity and fixed **before** release. Perimeter probes confirm the fix is
 actually live (a git push is not a deploy).
@@ -186,7 +240,7 @@ actually live (a git push is not a deploy).
 
 | Version | Security work |
 |---|---|
-| Unreleased | **Rust gateway (`crates/`, adversarially reviewed in two rounds).** The whole data and control plane was ported; the reviews found no cross-user access, entitlement bypass or sandbox escape, and 18 issues, most inherited: 17 fixed, 1 accepted (a signed webhook can be replayed by changing its delivery id, because the signature covers only the body). Fixed: engine limits no longer switch a hook off (fail-closed); a stored credential does not follow a new origin; ciphertext-looking input is refused so a stored secret cannot be read back; tool fingerprints go by tool id and cover renames and schemas; approvals bind to the definition that was shown; MCP upstream redirects stay on the same origin; encoded `..` is refused in every native plugin; Kubernetes Secrets are masked inside lists; a successful login clears only its own counter; secret-looking headers and env values are hidden; chat policies cover attachments, memory and project text; per-conversation and per-project size caps; canceled A2A tasks stop; scheduler claims go through the database. User plugins now run in an isolated QuickJS engine, uploaded documents are read in a separate capped process, and Python runs on Wasmtime. Accepted risks: `crates/DIFFERENCES.md`. |
+| next (Rust gateway) | **Rust gateway (`crates/`, adversarially reviewed in two rounds).** The whole data and control plane was ported; the reviews found no cross-user access, entitlement bypass or sandbox escape, and 18 issues, most inherited: 17 fixed, 1 accepted (a signed webhook can be replayed by changing its delivery id, because the signature covers only the body). Fixed: engine limits no longer switch a hook off (fail-closed); a stored credential does not follow a new origin; ciphertext-looking input is refused so a stored secret cannot be read back; tool fingerprints go by tool id and cover renames and schemas; approvals bind to the definition that was shown; MCP upstream redirects stay on the same origin; encoded `..` is refused in every native plugin; Kubernetes Secrets are masked inside lists; a successful login clears only its own counter; secret-looking headers and env values are hidden; chat policies cover attachments, memory and project text; per-conversation and per-project size caps; canceled A2A tasks stop; scheduler claims go through the database. User plugins now run in an isolated QuickJS engine, uploaded documents are read in a separate capped process, and Python runs on Wasmtime. Accepted risks: `crates/DIFFERENCES.md`. The gateway is one Rust binary and the runtime image has no Node.js (QuickJS and SQLite, inside the binary, are C). Imported JavaScript plugins run in QuickJS without files, processes or environment, and reach the network only through the outgoing-request guard; Python runs on WASI without network; uploaded documents are read in a separate process with memory and time limits. The built-in connectors run in the gateway process. SAML now requires a current confirmation, checks the recipient when there is one and the configured issuer, and accepts each response once; OIDC requires HTTPS and `nonce`. Databases: SQLite and PostgreSQL. **MySQL/MariaDB and SQL Server are no longer supported**: the gateway refuses to start with a clear error. |
 | v0.1.11 | Local-login rate-limit + lockout hardening; SSO-only mode; EntraID admin promotion; 12 findings fixed (account-takeover-on-promotion, reserved_email, victim-lockout DoS, bounded eviction, TOCTOU delete mutex). |
 | v0.1.13 | SAML signature root-cause fix (`wantAuthnResponseSigned:false`, keep `wantAssertionsSigned:true`). |
 | v0.1.14 | OAuth 2.1 AS hardening: atomic single-use codes/refresh (`delCount`), consent binding cookie, DCR rate-limit + cap, refresh revoke-on-delete, `Cache-Control: no-store`. |

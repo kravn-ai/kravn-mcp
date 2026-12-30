@@ -1,4 +1,4 @@
-//! La clave de cifrado guardada con un KMS. Espejo de `crypto/kms/`.
+//! La clave de cifrado guardada con un KMS.
 //!
 //! Kravn genera una clave de datos y el KMS la envuelve con otra que nunca sale de ahí. En la base queda solo
 //! la envuelta (`app_keyring`), y al arrancar se la desenvuelve una vez. Si algo falla, Kravn no arranca:

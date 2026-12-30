@@ -1,4 +1,4 @@
-//! Kravn como agente de otros agentes, con el protocolo A2A. Espejo de `a2a/a2a.service.ts`.
+//! Kravn como agente de otros agentes, con el protocolo A2A.
 //!
 //! Cada habilidad que publica es un agente de Kravn o un endpoint MCP. Un encargo corre como un turno de chat de quien
 //! lo hizo: con su acceso y con los mismos controles.

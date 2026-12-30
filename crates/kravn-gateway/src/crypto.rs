@@ -1,5 +1,5 @@
-//! Contraseñas, cifrado de credenciales e identificadores. Espejo de `crypto.ts`, con los mismos formatos:
-//! lo que guardó el gateway TS se lee acá.
+//! Contraseñas, cifrado de credenciales e identificadores. Los formatos son los de siempre: lo que guardó una versión
+//! anterior a Rust se lee acá.
 
 pub mod kms;
 
@@ -258,7 +258,7 @@ mod tests {
 
     #[test]
     fn it_reads_passwords_and_secrets_written_by_node() {
-        // Generados con `crypto.ts` corriendo en Node.
+        // Generados por el gateway anterior, en Node.
         let vectors: serde_json::Value =
             serde_json::from_str(include_str!("../tests/fixtures/crypto.json")).unwrap();
         let text = |key: &str| vectors[key].as_str().unwrap();

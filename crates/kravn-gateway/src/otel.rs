@@ -1,4 +1,4 @@
-//! Trazas de OpenTelemetry por OTLP/HTTP, si `KRAVN_OTEL_ENABLED` las pide. Espejo de `otel.ts`.
+//! Trazas de OpenTelemetry por OTLP/HTTP, si `KRAVN_OTEL_ENABLED` las pide.
 //!
 //! Hay un tramo por pedido y uno por herramienta. Dicen qué se hizo, cuánto tardó y si falló; nunca con qué
 //! datos: la dirección completa y el mensaje de un error pueden llevar un token, así que no se mandan.

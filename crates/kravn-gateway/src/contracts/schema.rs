@@ -3,7 +3,7 @@
 //! El TS devuelve los errores de zod en `details` y en algunos `message`, y el panel los muestra. Por eso
 //! acá se copian sus reglas y sus textos: qué se completa por defecto, qué claves se descartan, en qué
 //! orden salen los problemas y cómo se escriben. `tests/contracts.rs` lo compara con respuestas reales de
-//! zod, generadas por `parity/vectors/contracts.mjs`.
+//! zod, grabadas de zod 3.
 
 use regex::Regex;
 use serde::de::DeserializeOwned;

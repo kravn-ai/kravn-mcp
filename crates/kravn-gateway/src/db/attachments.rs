@@ -1,4 +1,4 @@
-//! Los archivos de una conversación. Espejo de esa parte de `ChatRepo`.
+//! Los archivos de una conversación.
 
 use super::{now, Change, Store};
 use crate::crypto::new_id;

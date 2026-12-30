@@ -1,4 +1,4 @@
-//! Servidores MCP conectados. Espejo de `ServersRepo`.
+//! Servidores MCP conectados.
 
 use super::{now, Change, Row, Store};
 use crate::params;

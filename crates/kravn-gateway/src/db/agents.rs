@@ -1,5 +1,5 @@
-//! Los agentes de la organización: instrucciones, modelo y herramientas que un administrador arma y comparte. Espejo de
-//! esa parte de `ChatRepo`. Quién puede usar cada uno lo decide `chat::access`.
+//! Los agentes de la organización: instrucciones, modelo y herramientas que un administrador arma y comparte. Quién
+//! puede usar cada uno lo decide `chat::access`.
 
 use super::{now, Change, Param, Row, Store};
 use crate::contracts::chat::AgentFields;

@@ -1,4 +1,4 @@
-//! Las automatizaciones, sus corridas y los avisos que les llegan. Espejo de `AutomationsRepo`.
+//! Las automatizaciones, sus corridas y los avisos que les llegan.
 //!
 //! Las consultas de una persona la llevan en el SQL. Las que no, son del planificador, de quien las corre y de los
 //! avisos de afuera, que no tienen a nadie con sesión: lo dicen en su comentario.

@@ -1,4 +1,4 @@
-//! La cola de pedidos que esperan aprobación. Espejo de `routes/approvals.routes.ts`.
+//! La cola de pedidos que esperan aprobación.
 
 use crate::auth::guard::Session;
 use crate::http::{body::Payload, error::ApiError, Json};

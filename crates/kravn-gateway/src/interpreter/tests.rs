@@ -1,4 +1,4 @@
-//! Los límites, y lo que el Python de WASI hace distinto que Pyodide. Lo que hacen igual se compara con el TS en
+//! Los límites, y lo propio del Python de WASI. Lo que hace con el código de siempre está en
 //! `plugins/native/interpreter.rs`.
 
 use super::*;

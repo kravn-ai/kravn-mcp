@@ -1,4 +1,4 @@
-//! Arma los servicios que comparten todas las rutas. Espejo de `services.ts`.
+//! Arma los servicios que comparten todas las rutas.
 
 use crate::approvals::Approvals;
 use crate::audit::Audit;

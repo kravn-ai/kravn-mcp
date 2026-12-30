@@ -1,4 +1,4 @@
-//! Compara el validador con respuestas reales de zod. Se regeneran con `parity/vectors/contracts.mjs`.
+//! Compara el validador con respuestas reales de zod. Están grabadas en `fixtures/contracts.json`.
 
 use kravn_gateway::contracts::{
     a2a, auth, chat, llm, registry, schema::Issues, settings, sso, users,

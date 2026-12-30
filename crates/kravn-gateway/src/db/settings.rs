@@ -1,5 +1,4 @@
-//! Las configuraciones guardadas, cada una como un JSON en su fila. Espejo de `SettingsRepo` y
-//! `AuthConfigRepo`.
+//! Las configuraciones guardadas, cada una como un JSON en su fila.
 
 use super::{now, Store};
 use crate::params;

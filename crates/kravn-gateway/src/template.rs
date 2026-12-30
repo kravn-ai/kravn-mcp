@@ -1,4 +1,4 @@
-//! Los prompts que se escriben en Kravn, con la sintaxis de Jinja2. Espejo de `prompts/render.ts`.
+//! Los prompts que se escriben en Kravn, con la sintaxis de Jinja2.
 //!
 //! Los procesa el mismo Nunjucks que en el TS, adentro de QuickJS: imitarlo en Rust deja afuera filtros y
 //! formas de mostrar los valores que los prompts ya usan. Desde una plantilla se puede llegar a correr
@@ -81,7 +81,7 @@ mod tests {
         done.map_err(|e| e.to_string())
     }
 
-    /// Generado con `parity/vectors/templates.mjs`.
+    /// Grabado con nunjucks en Node.js.
     #[tokio::test]
     async fn templates_come_out_like_in_the_ts() {
         let recorded: Value =

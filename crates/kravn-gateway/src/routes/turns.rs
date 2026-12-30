@@ -1,5 +1,4 @@
 //! Conversar: mandar un mensaje y recibir la respuesta, de una vez o a medida que avanza. Y probar una automatización.
-//! Espejo de esa parte de `routes/chat.routes.ts`.
 
 use crate::auth::guard::Session;
 use crate::auth::AuthUser;

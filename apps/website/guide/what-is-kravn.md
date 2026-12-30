@@ -64,7 +64,7 @@ Kravn is a monorepo with a Rust gateway and TypeScript apps (**Cargo**, **pnpm +
 
 | Component | What it is |
 |---|---|
-| **Gateway** | Control-plane backend in Rust: MCP core (upstream client + downstream JSON-RPC), registry, settings, auth/RBAC, SSO, teams, plugins, LLM providers, chat runtime, SSRF-safe HTTP, metrics and logs. Portable store over SQLite / PostgreSQL / MySQL · MariaDB / SQL Server with versioned migrations. Serves the operator console. |
+| **Gateway** | Control-plane backend in Rust: MCP core (upstream client + downstream JSON-RPC), registry, settings, auth/RBAC, SSO, teams, plugins, LLM providers, chat runtime, SSRF-safe HTTP, metrics and logs. Portable store over SQLite / PostgreSQL with versioned migrations. Serves the operator console. |
 | **Operator console** | Vue 3 admin UI — connect servers, curate the catalog, publish endpoints, manage users/teams/auth, compose pipelines. Bundled into the gateway image. |
 | **Client app** | Vue 3 end-user app (chat + conversations) — a separate deployable. |
 | **Plugin SDK** | The plugin contract: `hook` plugins (manipulate requests/results) and `mcp-server` plugins (in-process MCP servers). |

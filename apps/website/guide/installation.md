@@ -104,17 +104,12 @@ small single-node deployments; move to a networked database for anything shared 
 |---|---|
 | **SQLite** (default) | Evaluation, single node — no setup, data in `/app/data` |
 | **PostgreSQL** | Recommended for production |
-| **MySQL / MariaDB** | Supported |
-| **SQL Server** | Supported |
 
 Point Kravn at an external database with the `DATABASE_URL` connection string (on the chart, the
 `database` block above sets it for you):
 
 ```bash
-# examples — the scheme selects the driver
 DATABASE_URL=postgres://user:pass@db-host:5432/kravn?sslmode=require
-DATABASE_URL=mysql://user:pass@db-host:3306/kravn
-DATABASE_URL=sqlserver://user:pass@db-host:1433/kravn?encrypt=true
 # unset → embedded SQLite under KRAVN_DATA_DIR
 ```
 

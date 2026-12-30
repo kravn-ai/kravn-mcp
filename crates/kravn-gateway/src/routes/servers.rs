@@ -1,5 +1,4 @@
-//! Los servidores MCP conectados. Espejo de `routes/servers.routes.ts`. La vuelta de una autorización está en
-//! `server_oauth`.
+//! Los servidores MCP conectados. La vuelta de una autorización está en `server_oauth`.
 
 use crate::auth::guard::Session;
 use crate::auth::upstream_oauth::OperatorConfig;

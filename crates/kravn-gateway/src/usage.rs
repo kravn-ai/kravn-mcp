@@ -1,4 +1,4 @@
-//! Cuánto se usa por día y hasta dónde se puede. Espejo de `usage/usage.service.ts`.
+//! Cuánto se usa por día y hasta dónde se puede.
 //!
 //! Contar nunca corta un pedido. El tope diario se mira antes de empezar, así que lo que ya está en curso
 //! termina.

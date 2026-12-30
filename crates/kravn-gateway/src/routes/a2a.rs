@@ -1,4 +1,4 @@
-//! Donde otros agentes le hacen encargos a Kravn, y lo que de eso ve el panel. Espejo de `routes/a2a.routes.ts`.
+//! Donde otros agentes le hacen encargos a Kravn, y lo que de eso ve el panel.
 
 use crate::a2a::{self, Caller, Failure, Viewer, INVALID_REQUEST};
 use crate::auth::guard::{bearer, token_user, Session};

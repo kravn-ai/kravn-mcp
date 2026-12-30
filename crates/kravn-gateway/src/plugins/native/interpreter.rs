@@ -1,5 +1,4 @@
-//! El intérprete de Python. Espejo de `codeInterpreterPlugin`, en `plugins/native.ts`. Quien lo corre es
-//! `crate::interpreter`.
+//! El intérprete de Python. Quien lo corre es `crate::interpreter`.
 
 use crate::interpreter::{cut, Interpreter};
 use crate::plugins::sdk::{Args, Call, Config, Definition, File, Server, ToolResult};

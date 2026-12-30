@@ -1,4 +1,4 @@
-//! La definición aprobada de cada herramienta. Espejo de `ToolFingerprintsRepo`.
+//! La definición aprobada de cada herramienta.
 
 use super::catalog::stable_id;
 use super::{now, Row, Store};

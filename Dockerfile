@@ -4,7 +4,7 @@
 # The gateway is one static binary. The runtime is a security-patched Alpine with nothing else added: no Node.js, no
 # package manager deps, no compiler.
 
-# ── Operator SPA (-> apps/gateway/public) ─────────────────────────────────────
+# ── Operator SPA ─────────────────────────────────────
 FROM node:22-alpine AS ui
 WORKDIR /app
 RUN npm install -g pnpm@9.15.0
@@ -23,7 +23,7 @@ RUN pnpm --filter @kravn/contracts --filter @kravn/operator build
 FROM alpine:3.23 AS python
 RUN apk add --no-cache curl unzip
 COPY crates/scripts crates/scripts
-COPY apps/gateway/assets/pyodide-wheels apps/gateway/assets/pyodide-wheels
+COPY crates/wheels crates/wheels
 RUN sh crates/scripts/fetch-python.sh /python
 
 # ── Gateway ───────────────────────────────────────────────────────────────────
@@ -50,7 +50,7 @@ RUN apk upgrade --no-cache && apk add --no-cache ca-certificates \
  && mkdir /data && chown kravn:kravn /data
 
 # The panel and Python are found next to the binary.
-COPY --from=ui /app/apps/gateway/public ./public
+COPY --from=ui /app/apps/operator/dist ./public
 COPY --from=python /python ./python
 COPY --from=gateway /src/crates/target/release/kravn-gateway ./
 

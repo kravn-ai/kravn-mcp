@@ -1,5 +1,4 @@
-//! Los modelos de lenguaje: cómo se le habla a cada proveedor. Espejo de `llm/llm.service.ts` y de la parte de
-//! `chat/chat.service.ts` que llama al modelo.
+//! Los modelos de lenguaje: cómo se le habla a cada proveedor.
 //!
 //! Quien conversa arma un `Prompt` y recibe una `Reply`, sin saber qué proveedor hay del otro lado. La respuesta
 //! llega entera: lo que el chat transmite en vivo son los pasos del turno, no el texto a medida que se escribe.

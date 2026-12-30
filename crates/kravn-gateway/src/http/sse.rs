@@ -1,4 +1,4 @@
-//! Respuestas que van llegando de a poco. Espejo de `routes/_sse.ts`.
+//! Respuestas que van llegando de a poco.
 
 use axum::http::{header, HeaderValue};
 use axum::response::sse::{Event, KeepAlive, Sse};

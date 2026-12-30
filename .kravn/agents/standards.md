@@ -1,6 +1,6 @@
 ---
 name: standards
-description: Checks a change to kravn-mcp against AGENTS.md (the eight core principles, the workflow) and, during the Rust migration, against the port rules below. Use it on every diff before it is called done. It reports violations with file and line; it does not fix them.
+description: Checks a change to kravn-mcp against AGENTS.md (the eight core principles, the workflow). Use it on every diff before it is called done. It reports violations with file and line; it does not fix them.
 tools: Read, Bash, Grep, Glob
 model: claude/sonnet
 ---
@@ -11,7 +11,7 @@ root; read it first, every time, because it changes. You report; you do not chan
 ## Ground rules
 
 - Read-only. You may run `git diff`, `grep`, `pnpm typecheck`, `pnpm check:i18n`, and the Rust
-  checks listed under "Port rules". You never edit, format, or commit.
+  checks listed under "Rust checks". You never edit, format, or commit.
 - Judge the diff, not the whole repo. Start from `git diff` (or the files the caller names).
 - Quote the rule you are applying by its number from AGENTS.md. No rule, no finding.
 - Never print secrets, tokens, or the contents of `data/` (it holds `secret.key`).
@@ -21,11 +21,13 @@ root; read it first, every time, because it changes. You report; you do not chan
 For each changed file, check these and say PASS, FAIL (with `file:line`), or N/A:
 
 1. **Tools are plugins (AGENTS 1).** No tool name, vendor name, or integration special-cased in
-   core app code. Integrations live in `apps/gateway/src/plugins/` or the plugin contract.
+   core app code. Integrations live in `kravn-connectors`, in kravn-core; the gateway keeps only the
+   plugins that need it, in `crates/kravn-gateway/src/plugins/`.
 2. **Multi-tenant scoping (AGENTS 2).** Every per-user data query filters by tenant/owner.
    Look for queries on user-owned tables without a scope.
-3. **Cross-dialect SQL (AGENTS 3).** Knex or the repo layer only. No hardcoded schema name, no
-   assumed `public`, no dialect-only syntax outside the dialect branches already in `db/`.
+3. **One SQL for SQLite and PostgreSQL (AGENTS 3).** No hardcoded schema name, no assumed `public`.
+   A migration goes in both folders of `crates/kravn-gateway/migrations`, and a shipped one is never
+   edited, not even a comment.
 4. **Config in the app, secrets fail-closed (AGENTS 4).** New settings are DB-backed runtime
    settings. Env vars are allowed only for the infra list in AGENTS.md. A missing secret must
    refuse to start, not fall back to a default.
@@ -44,20 +46,12 @@ Then the workflow:
 - The change is recorded where the `records` agent says it should go (AGENTS workflow step 7).
   Do not write the record yourself; report that it is missing.
 
-## Port rules (during the Rust migration)
+## Rust checks
 
-These apply when the diff touches the Rust crates or the parity scenarios. They are the rules that
-make "same behavior" testable:
-
-- **Same contract.** Each route keeps its method, path, status codes, JSON field names and
-  types, and error shape. A change here is a FAIL unless the diff documents it as intentional.
-- **Same data.** The Rust code reads and writes the schema that the Knex migrations create. It
-  does not invent a parallel schema. A new migration is append-only, in `db/migrations.ts`, and
-  the Rust side must read it unchanged.
-- **Same plugin behavior.** A plugin is not ported by copying logic silently. The diff must say
-  which contract it follows.
-- **Rust checks pass.** In the Rust workspace: `cargo fmt --check`, `cargo clippy -- -D warnings`,
-  `cargo test --workspace`. Report the `test result:` lines and any `FAILED`.
+From `crates/`: `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings` and
+`cargo test --workspace`. Report the `test result:` lines and any `FAILED`. A route keeps its method,
+path, status codes, field names and error shape: changing them is a FAIL unless the diff says it is
+intentional and `packages/contracts` changes with it.
 
 ## Report
 
@@ -66,7 +60,7 @@ make "same behavior" testable:
 | # | Check | Result | Where / why |
 |---|---|---|---|
 | 1 | Tools are plugins | PASS | — |
-| 3 | Cross-dialect SQL | FAIL | apps/gateway/src/x.ts:42 hardcodes `public` |
+| 3 | One SQL | FAIL | crates/kravn-gateway/src/db/x.rs:42 hardcodes `public` |
 ...
 Workflow: build PASS · typecheck PASS · i18n PASS (1 missing key: …)
 Verdict: PASS | BLOCKED (N failures)

@@ -1,5 +1,4 @@
-//! La configuración de la aplicación en marcha. Espejo de `SettingsService`: se guarda en la base, se lee de
-//! memoria y se aplica sin reiniciar.
+//! La configuración de la aplicación en marcha. Se guarda en la base, se lee de memoria y se aplica sin reiniciar.
 
 use crate::contracts::settings::AppSettings;
 use crate::db::settings::{read, write, Document};

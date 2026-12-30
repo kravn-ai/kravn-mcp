@@ -1,12 +1,12 @@
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 
-// Builds the SPA directly into the server's static dir so the single container serves it.
+// The gateway serves this build: `KRAVN_STATIC_DIR` in development, next to the binary in the image.
 // In dev, proxy API/MCP calls to the running server on :8080.
 export default defineConfig({
   plugins: [vue()],
   build: {
-    outDir: '../gateway/public',
+    outDir: 'dist',
     emptyOutDir: true,
   },
   server: {

@@ -1,5 +1,4 @@
-//! Los plugins y las cadenas en las que corren. Espejo de `routes/plugins.routes.ts` y
-//! `routes/pipeline.routes.ts`.
+//! Los plugins y las cadenas en las que corren.
 
 use crate::auth::guard::Session;
 use crate::contracts::registry::{

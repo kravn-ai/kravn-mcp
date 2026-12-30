@@ -1,4 +1,4 @@
-//! Cuánto se usa por día: llamadas y tokens. Espejo de `UsageRepo`.
+//! Cuánto se usa por día: llamadas y tokens.
 
 use super::{now, Row, Store};
 use crate::params;

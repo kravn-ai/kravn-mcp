@@ -1,4 +1,4 @@
-//! Los prompts que se escriben en Kravn. Espejo de `routes/local-prompts.routes.ts`.
+//! Los prompts que se escriben en Kravn.
 
 use crate::auth::guard::Session;
 use crate::contracts::registry::{Preview, CREATE_PROMPT, PREVIEW, UPDATE_PROMPT};

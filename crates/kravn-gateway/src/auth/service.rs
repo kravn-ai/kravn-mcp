@@ -1,4 +1,4 @@
-//! Alta inicial, ingreso, registro y emisión de sesiones. Espejo de `auth/auth.service.ts`.
+//! Alta inicial, ingreso, registro y emisión de sesiones.
 
 use super::jwt::{Jwt, Scope, Subject};
 use super::AuthUser;

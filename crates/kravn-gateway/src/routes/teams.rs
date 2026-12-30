@@ -1,4 +1,4 @@
-//! Equipos, su gente y qué endpoints MCP usa cada uno. Espejo de `routes/teams.routes.ts`.
+//! Equipos, su gente y qué endpoints MCP usa cada uno.
 
 use crate::auth::guard::Session;
 use crate::contracts::permissions::PLATFORM_ADMIN_TEAM_ID;

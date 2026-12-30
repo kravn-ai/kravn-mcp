@@ -1,4 +1,4 @@
-//! El asistente de la primera vez. Espejo de `routes/setup.routes.ts`.
+//! El asistente de la primera vez.
 
 use crate::auth::service::{Client, SignedIn};
 use crate::contracts::auth::{SetupRequest, SETUP};

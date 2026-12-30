@@ -1,4 +1,4 @@
-//! Las conversaciones del chat y sus mensajes. Espejo de esa parte de `ChatRepo`.
+//! Las conversaciones del chat y sus mensajes.
 //!
 //! Cada consulta lleva al dueño: una conversación nunca se comparte.
 

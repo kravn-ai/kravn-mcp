@@ -1,4 +1,4 @@
-//! Lo que guarda el servidor de autorización de los endpoints MCP. Espejo de `OAuthRepo`.
+//! Lo que guarda el servidor de autorización de los endpoints MCP.
 
 use super::{now, Row, Store};
 use crate::params;

@@ -1,5 +1,4 @@
-//! Anota en la auditoría todo cambio hecho por la API de control: quién, qué, cuándo, desde dónde y cómo
-//! terminó. Espejo del `onResponse` de `app.ts`.
+//! Anota en la auditoría todo cambio hecho por la API de control: quién, qué, cuándo, desde dónde y cómo terminó.
 
 use super::body::Payload;
 use super::client::client_ip;

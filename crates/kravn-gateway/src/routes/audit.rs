@@ -1,5 +1,4 @@
-//! Lectura y verificación de la auditoría. Espejo de `routes/audit.routes.ts`. No hay forma de escribirla ni
-//! borrarla desde la API.
+//! Lectura y verificación de la auditoría. No hay forma de escribirla ni borrarla desde la API.
 
 use crate::audit::Verification;
 use crate::auth::guard::Session;

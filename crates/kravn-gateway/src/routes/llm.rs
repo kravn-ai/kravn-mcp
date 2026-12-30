@@ -1,4 +1,4 @@
-//! Los proveedores de modelos: alta, cambios, prueba y lista de modelos. Espejo de `routes/llm.routes.ts`.
+//! Los proveedores de modelos: alta, cambios, prueba y lista de modelos.
 
 use crate::auth::guard::Session;
 use crate::contracts::llm::{

@@ -1,4 +1,4 @@
-//! Las rutas, agrupadas como en `apps/gateway/src/routes`.
+//! Las rutas, un archivo por tema.
 
 pub mod a2a;
 pub mod agents;

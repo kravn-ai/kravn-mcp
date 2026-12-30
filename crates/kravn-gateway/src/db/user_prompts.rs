@@ -1,4 +1,4 @@
-//! Las plantillas que cada persona se guarda. Espejo de esa parte de `ChatRepo`.
+//! Las plantillas que cada persona se guarda.
 
 use super::{now, Param, Row, Store};
 use crate::crypto::new_id;

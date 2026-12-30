@@ -1,5 +1,5 @@
-//! OAuth con los servidores MCP que lo piden: a qué servidor de autorización, con qué cliente y los tokens.
-//! Espejo de `ServerOAuthRepo`. Todo lo que termina en `_enc` está cifrado.
+//! OAuth con los servidores MCP que lo piden: a qué servidor de autorización, con qué cliente y los tokens. Todo lo que
+//! termina en `_enc` está cifrado.
 
 use super::{now, Change, Store};
 use crate::params;

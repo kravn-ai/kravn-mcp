@@ -1,5 +1,4 @@
-//! Los últimos sucesos, para la pantalla de registros del panel. Espejo de `logstore.ts`: viven en memoria y
-//! se pierden al reiniciar.
+//! Los últimos sucesos, para la pantalla de registros del panel. Viven en memoria y se pierden al reiniciar.
 
 use crate::db::now;
 use serde::Serialize;

@@ -39,7 +39,7 @@ is what makes it safe to install in regulated and compliance-bound organizations
 ## How is Kravn different from IBM MCP Context Forge?
 
 IBM MCP Context Forge is a broad, mature, Python-based MCP gateway. Kravn is a **leaner, identity-first
-take** built in TypeScript (Fastify + Vue 3): it boots in one command, is configured at runtime, and leads
+take** built in Rust, with a Vue 3 console: it boots in one command, is configured at runtime, and leads
 with corporate identity, governance and audit for compliance-bound teams. See the full
 [comparison](/comparison).
 
@@ -56,7 +56,7 @@ the [Installation manual](/guide/installation).
 
 ## Which databases does Kravn support?
 
-A portable store over **SQLite, PostgreSQL, MySQL / MariaDB, or SQL Server**, with versioned migrations.
+A portable store over **SQLite or PostgreSQL**, with versioned migrations.
 SQLite is embedded so a fresh install needs no external database.
 
 ## What can Kravn connect to?

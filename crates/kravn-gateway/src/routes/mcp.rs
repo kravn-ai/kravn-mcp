@@ -1,4 +1,4 @@
-//! Donde se conectan los clientes MCP. Espejo de `routes/mcp.routes.ts`.
+//! Donde se conectan los clientes MCP.
 //!
 //! `/endpoints/<slug>/mcp` es un endpoint, con su propio acceso. `/servers/<slug>/mcp` es su nombre anterior,
 //! que siguen usando los clientes ya configurados. `/mcp` es el catálogo entero, sin control de acceso por

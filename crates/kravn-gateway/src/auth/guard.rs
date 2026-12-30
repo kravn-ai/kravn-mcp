@@ -1,4 +1,4 @@
-//! La puerta de la API de control. Espejo de `auth/plugin.ts`.
+//! La puerta de la API de control.
 //!
 //! Un manejador que pide `Session` solo corre con una sesión válida. Lo que administra la plataforma pide
 //! además un permiso con `session.require(…)`.

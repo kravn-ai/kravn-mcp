@@ -1,5 +1,4 @@
-//! Kravn como servidor MCP: contesta los pedidos de los clientes con lo que ofrecen los servidores
-//! conectados. Espejo de `mcp/downstream.ts`.
+//! Kravn como servidor MCP: contesta los pedidos de los clientes con lo que ofrecen los servidores conectados.
 //!
 //! Cada pedido se contesta entero, sin sesión ni transmisión.
 

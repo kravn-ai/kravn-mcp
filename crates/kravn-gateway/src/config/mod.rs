@@ -1,4 +1,4 @@
-//! Configuración de arranque: lo único que viene del entorno. Espejo de `config/env.ts`.
+//! Configuración de arranque: lo único que viene del entorno.
 //!
 //! Todo lo demás es configuración de la aplicación, que vive en la base (`settings`). Kravn tiene que
 //! arrancar sin ninguna de estas variables. Un valor inválido corta el arranque con un mensaje claro.

@@ -1,5 +1,4 @@
-//! Un turno del chat: la persona escribe, el modelo contesta y, si hace falta, usa herramientas en el medio. Espejo
-//! de `ChatService.send`.
+//! Un turno del chat: la persona escribe, el modelo contesta y, si hace falta, usa herramientas en el medio.
 //!
 //! El chat, las automatizaciones y A2A pasan todos por acá, así que los controles son los mismos para los tres.
 

@@ -1,4 +1,4 @@
-//! Las automatizaciones: cuándo le toca correr a cada una. Espejo de `computeNextRun`.
+//! Las automatizaciones: cuándo le toca correr a cada una.
 
 mod cron;
 pub mod rules;
@@ -61,7 +61,7 @@ mod tests {
         next: Vec<String>,
     }
 
-    /// Grabado con el `cron-parser` del TypeScript: `node parity/vectors/cron.mjs`.
+    /// Grabado con `cron-parser` 4, el que usaba el gateway en TypeScript.
     #[test]
     fn it_runs_when_the_typescript_ran() {
         let cases: Vec<Case> =

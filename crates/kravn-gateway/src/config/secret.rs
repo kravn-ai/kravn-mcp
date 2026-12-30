@@ -1,4 +1,4 @@
-//! El secreto que firma las sesiones y cifra las credenciales. Espejo de `config/secret.ts`.
+//! El secreto que firma las sesiones y cifra las credenciales.
 
 use anyhow::{Context, Result};
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};

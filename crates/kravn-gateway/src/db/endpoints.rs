@@ -1,5 +1,5 @@
-//! Endpoints MCP: qué herramientas, recursos y prompts publica cada uno y quién los usa. Espejo de
-//! `McpEndpointsRepo`. La tabla se llama `virtual_servers` por historia.
+//! Endpoints MCP: qué herramientas, recursos y prompts publica cada uno y quién los usa. La tabla se llama
+//! `virtual_servers` por historia.
 
 use super::{now, teams::tool_subset_changes, Change, Param, Row, Store};
 use crate::crypto::new_id;

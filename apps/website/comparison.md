@@ -49,8 +49,8 @@ IBM's **MCP Context Forge** is an open-source (Apache-2.0) MCP gateway and regis
 broad and mature, and Kravn is unapologetically inspired by it — Kravn is a **leaner, opinionated take**
 in a different stack:
 
-- **Stack:** Kravn is a TypeScript monorepo (Fastify + Vue 3), shipped as a single image that boots with
-  `docker compose up`. No Python runtime to operate.
+- **Stack:** Kravn is a single Rust program with a Vue 3 console, shipped as one small image that boots with
+  `docker compose up`. No Python or Node.js runtime to operate.
 - **Focus:** Kravn leads with **corporate identity and governance** — SSO/SCIM/RBAC, per-team
   entitlements, governance pipelines and a tamper-evident audit trail as first-class features, with a
   first-run setup wizard and runtime config so day-2 changes don't need a redeploy.

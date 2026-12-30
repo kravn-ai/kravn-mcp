@@ -1,4 +1,4 @@
-//! Métricas para Prometheus. Espejo de `metrics.ts`, con los mismos nombres y etiquetas. Las del proceso
+//! Métricas para Prometheus. Los nombres y las etiquetas son los de siempre, para no romper tableros. Las del proceso
 //! llevan los nombres que Prometheus espera de cualquier programa.
 
 use crate::services::App;

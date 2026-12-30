@@ -1,4 +1,4 @@
-//! El resumen de la portada del panel. Espejo de `routes/overview.routes.ts`.
+//! El resumen de la portada del panel.
 
 use crate::auth::guard::Session;
 use crate::db::{catalog, endpoints, servers};

@@ -1,4 +1,4 @@
-//! Llamadas a herramientas que esperan la aprobación de una persona. Espejo de `ToolApprovalsRepo`.
+//! Llamadas a herramientas que esperan la aprobación de una persona.
 
 use super::{now, Row, Store};
 use crate::params;

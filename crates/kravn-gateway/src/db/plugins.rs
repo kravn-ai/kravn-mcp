@@ -1,4 +1,4 @@
-//! Los plugins instalados y su configuración. Espejo de `PluginsRepo`.
+//! Los plugins instalados y su configuración.
 
 use super::{now, Change, Row, Store};
 use crate::params;

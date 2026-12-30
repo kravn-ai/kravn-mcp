@@ -1,4 +1,4 @@
-//! Con qué dirección se ve Kravn desde afuera. Espejo de `http/baseurl.ts`.
+//! Con qué dirección se ve Kravn desde afuera.
 
 use crate::services::App;
 use axum::extract::FromRequestParts;

@@ -1,5 +1,4 @@
-//! Aprovisionamiento desde el directorio de la empresa: el acceso y con qué rol se crean las cuentas. Espejo
-//! de `scim/scim.service.ts`.
+//! Aprovisionamiento desde el directorio de la empresa: el acceso y con qué rol se crean las cuentas.
 
 use crate::crypto::same_secret;
 use crate::db::settings::{read, write, Document};

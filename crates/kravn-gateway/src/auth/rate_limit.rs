@@ -1,4 +1,4 @@
-//! Freno a los intentos de adivinar contraseñas. Espejo de `auth/rate-limit.ts`.
+//! Freno a los intentos de adivinar contraseñas.
 //!
 //! Cuenta solo los fallos, en una ventana fija. Al llegar al tope la clave queda bloqueada hasta que la
 //! ventana termina.

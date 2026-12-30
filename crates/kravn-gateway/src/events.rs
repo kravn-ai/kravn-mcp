@@ -1,4 +1,4 @@
-//! Avisos para las pantallas abiertas: algo cambió, volvé a pedirlo. Espejo de `events/bus.ts`.
+//! Avisos para las pantallas abiertas: algo cambió, volvé a pedirlo.
 //!
 //! Cada réplica avisa solo a quienes están conectados a ella.
 

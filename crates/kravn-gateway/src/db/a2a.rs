@@ -1,5 +1,4 @@
-//! Las tareas que otros agentes le piden a Kravn por A2A, y a dónde avisar cuando cambian. Espejo de `A2aTasksRepo` y
-//! `A2aPushRepo`.
+//! Las tareas que otros agentes le piden a Kravn por A2A, y a dónde avisar cuando cambian.
 
 use super::{now, Param, Row, Store};
 use crate::crypto::new_id;

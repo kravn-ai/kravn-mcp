@@ -1,4 +1,4 @@
-//! Corre una automatización. Espejo de `automations/runner.service.ts` y `scheduler.service.ts`.
+//! Corre una automatización.
 //!
 //! Lo que la dispare —el reloj, un aviso de afuera o una persona— pasa por acá, y queda como una conversación de su
 //! dueño: con sus permisos, y a la vista.

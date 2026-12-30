@@ -1,7 +1,7 @@
 {{- if .Values.backup.enabled }}
 # Optional automated backup (DR/BCP — see DR_BCP.md). Off by default. Runs your backup command on a
-# schedule against the configured database. For external databases (Postgres/MySQL/SQL Server) use an
-# image with the matching client (pg_dump/mysqldump/sqlite3) and a command that writes to the mounted
+# schedule against the configured database. For external databases (PostgreSQL) use an
+# image with the matching client (pg_dump or sqlite3) and a command that writes to the mounted
 # destination volume. For managed databases, prefer the provider's native backups and leave this disabled.
 apiVersion: batch/v1
 kind: CronJob

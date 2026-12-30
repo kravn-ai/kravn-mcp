@@ -1,4 +1,4 @@
-//! Pedidos que esperan el visto bueno de una persona. Espejo de `approvals/approval.service.ts`.
+//! Pedidos que esperan el visto bueno de una persona.
 //!
 //! La base es la que manda, así que se puede aprobar desde cualquier réplica. Si la decisión se toma en esta
 //! misma, el pedido se entera en el momento; si no, en la próxima mirada.

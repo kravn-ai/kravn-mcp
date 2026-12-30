@@ -1,7 +1,6 @@
-//! Los ganchos incluidos: miran, cambian o frenan el contenido que pasa. Espejo de `native-hooks.ts`.
+//! Los ganchos incluidos: miran, cambian o frenan el contenido que pasa.
 //!
-//! Las fichas y los momentos de cada uno están en `manifests.json`, que saca del TS
-//! `parity/vectors/native-hooks.mjs`.
+//! Las fichas y los momentos de cada uno están en `manifests.json`.
 
 mod audit_logger;
 mod content_safety;

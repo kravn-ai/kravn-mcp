@@ -36,13 +36,13 @@ integrates Kravn on its own terms, without restrictions.
 
 ## Architecture
 
-A TypeScript monorepo (**pnpm + Nx**):
+A Rust gateway (**Cargo**) and TypeScript apps (**pnpm + Nx**):
 
 | Package | What |
 |---|---|
 | `crates/kravn-gateway` | Control-plane backend in **Rust** (axum): MCP core (upstream client + downstream JSON-RPC), registry, settings, auth/RBAC, SSO, teams, plugins, LLM providers, chat runtime, SSRF-safe HTTP, metrics, logs. Portable store over **SQLite / PostgreSQL / MySQL · MariaDB / SQL Server** with versioned migrations. Serves the operator SPA. |
-| `apps/gateway` | The previous TypeScript backend. It is kept only to compare against ([`parity/`](parity/README.md)). |
-| `apps/operator` | Vue 3 operator console (admin + gateway sections). Built into `apps/gateway/public` → one container serves API + operator UI. |
+| [`kravn-connectors`](https://github.com/kravn-ai/kravn-core/tree/main/crates/kravn-connectors) | The built-in integrations (Jira, Azure, GCP, Outlook, …). They live in **kravn-core**, shared with Kravn Local and Kravn Code. |
+| `apps/operator` | Vue 3 operator console (admin + gateway sections). Built into `apps/operator/dist` → one container serves API + operator UI. |
 | `apps/client` | Vue 3 end-user app (chat + conversations) — a separate deployable (its own port/pod). |
 | `packages/contracts` | Shared zod schemas (settings, entities, DTOs, permissions). |
 | `packages/plugin-sdk` | The plugin contract (`definePlugin`, hook/mcp-server types). See [PLUGINS.md](PLUGINS.md). |
@@ -54,7 +54,7 @@ Requires Node 22+ and pnpm 9 (`npm i -g pnpm@9`) for the apps, and Rust (stable)
 
 ```bash
 pnpm install
-pnpm build             # nx run-many -t build (operator builds into apps/gateway/public)
+pnpm build             # nx run-many -t build (operator builds into apps/operator/dist)
 sh crates/scripts/fetch-python.sh   # once: the Python of the code interpreter
 pnpm start             # gateway on http://localhost:8080  → operator + setup wizard
 ```
@@ -100,8 +100,6 @@ manual DDL. Pick the engine with `DATABASE_URL`; the same migrations run on all 
 |---|---|
 | SQLite (default) | *(unset)* → `<dataDir>/kravn.sqlite`, or `sqlite:///abs/path.sqlite` |
 | PostgreSQL | `postgres://user:pass@host:5432/kravn` |
-| MySQL / MariaDB | `mysql://user:pass@host:3306/kravn` |
-| SQL Server | `sqlserver://user:pass@host:1433/kravn?encrypt=true` |
 
 Migrations run automatically on boot; the platform creates/updates every table itself. Concurrent runs
 are serialized with a lock, so multiple replicas booting at once won't corrupt the schema.
@@ -112,11 +110,8 @@ waits for the Job to finish, then brings up the Deployment). The Job runs the sa
 subcommand (`kravn-gateway migrate` — apply schema and exit). With embedded SQLite there's
 no shared database, so each pod just migrates its own file on boot and no Job is rendered.
 
-Set `KRAVN_DB_SCHEMA` to build all tables inside a specific schema (**PostgreSQL + SQL Server**) — it's
-auto-created if missing. Empty means the default schema. On PostgreSQL it's applied via `searchPath`; on
-SQL Server Kravn repoints the connecting login's `DEFAULT_SCHEMA` to it, so **connect with a non-sysadmin
-login** (a sysadmin login like `sa` always maps to `dbo` and the schema is ignored with a warning).
-Not applicable to SQLite; on MySQL the schema is the database (set it in `DATABASE_URL`).
+Set `KRAVN_DB_SCHEMA` to build all tables inside a specific PostgreSQL schema. It is created if missing, and empty means
+the default one. It does not apply to SQLite.
 
 ### Roles (one image, separate pods)
 

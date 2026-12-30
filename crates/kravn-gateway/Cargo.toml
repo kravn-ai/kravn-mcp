@@ -3,7 +3,7 @@ name = "kravn-gateway"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "Port en Rust del gateway MCP de Kravn (apps/gateway en TypeScript)."
+description = "El gateway MCP de Kravn."
 
 [dependencies]
 kravn-connectors.workspace = true

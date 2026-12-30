@@ -1,4 +1,4 @@
-//! Los servidores conectados y lo que ofrecen. Espejo de `mcp/registry.service.ts`.
+//! Los servidores conectados y lo que ofrecen.
 //!
 //! La base guarda qué servidores hay y su catálogo; las conexiones son de este proceso. Cada servidor tiene
 //! un turno: conectarse y guardar el catálogo se hace de a uno, y un pedido que llega sin conexión espera a

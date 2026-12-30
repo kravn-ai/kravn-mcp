@@ -1,5 +1,4 @@
-//! El gateway MCP de Kravn en Rust: el port de `apps/gateway`. Cómo se trabaja cada parte está en
-//! `.kravn/agents/porter.md`, y qué falta en `BUILD_PROGRESS.md`.
+//! El gateway MCP de Kravn. Cómo se trabaja en él está en `AGENTS.md`, y qué falta en `BUILD_PROGRESS.md`.
 
 pub mod a2a;
 pub mod approvals;

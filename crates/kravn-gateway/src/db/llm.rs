@@ -1,4 +1,4 @@
-//! Los proveedores de modelos. Espejo de `LlmProvidersRepo`.
+//! Los proveedores de modelos.
 
 use super::{now, Param, Row, Store};
 use crate::contracts::llm::ProviderType;

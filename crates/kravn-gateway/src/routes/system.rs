@@ -1,4 +1,4 @@
-//! Sondas de salud, métricas y estado inicial. Espejo de `routes/system.routes.ts`.
+//! Sondas de salud, métricas y estado inicial.
 
 use crate::auth::guard::{bearer, token_user};
 use crate::auth::sso::{AuthConfig, Method};

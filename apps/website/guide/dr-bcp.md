@@ -19,7 +19,7 @@ Everything Kravn keeps lives in **two** places — protect them **together and i
 
 - **The database** — all state: users, teams, RBAC, servers, endpoints, **encrypted plugin credentials**,
   the KMS-wrapped key material, and the hash-chained audit log. Back it up with your database's native
-  tooling (`pg_dump`, `mysqldump`, `BACKUP DATABASE`, or a PVC snapshot for embedded SQLite).
+  tooling (`pg_dump`, or a PVC snapshot for embedded SQLite).
 - **The encryption key** (`KRAVN_SECRET`, or the external **KMS** key when enabled) — it decrypts the
   database's secrets. **A database restored against the wrong key cannot decrypt its own credentials.**
   Escrow the key offline from the database; for a KMS, follow its own geo-redundant DR.

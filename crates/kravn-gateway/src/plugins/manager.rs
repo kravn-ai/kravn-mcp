@@ -1,4 +1,4 @@
-//! Los plugins instalados: los encuentra, los carga y los corre. Espejo de `plugins/manager.ts`.
+//! Los plugins instalados: los encuentra, los carga y los corre.
 //!
 //! La base manda. El código de un plugin importado vive ahí, así que sobrevive a un reinicio y lo ven todas
 //! las réplicas. Los incluidos en Kravn están en el código, y la base solo guarda si están prendidos y su

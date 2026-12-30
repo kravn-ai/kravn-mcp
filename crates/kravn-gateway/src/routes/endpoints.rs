@@ -1,4 +1,4 @@
-//! Los endpoints MCP: qué ofrece cada uno y quién lo usa. Espejo de esa parte de `routes/registry.routes.ts`.
+//! Los endpoints MCP: qué ofrece cada uno y quién lo usa.
 
 use crate::auth::guard::Session;
 use crate::contracts::registry::{EndpointFields, CREATE_ENDPOINT, UPDATE_ENDPOINT};

@@ -1,5 +1,4 @@
-//! Kravn como cliente de un agente A2A: cada habilidad del agente aparece como una herramienta. Espejo de
-//! `mcp/a2a-client.ts`.
+//! Kravn como cliente de un agente A2A: cada habilidad del agente aparece como una herramienta.
 //!
 //! Una llamada manda el mensaje y espera a que la tarea termine. Lo que un agente pide a mitad de camino
 //! (más datos, o que alguien se autentique) no entra en una sola llamada, así que se devuelve como un aviso.

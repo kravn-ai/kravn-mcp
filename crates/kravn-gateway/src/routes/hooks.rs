@@ -1,4 +1,4 @@
-//! Los avisos de otros sistemas que disparan una automatización. Espejo de `routes/hooks.routes.ts`.
+//! Los avisos de otros sistemas que disparan una automatización.
 //!
 //! Es pública. Lo que hace de sesión es la dirección, que no se puede adivinar, y si se quiere una clave o una firma.
 //! La corrida se hace como el dueño de la automatización: un aviso puede empezar un trabajo, no ampliar lo que alcanza.

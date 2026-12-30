@@ -1,4 +1,4 @@
-//! La configuración de la aplicación. Espejo de `routes/settings.routes.ts`.
+//! La configuración de la aplicación.
 
 use crate::auth::{guard::Session, sso::AuthConfig};
 use crate::contracts::settings::SETTINGS_UI;

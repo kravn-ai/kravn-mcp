@@ -1,4 +1,4 @@
-//! Cuentas, sesiones y quién puede hacer qué. Espejo de la carpeta `auth/` del TS.
+//! Cuentas, sesiones y quién puede hacer qué.
 
 pub mod guard;
 pub mod jwt;

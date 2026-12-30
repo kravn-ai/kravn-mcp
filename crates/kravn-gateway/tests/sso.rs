@@ -1,5 +1,5 @@
 //! El ingreso con el proveedor de la empresa, el aprovisionamiento y las métricas, de punta a punta: con un
-//! proveedor OIDC de mentira en esta máquina, y respuestas SAML firmadas que genera `parity/vectors/saml.mjs`.
+//! proveedor OIDC de mentira en esta máquina, y respuestas SAML firmadas grabadas en `fixtures/saml.json`.
 
 use axum::body::Body;
 use axum::extract::{ConnectInfo, State};

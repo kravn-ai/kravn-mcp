@@ -1,4 +1,4 @@
-//! Qué puede usar cada persona en el chat. Espejo de `chat/agent-access.ts` y `listAvailableTools`.
+//! Qué puede usar cada persona en el chat.
 //!
 //! Administrar Kravn no da derecho a usar: un administrador llega a un agente igual que cualquiera, porque está abierto
 //! o porque lo tiene él o uno de sus equipos.

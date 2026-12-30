@@ -1,5 +1,4 @@
-//! Acceso a la base. Los repositorios escriben un solo SQL, con `?`, que corre igual en SQLite y
-//! PostgreSQL. Espejo de `db/store.ts` y `db/knex.ts`.
+//! Acceso a la base. Los repositorios escriben un solo SQL, con `?`, que corre igual en SQLite y PostgreSQL.
 
 pub mod a2a;
 pub mod agents;

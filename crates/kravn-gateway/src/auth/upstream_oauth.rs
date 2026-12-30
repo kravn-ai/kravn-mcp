@@ -1,5 +1,4 @@
-//! Kravn como cliente OAuth 2.1 de los servidores MCP que lo piden (Notion, Linear…). Espejo de
-//! `auth/upstream-oauth.service.ts` y de lo que ese archivo usa del SDK de MCP.
+//! Kravn como cliente OAuth 2.1 de los servidores MCP que lo piden (Notion, Linear…).
 //!
 //! El servidor MCP dice con quién hay que ingresar, así que uno malicioso puede intentar que las credenciales
 //! de otro terminen en sus manos. Por eso:

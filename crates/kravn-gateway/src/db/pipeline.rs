@@ -1,4 +1,4 @@
-//! Qué plugins corren en cada momento, y en qué orden. Espejo de `PipelineRepo`.
+//! Qué plugins corren en cada momento, y en qué orden.
 
 use super::{Change, Store};
 use crate::params;

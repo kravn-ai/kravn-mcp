@@ -1,5 +1,4 @@
-//! SCIM 2.0: el directorio de la empresa (Entra, Okta) crea, cambia y da de baja las cuentas. Espejo de
-//! `routes/scim.routes.ts`.
+//! SCIM 2.0: el directorio de la empresa (Entra, Okta) crea, cambia y da de baja las cuentas.
 //!
 //! No crea administradores ni les cambia el correo o el estado: quien tenga el token del directorio no puede
 //! dejarlos afuera ni quedarse con una de esas cuentas.

@@ -1,4 +1,4 @@
-//! Lo que cada persona quiere que el asistente recuerde en todos sus chats. Espejo de esa parte de `ChatRepo`.
+//! Lo que cada persona quiere que el asistente recuerde en todos sus chats.
 
 use super::{now, Row, Store};
 use crate::crypto::new_id;

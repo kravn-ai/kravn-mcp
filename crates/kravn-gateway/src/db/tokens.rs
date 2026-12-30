@@ -1,4 +1,4 @@
-//! Tokens anulados o ya usados. Espejo de `TokensRepo`.
+//! Tokens anulados o ya usados.
 
 use super::{is_duplicate, now, Store};
 use crate::params;

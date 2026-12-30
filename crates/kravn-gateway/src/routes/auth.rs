@@ -1,4 +1,4 @@
-//! Ingreso, registro y sesiones propias. Espejo de `routes/auth.routes.ts`.
+//! Ingreso, registro y sesiones propias.
 
 use crate::auth::guard::Session;
 use crate::auth::service::{Client, SignedIn};

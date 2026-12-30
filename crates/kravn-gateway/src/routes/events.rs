@@ -1,4 +1,4 @@
-//! Los avisos en vivo del panel. Espejo de `routes/events.routes.ts`.
+//! Los avisos en vivo del panel.
 
 use crate::auth::guard::Session;
 use crate::events::Change;

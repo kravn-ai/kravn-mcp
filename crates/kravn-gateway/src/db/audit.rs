@@ -1,5 +1,4 @@
-//! El registro de auditoría. Espejo de `AuditLogRepo`: solo agrega y lee. No hay forma de cambiar ni borrar
-//! un evento, a propósito.
+//! El registro de auditoría. Solo agrega y lee: no hay forma de cambiar ni borrar un evento, a propósito.
 
 use super::{Param, Row, Store};
 use crate::params;

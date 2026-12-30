@@ -1,4 +1,4 @@
-//! Tokens firmados con HS256. Espejo de `auth/jwt.ts`.
+//! Tokens firmados con HS256.
 
 use crate::crypto::new_jti;
 use anyhow::Result;

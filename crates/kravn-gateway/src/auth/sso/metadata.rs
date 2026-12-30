@@ -1,5 +1,4 @@
-//! Lee los metadatos que publica un proveedor de SAML, para no tener que copiar sus datos a mano. Espejo de
-//! `auth/saml-metadata.ts`.
+//! Lee los metadatos que publica un proveedor de SAML, para no tener que copiar sus datos a mano.
 
 use super::xmldsig::text_of;
 use anyhow::{anyhow, ensure, Context, Result};

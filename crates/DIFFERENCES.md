@@ -1,7 +1,8 @@
 # En qué se aparta del TypeScript
 
-El port hace lo mismo que `apps/gateway`, salvo lo que está acá. Casi todo es seguridad, o un dato que el TS perdía sin
-avisar. `parity/` compara el resto pedido por pedido.
+Hasta la 0.1.95 el gateway era TypeScript (`apps/gateway`, en el historial de git). El de Rust hace lo mismo, salvo lo
+que está acá. Casi todo es seguridad, o un dato que el TS perdía sin avisar. Antes de borrarlo se compararon los dos con
+2.668 pedidos, sobre SQLite y PostgreSQL, sin otras diferencias.
 
 ## Base, ingreso y auditoría
 
@@ -34,8 +35,8 @@ avisar. `parity/` compara el resto pedido por pedido.
 
 ## SSO y SCIM
 
-- SAML exige emisor, destinatario y una confirmación vigente; cada respuesta sirve una vez. Rechaza DTD, instrucciones
-  de procesamiento, claves RSA de menos de 2048 bits y un correo con varios valores.
+- SAML exige emisor, audiencia y una confirmación vigente, y mira el destinatario si viene. Cada respuesta sirve una
+  vez. Rechaza DTD, instrucciones de procesamiento, claves RSA de menos de 2048 bits y un correo con varios valores.
 - OIDC usa `nonce` y exige HTTPS. Si viene `email_verified` tiene que ser verdadero, y en un Entra de varias
   organizaciones tiene que venir.
 - Pasar a ser administrador cierra las sesiones y los permisos dados por OAuth. Una cuenta deshabilitada se rechaza

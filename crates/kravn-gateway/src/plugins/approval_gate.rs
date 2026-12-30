@@ -1,4 +1,4 @@
-//! El gancho que retiene un pedido hasta que lo aprueba una persona. Espejo de `plugins/approval-hook.ts`.
+//! El gancho que retiene un pedido hasta que lo aprueba una persona.
 //!
 //! Ante cualquier falla, el pedido no pasa.
 

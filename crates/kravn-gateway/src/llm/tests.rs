@@ -1,4 +1,4 @@
-//! El cliente contra lo que hizo el TS con cada proveedor. Los casos se graban con `parity/vectors/llm.mjs`.
+//! El cliente contra lo que hizo el TS con cada proveedor. Los casos quedaron grabados en `fixtures/llm.json`.
 
 use super::*;
 use crate::outbound::Outbound;

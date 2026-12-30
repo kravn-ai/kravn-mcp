@@ -1,4 +1,4 @@
-//! El uso de hoy y sus topes. Espejo de `routes/usage.routes.ts`.
+//! El uso de hoy y sus topes.
 
 use crate::auth::guard::Session;
 use crate::http::{error::ApiError, Json};

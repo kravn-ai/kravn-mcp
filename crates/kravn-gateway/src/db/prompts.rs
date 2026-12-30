@@ -1,4 +1,4 @@
-//! Prompts escritos en Kravn. Espejo de `LocalPromptsRepo`.
+//! Prompts escritos en Kravn.
 
 use super::{now, Row, Store};
 use crate::crypto::{new_id, slugify};

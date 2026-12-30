@@ -43,23 +43,19 @@ persistence:
   storageClass: ""
   accessMode: ReadWriteOnce
 
-# Optional external database (PostgreSQL / MySQL·MariaDB / SQL Server). When enabled, set `url`
+# Optional external database (PostgreSQL). When enabled, set `url`
 # (or point at an existing secret). Unset -> embedded SQLite on the PVC. Takes precedence over `postgres`.
 #   postgres://user:pass@host:5432/db?sslmode=require
-#   mysql://user:pass@host:3306/db
-#   sqlserver://user:pass@host:1433/db?encrypt=true
 database:
   enabled: false
   url: ""
   existingSecret: ""      # secret containing key DATABASE_URL
   existingSecretKey: DATABASE_URL
-  # Build all tables inside this schema (PostgreSQL + SQL Server); auto-created if missing. Empty -> default.
-  # PostgreSQL: applied via searchPath. RECOMMENDED on managed Postgres (PG 15+/Azure) because "public" is
+  # Build all tables inside this schema; auto-created if missing. Empty -> default.
+  # Applied via search_path. RECOMMENDED on managed Postgres (PG 15+/Azure) because "public" is
   # not writable by a non-owner: either pre-create the schema owned by the app user
   # (CREATE SCHEMA <s> AUTHORIZATION <user> -- no CREATE-on-database needed) or grant the user CREATE on the
-  # database. SQL Server: applied by repointing the login DEFAULT_SCHEMA — use a NON-sysadmin login (a
-  # sysadmin like "sa" maps to dbo and the schema is ignored with a warning).
-  # Not applicable to SQLite; on MySQL the schema is the database (set it in the url).
+  # database. Not applicable to SQLite.
   schema: ""
 
 # Deprecated alias for `database` (Postgres-only). Prefer `database` above.
@@ -87,13 +83,13 @@ migrations:
         memory: 512Mi
 
 # Optional automated backup CronJob (DR/BCP — see DR_BCP.md). Off by default. Best suited to EXTERNAL
-# databases (the command runs pg_dump/mysqldump/etc. against $DATABASE_URL). For managed databases, prefer
+# databases (the command runs pg_dump against $DATABASE_URL). For managed databases, prefer
 # the provider's native backups. For embedded SQLite, the app's data PVC is mounted read-only at /data
 # (needs RWX or same-node scheduling, since the app also mounts it).
 backup:
   enabled: false
   schedule: "0 2 * * *"          # cron; default nightly 02:00
-  image: ""                       # a DB-client image (e.g. postgres:16-alpine); empty -> the app image (has sqlite3)
+  image: ""                       # a DB-client image (e.g. postgres:16-alpine); empty -> the app image, which has no database client
   command: []                     # the backup command, e.g.:
   #   - /bin/sh
   #   - -c

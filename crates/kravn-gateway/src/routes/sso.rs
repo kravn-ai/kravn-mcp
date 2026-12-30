@@ -1,4 +1,4 @@
-//! Configuración e ingreso con el proveedor de la empresa. Espejo de `routes/sso.routes.ts`.
+//! Configuración e ingreso con el proveedor de la empresa.
 
 use crate::auth::guard::Session;
 use crate::auth::sso::{self, metadata::parse_metadata, AuthConfig};

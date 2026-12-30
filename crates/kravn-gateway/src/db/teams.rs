@@ -1,4 +1,4 @@
-//! Equipos, quién está en cada uno y qué herramientas puede usar. Espejo de `TeamsRepo`.
+//! Equipos, quién está en cada uno y qué herramientas puede usar.
 
 use super::{is_duplicate, now, Change, Param, Row, Store};
 use crate::contracts::permissions::{

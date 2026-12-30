@@ -1,4 +1,4 @@
-//! Sesiones abiertas: una fila por token de sesión emitido. Espejo de `SessionsRepo`.
+//! Sesiones abiertas: una fila por token de sesión emitido.
 //!
 //! Sirven para el cierre por inactividad y para que cada uno vea y cierre las suyas. Cerrar una también
 //! anula su token (`tokens::revoke`), que es lo que lo rechaza al instante.

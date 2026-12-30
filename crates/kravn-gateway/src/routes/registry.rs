@@ -1,4 +1,4 @@
-//! El catálogo y las definiciones de herramientas que cambiaron. Espejo de `routes/registry.routes.ts`.
+//! El catálogo y las definiciones de herramientas que cambiaron.
 
 use crate::auth::guard::Session;
 use crate::contracts::registry::{Invoke, INVOKE};

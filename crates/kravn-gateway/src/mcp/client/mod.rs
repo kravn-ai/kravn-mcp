@@ -1,4 +1,4 @@
-//! Kravn como cliente: la conexión con cada servidor MCP. Espejo de `mcp/upstream.ts`.
+//! Kravn como cliente: la conexión con cada servidor MCP.
 
 pub mod a2a;
 mod http;

@@ -119,7 +119,7 @@ without relying on a vendor's word.
 
 ## Portability & data ownership
 
-The store is portable across SQLite, PostgreSQL, MySQL/MariaDB and SQL Server, with versioned migrations
+The store is portable across SQLite and PostgreSQL, with versioned migrations
 and standard backup tooling. Your data lives in your database — there is no proprietary lock-in on the
 persistence layer.
 

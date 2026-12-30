@@ -1,5 +1,4 @@
-//! La administración de los agentes de la organización. Espejo de `routes/agents.routes.ts`. Quien los usa los ve en
-//! `/api/chat/agents`.
+//! La administración de los agentes de la organización. Quien los usa los ve en `/api/chat/agents`.
 
 use crate::auth::guard::Session;
 use crate::contracts::chat::{AgentFields, CREATE_AGENT, UPDATE_AGENT};

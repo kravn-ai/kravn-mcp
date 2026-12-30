@@ -1,6 +1,4 @@
-//! Versión que reporta el gateway. Espejo de `apps/gateway/src/version.ts`.
-//!
-//! En el TS: `process.env.KRAVN_VERSION?.trim() || KRAVN_VERSION`. Un valor vacío o solo con espacios
+//! Versión que reporta el gateway: la de `KRAVN_VERSION`. Un valor vacío o solo con espacios
 //! cae al valor por defecto; cualquier otro se usa tal cual, sin trim extra.
 
 /// Espejo de `KRAVN_VERSION` en `packages/contracts/src/index.ts`. Si cambia allá, cambia acá.

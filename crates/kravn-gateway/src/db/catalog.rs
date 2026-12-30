@@ -1,4 +1,4 @@
-//! Herramientas, recursos y prompts de los servidores conectados. Espejo de `RegistryRepo`.
+//! Herramientas, recursos y prompts de los servidores conectados.
 
 use super::{now, Change, Row, Store};
 use crate::crypto::{short_hash, slugify};

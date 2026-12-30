@@ -1,5 +1,5 @@
-//! Las herramientas de punta a punta, con un servidor MCP de mentira en esta máquina. Lo que contesta cada ruta se
-//! compara con el TS en `parity/scenarios/registry`; acá va lo que necesita esperar o mirar dos cosas a la vez.
+//! Las herramientas de punta a punta, con un servidor MCP de mentira en esta máquina. Acá va
+//! también lo que necesita esperar o mirar dos cosas a la vez.
 
 mod common;
 

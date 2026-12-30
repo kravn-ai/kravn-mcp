@@ -1,6 +1,5 @@
-//! Ingreso con el proveedor de la empresa. Espejo de `auth/sso.service.ts`: la configuración guardada, los
-//! dos ingresos y a qué cuenta corresponde quien entra. Cómo se habla con cada proveedor está en `oidc` y
-//! `saml`.
+//! Ingreso con el proveedor de la empresa: la configuración guardada, los dos ingresos y a qué cuenta corresponde quien
+//! entra. Cómo se habla con cada proveedor está en `oidc` y `saml`.
 
 pub mod metadata;
 pub mod oidc;

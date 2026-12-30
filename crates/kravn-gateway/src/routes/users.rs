@@ -1,4 +1,4 @@
-//! Cuentas. Espejo de `routes/users.routes.ts`.
+//! Cuentas.
 //!
 //! Los cambios que pueden dejar a Kravn sin administradores se hacen de a uno, para que dos a la vez no se
 //! salteen el control.

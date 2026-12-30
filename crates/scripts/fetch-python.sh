@@ -13,7 +13,7 @@ sha256=b14b2a33a64ab8b48cc21ab0fcc87d6164de8b60edb174d75a031ccea5112a81
 url=https://github.com/brettcannon/cpython-wasi-build/releases/download/v$version/$name
 
 crates=$(cd "$(dirname "$0")/.." && pwd)
-wheels=$crates/../apps/gateway/assets/pyodide-wheels
+wheels=$crates/wheels
 dir=${1:-$crates/assets/python}
 
 if command -v sha256sum > /dev/null; then sum=sha256sum; else sum="shasum -a 256"; fi

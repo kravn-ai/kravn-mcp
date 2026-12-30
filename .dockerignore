@@ -1,7 +1,6 @@
 node_modules
 **/node_modules
 **/dist
-apps/gateway/public
 .nx
 data
 .git
@@ -14,4 +13,3 @@ charts
 .vscode
 crates/target
 crates/assets
-parity

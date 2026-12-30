@@ -1,5 +1,5 @@
-//! El chat, las automatizaciones y A2A de punta a punta, con un modelo de mentira en esta máquina. Lo que contesta cada
-//! ruta se compara con el TS en `parity/scenarios`; acá va lo que Rust hace distinto y lo que pasa a destiempo.
+//! El chat, las automatizaciones y A2A de punta a punta, con un modelo de mentira en esta máquina. Mira sobre
+//! todo lo que pasa a destiempo.
 
 mod common;
 

@@ -1,4 +1,4 @@
-//! Cuentas. Espejo de `UsersRepo`.
+//! Cuentas.
 
 use super::{now, Change, Param, Row, Store};
 use crate::crypto::new_id;

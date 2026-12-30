@@ -10,15 +10,14 @@ changed. You do not decide what the release is.
 
 ## Ground rules
 
-- Source of facts: the diff, the commits, and the reports from `standards`, `parity`, `rust-tests`
+- Source of facts: the diff, the commits, and the reports from `standards`, `rust-tests`
   and `security`. Never invent a version, a date, a metric, or a test result.
 - Do not bump the version in `charts/kravn/Chart.yaml` or tag anything. Those belong to the owner.
   If a version is needed, ask for it in your report.
 - The CHANGELOG is written for users: a benefit-first line saying what they can now do, not the
   internal mechanic. Use the marker legend: 📣 announce-worthy, 🔒 security, ⚡ performance,
   🧩 integration, 🐛 fix. A fix still gets a 🐛 line.
-- Do not write a record for something that did not ship. A ported slice that is not yet at
-  parity is recorded as work in progress in `BUILD_PROGRESS.md`, not in the CHANGELOG.
+- Do not write a record for something that did not ship. Something half done is recorded as work in progress in `BUILD_PROGRESS.md`, not in the CHANGELOG.
 
 ## What to write, and where
 
@@ -26,7 +25,7 @@ changed. You do not decide what the release is.
    come from the caller. Without them, write the entry under an `## [Unreleased]` heading and say so.
 2. **SECURITY.md change log** (§8): one row per release that touched security, from the `security`
    agent's report. No row without a CONFIRMED finding or a security-sensitive change.
-3. **BUILD_PROGRESS.md**: one entry for each substantial feature or slice, with its parity verdict.
+3. **BUILD_PROGRESS.md**: one entry for each substantial feature.
 4. **Public website** (`apps/website`): update the relevant guide page only when the change is
    user-facing: a new integration, an auth or SSO capability, a config surface, or an install step.
    Follow `apps/website/SEO.md` for titles and descriptions, and register new pages in the VitePress

@@ -1,5 +1,4 @@
-//! Quién usa cada endpoint MCP, y qué herramientas ve. Espejo de `mcp/endpoint-access.ts` y de
-//! `allowedToolIdsForUser`.
+//! Quién usa cada endpoint MCP, y qué herramientas ve.
 //!
 //! Administrar Kravn no da permiso para usar un endpoint restringido: para eso hay que estar en uno de sus
 //! equipos, como cualquiera.

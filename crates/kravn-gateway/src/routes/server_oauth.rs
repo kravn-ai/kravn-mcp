@@ -1,4 +1,4 @@
-//! La vuelta de una autorización con un servidor MCP. Espejo de `routes/server-oauth.routes.ts`.
+//! La vuelta de una autorización con un servidor MCP.
 //!
 //! Es pública: el navegador vuelve sin la sesión de Kravn, y lo que la valida es el `state`. Contesta una página
 //! sin código, con todo lo que vino de afuera escapado.

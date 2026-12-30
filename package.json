@@ -15,10 +15,10 @@
     "check:i18n": "node scripts/check-i18n.mjs",
     "build:pnpm": "pnpm -r build",
     "dev": "pnpm dev:gateway",
-    "dev:gateway": "KRAVN_STATIC_DIR=apps/gateway/public KRAVN_PYTHON_DIR=crates/assets/python cargo run --manifest-path crates/Cargo.toml",
+    "dev:gateway": "KRAVN_STATIC_DIR=apps/operator/dist KRAVN_PYTHON_DIR=crates/assets/python cargo run --manifest-path crates/Cargo.toml",
     "dev:operator": "pnpm --filter @kravn/operator dev",
     "dev:client": "pnpm --filter @kravn/client dev",
-    "start": "KRAVN_STATIC_DIR=apps/gateway/public KRAVN_PYTHON_DIR=crates/assets/python cargo run --manifest-path crates/Cargo.toml --release"
+    "start": "KRAVN_STATIC_DIR=apps/operator/dist KRAVN_PYTHON_DIR=crates/assets/python cargo run --manifest-path crates/Cargo.toml --release"
   },
   "devDependencies": {
     "nx": "^20.3.3"

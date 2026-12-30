@@ -1,5 +1,5 @@
-//! OAuth para los clientes MCP. Espejo de `routes/oauth.routes.ts`. Lo que pide el estándar está en la raíz;
-//! lo que usa la pantalla de consentimiento, en `/api` y con sesión.
+//! OAuth para los clientes MCP. Lo que pide el estándar está en la raíz; lo que usa la pantalla de consentimiento, en
+//! `/api` y con sesión.
 
 use crate::auth::guard::{cookie, Session};
 use crate::auth::oauth::{self, Consent, OAuthError, Start, PENDING_FOR};

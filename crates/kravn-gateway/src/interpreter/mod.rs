@@ -1,5 +1,4 @@
-//! El intérprete de Python de `kravn_run_python`: CPython compilado para WASI, corriendo en wasmtime. Espejo de
-//! `interpreter/{executor,worker}.ts`, que usa Pyodide.
+//! El intérprete de Python de `kravn_run_python`: CPython compilado para WASI, corriendo en wasmtime.
 //!
 //! El código lo escribe un modelo y se trata como hostil. Cada ejecución arranca un Python nuevo, con su memoria y
 //! su disco (`fs.rs`), y al terminar no queda nada de ella. Lo único que alcanza del host está en `wasi.rs`.

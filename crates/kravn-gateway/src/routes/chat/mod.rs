@@ -1,4 +1,4 @@
-//! El chat: todo lo de cada persona. Espejo de `routes/chat.routes.ts`.
+//! El chat: todo lo de cada persona.
 //!
 //! No pide permisos de la consola, solo una sesión. Lo que es de otro responde igual que lo que no existe.
 

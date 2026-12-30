@@ -1166,13 +1166,12 @@ multi-instance phase 3: migrate seeded singleton natives to normal instances + c
 
 ## Port a Rust
 
-El gateway se porta de `apps/gateway` (TypeScript) a `crates/kravn-gateway`, por partes. El TS queda sin cambios
-hasta el corte, que es cuando una instalación nueva pueda hacer exactamente lo mismo. Cómo se trabaja cada parte:
-`.kravn/agents/porter.md`. Cómo se compara con el TS: `parity/README.md`.
+El gateway pasó de TypeScript (`apps/gateway`) a Rust (`crates/kravn-gateway`), con las 164 rutas. El TypeScript y las
+comparaciones (`parity/`) se borraron cuando los dos contestaron igual a 2.668 pedidos sobre SQLite y PostgreSQL. Están en
+el historial de git, hasta el commit anterior al que los borra.
 
-**Rutas: todas (164).** La imagen, el chart, el CI y `npm start` ya usan Rust. Falta borrar `apps/gateway` y `parity/`,
-con el OK del dueño. Antes hay que mudar lo que Rust todavía usa de ahí: la salida del panel (`apps/gateway/public`) y los
-paquetes de Python (`apps/gateway/assets/pyodide-wheels`). También hay que actualizar `AGENTS.md`.
+Los 17 conectores están en `kravn-connectors`, un paquete de [kravn-core](https://github.com/kravn-ai/kravn-core) que
+también pueden usar Kravn Local y Kravn Code. `crates/Cargo.toml` dice qué commit usa el gateway.
 
 | Parte | Estado |
 |---|---|

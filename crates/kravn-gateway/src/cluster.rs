@@ -1,5 +1,5 @@
-//! Estado efímero que varias réplicas tienen que compartir: contadores de intentos, ingresos a medio hacer,
-//! códigos y tickets. Espejo de `cluster/shared-store.ts`.
+//! Estado efímero que varias réplicas tienen que compartir: contadores de intentos, ingresos a medio hacer, códigos y
+//! tickets.
 //!
 //! Sin `KRAVN_REDIS_URL` vive en el proceso, que alcanza para una réplica. Con Redis, si deja de contestar:
 //!  - los contadores y lo que se guarda con `set` siguen en la memoria de cada réplica. El freno a los
