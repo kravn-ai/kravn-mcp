@@ -28,6 +28,10 @@ avisar. `parity/` compara el resto pedido por pedido.
 - Cada pedido deja una línea de log, no dos, y las sondas ninguna.
 - `favicon.ico` sale como `image/x-icon`, y los archivos del panel no llevan `ETag` (sí `Last-Modified`).
 
+- Entrar bien borra los intentos fallados de ese correo, no los de la IP. Con el correo bloqueado, la contraseña solo se
+  mira si llega de una IP sin fallos: así nadie deja afuera a otro.
+- La auditoría reconoce un secreto también por su contenido, no solo por el nombre del campo.
+
 ## SSO y SCIM
 
 - SAML exige emisor, destinatario y una confirmación vigente; cada respuesta sirve una vez. Rechaza DTD, instrucciones
@@ -63,6 +67,14 @@ avisar. `parity/` compara el resto pedido por pedido.
 - Las plantillas de prompts corren aisladas, con límites de tiempo y tamaño. En el TS una plantilla podía ejecutar
   código en el proceso del gateway.
 
+- Cambiar la dirección de un servidor o de una integración pide escribir de nuevo su credencial.
+- Los encabezados y variables que parecen secretos se ven como `[hidden]`. No se acepta un valor que empiece con
+  `enc:v1:` o `enc:v2:`, ni `command`, `args`, `env` o `url` en el servidor de un plugin.
+- La huella va por herramienta, y cambiarle el nombre también pide aprobación. `tool-changes` muestra qué cambió del
+  esquema, y aprobar falla si la definición cambió después de verla.
+- Kravn no sigue la redirección de un servidor MCP a otro origen, tampoco de http a https.
+- Las reglas de aprobación siguen valiendo cuando se renombra el servidor. La vista previa avisa si está cortada.
+
 ## Plugins
 
 - Un control que no puede revisar algo no lo deja pasar. Una expresión mal escrita frena todo hasta corregirla; el TS la
@@ -75,11 +87,14 @@ avisar. `parity/` compara el resto pedido por pedido.
 - La vista previa de la auditoría no lleva los secretos conocidos.
 - Los plugins propios corren en un motor aislado, sin Node.js: `import`, `require` y `process` fallan con un mensaje
   claro. No hay `Intl`, `crypto.subtle`, `setInterval`, `FormData` ni streaming. Límites: 128 MB, 2 segundos de cálculo
-  y 30 por llamada. Pasarse reinicia el motor y pierde lo que tuviera en memoria.
+  y 30 por llamada. Pasarse reinicia el motor, pierde lo que tuviera en memoria y, si era un
+  control, frena la llamada o retiene el resultado.
 - `ctx.deny()` vale aunque el plugin falle después.
 
 ## Integraciones
 
+- Una ruta con `..`, también codificada, se rechaza en todas. Kubernetes no acepta `/` ni `%` en un nombre y tapa los
+  Secrets también dentro de una lista.
 - Jira: `public:"false"` queda interno, y si falta una clave se dice cuál.
 - Tempo: un argumento nulo es como no mandarlo, `"false"` es no, y avisa cuando hay más resultados.
 - Testmo: un número mal escrito es un error. Zoho: `record` tiene que ser un objeto.
@@ -153,7 +168,10 @@ avisar. `parity/` compara el resto pedido por pedido.
 
 - El ingreso por SSO no queda atado al navegador que lo empezó, `InResponseTo` no se valida y se acepta SHA-1.
 - Una cuenta local creada antes se une a la del SSO con el mismo correo.
-- Quien puede editar un servidor puede cambiarle la dirección, y Kravn manda la credencial guardada a la nueva.
+- Quien puede cambiar el comando de un servidor stdio puede leer las variables guardadas de ese servidor. Sus argumentos
+  se ven en claro.
+- Con `KRAVN_TRUST_PROXY` en 1, que es el valor por defecto, y sin un proxy adelante, quien llama puede inventar su IP.
+- Un plugin que atrapa el error de un límite del motor y sigue, o lanza otro, no frena la llamada.
 - El turno de las renovaciones de OAuth es por proceso, y los clientes registrados que nadie usa no se borran (hasta
   50.000).
 - Cambiar la dirección de un proveedor de modelos conserva la clave guardada.

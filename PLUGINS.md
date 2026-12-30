@@ -17,7 +17,8 @@ you need to build, test, install and share one.
 > network with `fetch`. **Only install plugins you trust.**
 >
 > Limits: 128 MB of memory, 2 seconds of computation and 30 seconds in total per call. Going over restarts the
-> plugin's engine, and it loses whatever it kept in memory.
+> plugin's engine, and it loses whatever it kept in memory. If the plugin is a hook, the call is refused or its result
+> withheld: a control that could not finish does not let anything through.
 
 ---
 

@@ -88,8 +88,7 @@ async fn changes(State(app): State<App>, session: Session) -> Result<Json<Value>
     Ok(Json(json!({ "changes": changes })))
 }
 
-/// Con `pendingHash`, el de la definición que se vio, aprueba esa y no una que haya llegado después. El panel
-/// todavía no lo manda.
+/// Con `pendingHash`, el de la definición que se vio, aprueba esa y no una que haya llegado después.
 async fn approve(
     State(app): State<App>,
     session: Session,
