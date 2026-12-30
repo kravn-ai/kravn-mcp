@@ -54,6 +54,8 @@ jobs:
     env:
       KRAVN_TEST_POSTGRES: postgres://postgres:kravn@127.0.0.1:5432/postgres
       KRAVN_TEST_REDIS: redis://127.0.0.1:6379
+      # Debug information makes linking the tests take several GB of memory and disk.
+      CARGO_PROFILE_DEV_DEBUG: 0
     defaults:
       run:
         working-directory: crates
