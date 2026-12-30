@@ -112,6 +112,17 @@ async fn upload(
             text: String::new(),
         }
     });
+    // Los que hacen las herramientas también cuentan.
+    let text = read.text.replace('\0', "");
+    let used = attachments::total(&app.db, &me.id, &id).await?;
+    if used + (size + text.len()) as i64 > attachments::MAX_TOTAL {
+        let message = "This conversation already holds too many files (max 50 MB). Start a new chat to send more.";
+        return Err(ApiError::new(
+            StatusCode::PAYLOAD_TOO_LARGE,
+            "too_large",
+            message,
+        ));
+    }
     let new = NewAttachment {
         conversation_id: &id,
         name: &name,
@@ -119,7 +130,7 @@ async fn upload(
         size: size as i64,
         kind: read.kind.as_str(),
         // PostgreSQL no guarda ceros en un texto.
-        text: &read.text.replace('\0', ""),
+        text: &text,
         b64: &b64,
     };
     let stored = attachments::create(&app.db, &me.id, new).await;

@@ -52,7 +52,7 @@ for (const type of TYPES) {
 const models = ['claude-opus-4-8', 'Claude-Opus-4-7', 'claude-opus-4-6', 'claude-sonnet-5', 'claude-sonnet-4-6', 'claude-haiku-4-5', 'claude-haiku-4-6', 'claude-fable-5', 'claude-mythos-5',
   'claude-sonnet-4-20250514', 'claude-opus-4-1', 'claude-opus-4-0', 'claude-3-7-sonnet-latest', 'claude-3-5-sonnet-latest', 'claude-3-haiku', 'us.anthropic.claude-sonnet-4-5', 'otro'];
 for (const model of models) chat(`anthropic: razonar con ${model}`, 'anthropic', { model }, answer('anthropic'));
-chat('anthropic: pide herramientas y razona', 'anthropic', { tools }, claude([...reasoning, { type: 'text', text: 'Voy.' }, { type: 'tool_use', id: 't1', name: 'buscar', input: { q: 'a', n: 1.0, m: 0.5 } }, { type: 'tool_use', id: 't2', name: 'hora' }, { type: 'server_tool_use', id: 's' }], { input_tokens: 9, output_tokens: '4', cache_read_input_tokens: 7 }));
+chat('anthropic: pide herramientas y razona', 'anthropic', { tools }, claude([...reasoning, { type: 'text', text: 'Voy.' }, { type: 'tool_use', id: 't1', name: 'buscar', input: { q: 'a', n: 1.0, m: 0.5 } }, { type: 'tool_use', id: 't2', name: 'hora' }, { type: 'server_tool_use', id: 's' }], { input_tokens: 9, output_tokens: '4' }));
 chat('anthropic: cuentas raras', 'anthropic', {}, claude([], { input_tokens: 'muchos', output_tokens: null }));
 chat('openai: pide herramientas', 'openai', { tools }, openai({ role: 'assistant', content: null, tool_calls: [call('c1', 'buscar', '{"q":"a"}', { extra: { a: 1 } })] }));
 chat('openai: sin cuentas', 'openai', {}, json({ choices: [{ message: { content: 'x', tool_calls: [] } }] }));

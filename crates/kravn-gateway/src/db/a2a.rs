@@ -179,6 +179,13 @@ pub async fn update(db: &Store, id: &str, changes: Changes<'_>) -> Result<bool> 
     Ok(done > 0)
 }
 
+/// Si todavía hay que hacerla. Para quien la está haciendo.
+pub async fn is_open(db: &Store, id: &str) -> Result<bool> {
+    let sql = "SELECT id FROM a2a_tasks
+        WHERE id = ? AND state NOT IN ('completed', 'canceled', 'failed', 'rejected')";
+    Ok(db.get(sql, params![id]).await?.is_some())
+}
+
 /// Registra a dónde avisar, o lo reemplaza. `token` va cifrado. `false` si ese identificador es de otra tarea.
 pub async fn set_push(
     db: &Store,

@@ -8,6 +8,7 @@ use super::{context, tools::Entry};
 use crate::auth::AuthUser;
 use crate::contracts::chat::UpdateConversation;
 use crate::contracts::llm::ProviderType;
+use crate::db::a2a;
 use crate::db::attachments::{self, NewAttachment};
 use crate::db::conversations::{self, Conversation, Message as Stored};
 use crate::db::llm::{self as providers, Provider};
@@ -63,6 +64,8 @@ pub struct Turn<'a> {
     pub attachments: &'a [String],
     /// Lo manda una automatización, no una persona.
     pub automated: bool,
+    /// La tarea de A2A que lo pidió. Si se cancela, el turno se corta.
+    pub task: Option<&'a str>,
 }
 
 /// Manda un mensaje y devuelve la respuesta, ya guardada. El error es para mostrar.
@@ -101,7 +104,7 @@ pub async fn send(
     let can_run_code = can_call && tools.interpreter;
     let files = attachments::files(db, &user.id, &chat.id).await?;
     let mut messages = vec![Message::System(
-        context::system(db, user, &chat, can_run_code).await?,
+        context::system(app, user, &chat, endpoint, can_run_code).await?,
     )];
     messages.extend(context::history(app, user, &chat, endpoint, &files).await?);
     let mut talk = Talk {
@@ -113,6 +116,7 @@ pub async fn send(
         trimmed: false,
         files: context::workspace(files),
         made: Vec::new(),
+        task: turn.task,
         report,
     };
     let mut answer = if can_call && !tools.offered.is_empty() {
@@ -204,10 +208,19 @@ struct Talk<'a> {
     files: Vec<File>,
     /// Los adjuntos que salieron de este turno.
     made: Vec<String>,
+    task: Option<&'a str>,
     report: Report<'a>,
 }
 
 impl Talk<'_> {
+    /// Se mira en la base porque la cancelación puede entrar por otra réplica.
+    async fn still_wanted(&self) -> Result<()> {
+        match self.task {
+            Some(id) if !a2a::is_open(&self.app.db, id).await? => bail!("The task was canceled."),
+            _ => Ok(()),
+        }
+    }
+
     async fn with_tools(&mut self, tools: &Toolbox) -> Result<String> {
         let max_rounds = match self.app.settings.get().governance.chat_max_tool_rounds {
             0 => 12,
@@ -227,6 +240,7 @@ impl Talk<'_> {
             let calls = said.tool_calls.clone();
             self.messages.push(Message::Assistant(said));
             for call in &calls {
+                self.still_wanted().await?;
                 let result = self.call(tools, call).await;
                 self.messages.push(result);
             }
@@ -236,6 +250,7 @@ impl Talk<'_> {
 
     /// Le pide al modelo lo que sigue. Si la conversación no entra, saca lo más viejo y prueba de nuevo.
     async fn ask(&mut self, tools: &[Tool]) -> Result<Said> {
+        self.still_wanted().await?;
         let app = self.app;
         let mut left = TRIMS;
         let reply = loop {

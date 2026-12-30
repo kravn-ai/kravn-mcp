@@ -98,6 +98,7 @@ async fn attempt(
         content: &content,
         attachments: &[],
         automated: true,
+        task: None,
     };
     let reply = turn::send(app, &owner, turn, &|_| {}).await?;
     let memo = config.memory_enabled.then(|| rules::memo(&reply.content));
@@ -137,14 +138,8 @@ async fn tick(app: &App, turns: &Arc<Semaphore>) -> Result<()> {
     for automation in store::due(&app.db, &now()).await? {
         // El turno se pide antes de quedarse con ella: si acá no hay lugar, la puede correr otra.
         let turn = turns.clone().acquire_owned().await?;
-        let at = automation.config.next_run_at.as_deref().unwrap_or_default();
-        let key = format!("sched:{}:{at}", automation.id);
-        let claim = app.shared.increment(&key, Duration::from_secs(300)).await;
-        if claim.count != 1 {
-            continue;
-        }
-        // La próxima vez se anota antes de correr: aunque tarde, no se dispara dos veces.
         let config = &automation.config;
+        let was = config.next_run_at.as_deref().unwrap_or_default();
         let next = next_run(
             &config.kind,
             &config.cron,
@@ -160,7 +155,10 @@ async fn tick(app: &App, turns: &Arc<Semaphore>) -> Result<()> {
             );
             None
         });
-        store::advance(&app.db, &automation.id, next.as_deref(), &now()).await?;
+        // La próxima vez se anota antes de correr, y solo una réplica lo logra: esa es la que la corre.
+        if !store::advance(&app.db, &automation.id, was, next.as_deref(), &now()).await? {
+            continue;
+        }
         let app = app.clone();
         tokio::spawn(async move {
             run(&app, &automation, &automation.config.kind, None).await;

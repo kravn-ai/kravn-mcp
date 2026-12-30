@@ -10,6 +10,7 @@ use axum::{Json, Router};
 use common::{boot, Answer, Kravn};
 use hmac::{Hmac, Mac};
 use kravn_gateway::automations::runner;
+use kravn_gateway::db::attachments::{self, NewAttachment};
 use kravn_gateway::params;
 use serde_json::{json, Value};
 use sha2::Sha256;
@@ -125,6 +126,17 @@ impl Chat {
         answer.body["runs"].as_array().unwrap().clone()
     }
 
+    async fn with_python(&self) {
+        let python = "/api/plugins/kravn-code-interpreter";
+        self.call(Method::PATCH, python, json!({ "enabled": true }))
+            .await;
+        wait(async || {
+            let tools = self.k.get("/api/tools", &self.ana).await.body.to_string();
+            tools.contains("kravn_run_python").then_some(())
+        })
+        .await;
+    }
+
     async fn a2a(&self, method: &str, params: Value) -> Value {
         let body = json!({ "jsonrpc": "2.0", "id": 1, "method": method, "params": params });
         self.post("/a2a", body).await.body
@@ -139,14 +151,7 @@ impl Chat {
 #[tokio::test]
 async fn a_file_made_by_a_tool_can_be_downloaded_and_used_again() {
     for c in chats().await {
-        let python = "/api/plugins/kravn-code-interpreter";
-        c.call(Method::PATCH, python, json!({ "enabled": true }))
-            .await;
-        wait(async || {
-            let tools = c.k.get("/api/tools", &c.ana).await.body.to_string();
-            tools.contains("kravn_run_python").then_some(())
-        })
-        .await;
+        c.with_python().await;
         let chat = c.open("m").await;
         let run = |code: &str| format!("usar kravn_run_python {}", json!({ "code": code }));
         let made = c.say(&chat, &run("open('a.csv', 'w').write('a,b')")).await;
@@ -193,6 +198,85 @@ async fn an_old_message_that_is_now_forbidden_does_not_reach_the_model() {
         let seen = c.last().to_string();
         assert!(!seen.contains("secreto"), "{seen}");
         assert!(seen.contains("withheld by policy") && seen.contains("hola"));
+    }
+}
+
+#[tokio::test]
+async fn what_goes_with_the_message_is_checked_too() {
+    let hook = "export default {
+        manifest: { id: 'censor', name: 'C', version: '1.0.0', type: 'hook', description: '' },
+        hooks: { onChatInput(ctx) {
+            if (ctx.content.includes('secreto')) ctx.deny('no');
+            ctx.content = ctx.content.replaceAll('4111', '****');
+        } },
+    };";
+    for c in chats().await {
+        let project = c.post(
+            "/api/chat/projects",
+            json!({ "name": "P", "instructions": "el secreto del proyecto" }),
+        );
+        let project = id(&project.await.body["project"]);
+        let documents = format!("/api/chat/projects/{project}/documents");
+        for (name, content) in [("d1", "un secreto"), ("d2", "tarjeta 4111")] {
+            let made = c.post(&documents, json!({ "name": name, "content": content }));
+            assert_eq!(made.await.status, StatusCode::CREATED);
+        }
+        let memory = json!({ "content": "mi secreto" });
+        assert_eq!(
+            c.post("/api/chat/memory", memory).await.status,
+            StatusCode::CREATED
+        );
+        let body = json!({ "providerId": c.provider, "model": "m", "projectId": project });
+        let chat = c.post("/api/chat/conversations", body).await;
+        let chat = id(&chat.body["conversation"]);
+        let db = &c.k.app.db;
+        let me = db.get("SELECT id FROM users", &[]).await.unwrap().unwrap();
+        let mut files = Vec::new();
+        for (name, text) in [("a.txt", "otro secreto"), ("b.txt", "clave 4111")] {
+            let new = NewAttachment {
+                conversation_id: &chat,
+                name,
+                mime: "text/plain",
+                size: 1,
+                kind: "text",
+                text,
+                b64: "eA==",
+            };
+            let made = attachments::create(db, &me.text("id").unwrap(), new).await;
+            files.push(made.unwrap().unwrap().id);
+        }
+        let path = format!("/api/chat/conversations/{chat}/messages");
+        c.post(&path, json!({ "content": "hola", "attachmentIds": files }))
+            .await;
+        let seen = c.last()[0]["content"].as_str().unwrap().to_owned();
+        assert_eq!(seen.matches("secreto").count(), 4, "{seen}");
+
+        c.post(
+            "/api/plugins/import",
+            json!({ "id": "censor", "source": hook }),
+        )
+        .await;
+        c.call(
+            Method::PATCH,
+            "/api/plugins/censor",
+            json!({ "enabled": true }),
+        )
+        .await;
+        let steps = json!({ "steps": [{ "pluginId": "censor", "enabled": true }] });
+        c.call(Method::PUT, "/api/pipeline/global/onChatInput", steps)
+            .await;
+        assert_eq!(c.say(&chat, "chau").await.status, StatusCode::OK);
+        let seen = c.last()[0]["content"].as_str().unwrap().to_owned();
+        assert!(
+            !seen.contains("secreto") && !seen.contains("4111"),
+            "{seen}"
+        );
+        assert_eq!(seen.matches("[Withheld by policy.]").count(), 4, "{seen}");
+        // Lo que no se frenó llega, ya corregido.
+        assert!(
+            seen.contains("tarjeta ****") && seen.contains("clave ****"),
+            "{seen}"
+        );
     }
 }
 
@@ -303,6 +387,28 @@ async fn a_canceled_task_stays_canceled() {
         let after = c.a2a("tasks/get", task).await;
         assert_eq!(after["result"]["status"]["state"], "canceled");
         assert_eq!(after["result"]["artifacts"], json!([]));
+    }
+}
+
+#[tokio::test]
+async fn a_canceled_task_does_not_go_on() {
+    for c in chats().await {
+        c.k.configure(&c.ana, json!({ "a2a": { "serverEnabled": true } }))
+            .await;
+        c.with_python().await;
+        let agent = json!({ "name": "Lenta", "providerId": c.provider, "model": "lento", "access": "authenticated" });
+        c.post("/api/agents", agent).await;
+        let text = "usar kravn_run_python {\"code\":\"print(1)\"}";
+        let message = json!({ "parts": [{ "kind": "text", "text": text }] });
+        let send = json!({ "message": message, "configuration": { "blocking": false } });
+        let task = c.a2a("message/send", send).await;
+        wait(async || (!c.asked.lock().unwrap().is_empty()).then_some(())).await;
+        assert!(c.asked.lock().unwrap()[0]["tools"].is_array());
+        c.a2a("tasks/cancel", json!({ "id": task["result"]["id"] }))
+            .await;
+        // El modelo pide la herramienta después: ni se usa ni se le vuelve a preguntar.
+        tokio::time::sleep(Duration::from_millis(1_500)).await;
+        assert_eq!(c.asked.lock().unwrap().len(), 1);
     }
 }
 

@@ -488,21 +488,24 @@ async fn run(app: App, job: Job, live: Option<&Live>) -> Result<Task> {
         state: Some("working"),
         ..Changes::default()
     };
-    store::update(db, id, working).await?;
+    let wanted = store::update(db, id, working).await?;
     let current = || async {
         let task = store::by_id(db, &user.id, id).await?;
         task.context("the task is gone")
     };
-    tell(status_event(&current().await?, false));
+    let task = current().await?;
+    // La cancelaron antes de empezar.
+    if !wanted {
+        tell(status_event(&task, true));
+        return Ok(task);
+    }
+    tell(status_event(&task, false));
 
     let mut conversation = None;
     let done = answer(&app, &job, &mut conversation).await;
     let (state, text) = match &done {
         Ok(text) => ("completed", text.clone()),
-        Err(error) => {
-            tracing::warn!(task = id, error = %format!("{error:#}"), "a2a task failed");
-            ("failed", describe(error).chars().take(2000).collect())
-        }
+        Err(error) => ("failed", describe(error).chars().take(2000).collect()),
     };
     let message = message(&text);
     let artifact = json!({
@@ -527,7 +530,10 @@ async fn run(app: App, job: Job, live: Option<&Live>) -> Result<Task> {
         }
         let (action, failed) = match done {
             Ok(_) => ("a2a.task.complete", false),
-            Err(_) => ("a2a.task.fail", true),
+            Err(error) => {
+                tracing::warn!(task = id, error = %format!("{error:#}"), "a2a task failed");
+                ("a2a.task.fail", true)
+            }
         };
         audit(&app, action, &job.caller, &task, failed).await;
         tokio::spawn(push(app.clone(), task.clone()));
@@ -562,6 +568,7 @@ async fn answer(app: &App, job: &Job, opened: &mut Option<String>) -> Result<Str
         content: &job.text,
         attachments: &[],
         automated: false,
+        task: Some(&job.task.id),
     };
     Ok(turn::send(app, user, turn, &|_| {}).await?.content)
 }
@@ -617,8 +624,11 @@ fn target(task_id: &str, id: &str, url: &str) -> Value {
 
 /// Avisa cómo terminó. Quien lo reciba puede estar caído o ser hostil: no demora ni hace fallar nada.
 async fn push(app: App, task: Task) {
+    // El camino suele llevar un secreto, y el error de `reqwest` trae la dirección entera.
     let failed = |url: &str, error: &str| {
-        tracing::warn!(task = task.id, url, error, "a2a push notification failed");
+        let host = url::Url::parse(url).map(|u| u.origin().ascii_serialization());
+        let host = host.unwrap_or_default();
+        tracing::warn!(task = task.id, host, error, "a2a push notification failed");
     };
     let targets = match store::pushes(&app.db, &task.id).await {
         Ok(targets) => targets,
@@ -636,7 +646,10 @@ async fn push(app: App, task: Task) {
                 request = request.bearer_auth(app.encryptor.decrypt(token)?);
             }
             let request = request.json(&body).timeout(Duration::from_secs(10));
-            request.send().await?.error_for_status()?;
+            let answer = request.send().await.map_err(reqwest::Error::without_url)?;
+            answer
+                .error_for_status()
+                .map_err(reqwest::Error::without_url)?;
             anyhow::Ok(())
         };
         if let Err(error) = send.await {

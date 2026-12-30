@@ -263,15 +263,26 @@ pub async fn due(db: &Store, at: &str) -> Result<Vec<Automation>> {
     Ok(due?.into_iter().filter(|a| a.config.enabled).collect())
 }
 
-/// Anota que empieza a correr, y cuándo le toca de nuevo. Para el planificador.
-pub async fn advance(db: &Store, id: &str, next: Option<&str>, at: &str) -> Result<()> {
+/// Anota que empieza a correr, y cuándo le toca de nuevo. `false` si ya no le tocaba en `was`: se la quedó otro. Para el
+/// planificador.
+pub async fn advance(
+    db: &Store,
+    id: &str,
+    was: &str,
+    next: Option<&str>,
+    at: &str,
+) -> Result<bool> {
     let columns = vec![
         ("next_run_at", next.into()),
         ("last_run_at", at.into()),
         ("last_status", "running".into()),
         ("last_error", Param::Null),
     ];
-    db.update("chat_automations", id, columns).await
+    let mine = "id = ? AND next_run_at = ?";
+    let done = db
+        .update_where("chat_automations", columns, mine, params![id, was])
+        .await?;
+    Ok(done > 0)
 }
 
 /// Abre una corrida, y devuelve su identificador. Para quien las corre.
@@ -584,7 +595,9 @@ mod tests {
                 (&now_due[0].id, now_due[0].user_id.as_str()),
                 (&task.id, "ana")
             );
-            advance(&db, &task.id, None, at).await.unwrap();
+            let was = now_due[0].config.next_run_at.as_deref().unwrap();
+            assert!(advance(&db, &task.id, was, None, at).await.unwrap());
+            assert!(!advance(&db, &task.id, was, None, at).await.unwrap());
             assert!(due(&db, at).await.unwrap().is_empty());
             let running = by_id(&db, "ana", &task.id).await.unwrap().unwrap();
             assert_eq!(running.last_status.as_deref(), Some("running"));

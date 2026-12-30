@@ -7,7 +7,7 @@ use axum::http::{header, Method, Request, StatusCode};
 use axum::Router;
 use http_body_util::BodyExt;
 use kravn_gateway::db::{automations, llm};
-use kravn_gateway::{app, config::Env, crypto::new_id, services::App, services::Services};
+use kravn_gateway::{app, config::Env, crypto::new_id, params, services::App, services::Services};
 use serde_json::{json, Value};
 use std::collections::HashMap;
 use std::net::SocketAddr;
@@ -433,7 +433,7 @@ async fn nobody_picks_a_tool_out_of_reach() {
                 .run(
                     "INSERT INTO tools (id, server_id, name, description, input_schema, enabled, created_at, updated_at)
                      VALUES (?,'s',?,'','{}',1,'','')",
-                    kravn_gateway::params![id, id],
+                    params![id, id],
                 )
                 .await
                 .unwrap();
@@ -458,7 +458,7 @@ async fn nobody_picks_a_tool_out_of_reach() {
             .db
             .run(
                 "UPDATE chat_projects SET tool_ids = '[\"cerrada\"]' WHERE id = ?",
-                kravn_gateway::params![&id],
+                params![&id],
             )
             .await
             .unwrap();
@@ -495,6 +495,40 @@ async fn a_file_goes_up_and_comes_down_the_same() {
         let big = k.send(upload(&ana, &chat, "b.txt", &big)).await;
         assert_eq!(big.status, StatusCode::PAYLOAD_TOO_LARGE);
         assert_eq!(big.body["error"]["code"], "too_large");
+    }
+}
+
+#[tokio::test]
+async fn a_conversation_and_a_project_hold_only_so_much() {
+    for k in boot().await {
+        let ana = k.setup().await;
+        let own = k.belongings(&ana).await;
+        let send = async || {
+            k.send(upload(&ana, &own.conversation, "b.txt", b"hola"))
+                .await
+        };
+        assert_eq!(send().await.status, StatusCode::CREATED);
+        let almost = 50 * 1024 * 1024 - 1;
+        let sql = "UPDATE chat_attachments SET size = ? WHERE id = ?";
+        k.app.db.run(sql, params![almost, &own.file]).await.unwrap();
+        let full = send().await;
+        assert_eq!(full.status, StatusCode::PAYLOAD_TOO_LARGE);
+        assert_eq!(full.body["error"]["code"], "too_large");
+
+        let path = format!("/api/chat/projects/{}/documents", own.project);
+        let add = async |content: &str| {
+            let body = json!({ "name": "d", "content": content });
+            k.call(&ana, POST, &path, body).await.status
+        };
+        assert_eq!(add("x").await, StatusCode::CREATED);
+        let sql = "UPDATE chat_project_documents SET content = ? WHERE id = ?";
+        let big = "a".repeat(4_999_990);
+        k.app
+            .db
+            .run(sql, params![big, &own.document])
+            .await
+            .unwrap();
+        assert_eq!(add("0123456789").await, StatusCode::PAYLOAD_TOO_LARGE);
     }
 }
 

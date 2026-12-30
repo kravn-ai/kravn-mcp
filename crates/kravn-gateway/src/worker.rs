@@ -20,11 +20,12 @@ use tokio::process::Command;
 use tokio::sync::Semaphore;
 
 const ARG: &str = "read-file";
-/// Alcanza para una foto de 50 megapíxeles y para las planillas y los documentos de verdad.
-const MAX_MEMORY: usize = 768 * 1024 * 1024;
+/// Alcanza para una foto de 50 megapíxeles y para las planillas y los documentos de verdad. Se suma a lo que usan el
+/// gateway y el intérprete: si cambia, cambia el tope de memoria del chart.
+const MAX_MEMORY: usize = 640 * 1024 * 1024;
 const MAX_TIME: Duration = Duration::from_secs(30);
 /// Cuántos a la vez. Los demás esperan.
-static TURNS: Semaphore = Semaphore::const_new(2);
+static TURNS: Semaphore = Semaphore::const_new(1);
 
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]

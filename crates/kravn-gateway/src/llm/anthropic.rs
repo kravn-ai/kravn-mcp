@@ -143,6 +143,9 @@ pub fn read(data: &Value) -> Reply {
     if read > 0 || written > 0 {
         tracing::debug!(read, written, "anthropic prompt cache");
     }
+    // `input_tokens` no incluye lo que pasó por la caché, y también se usó.
+    let mut tokens = Tokens::read(&usage["input_tokens"], &usage["output_tokens"]);
+    tokens.input = tokens.input.saturating_add(read).saturating_add(written);
     let mut said = Said::default();
     for block in data["content"].as_array().into_iter().flatten() {
         match block["type"].as_str().unwrap_or_default() {
@@ -161,8 +164,20 @@ pub fn read(data: &Value) -> Reply {
             _ => {}
         }
     }
-    Reply {
-        said,
-        tokens: Tokens::read(&usage["input_tokens"], &usage["output_tokens"]),
+    Reply { said, tokens }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn what_went_through_the_cache_was_used_too() {
+        let usage = json!({
+            "input_tokens": 10, "output_tokens": 5,
+            "cache_read_input_tokens": 200, "cache_creation_input_tokens": 3000,
+        });
+        let tokens = read(&json!({ "usage": usage })).tokens;
+        assert_eq!((tokens.input, tokens.output), (3210, 5));
     }
 }

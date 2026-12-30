@@ -17,6 +17,9 @@ use axum::routing::{delete, get, post};
 use axum::Router;
 use serde_json::{json, Value};
 
+/// Cuántos caracteres pueden sumar los documentos de un proyecto: se leen todos en cada mensaje.
+const MAX_DOCUMENTS: i64 = 5_000_000;
+
 pub fn routes() -> Router<App> {
     Router::new()
         .route("/api/chat/projects", get(list).post(create))
@@ -153,6 +156,16 @@ async fn add_document(
     let request: AddDocument = body.parse(&ADD_DOCUMENT)?;
     let me = &session.user;
     find_editable(&app, me, &id).await?;
+    let kept = projects::documents(&app.db, &me.id, &id).await?;
+    let used: i64 = kept.iter().map(|d| d.size).sum();
+    if used + request.content.chars().count() as i64 > MAX_DOCUMENTS {
+        let message = "This project already holds too many documents (max 5,000,000 characters). Delete one first.";
+        return Err(ApiError::new(
+            StatusCode::PAYLOAD_TOO_LARGE,
+            "too_large",
+            message,
+        ));
+    }
     let document =
         projects::add_document(&app.db, &me.id, &id, &request.name, &request.content).await?;
     let document = document.ok_or_else(|| ApiError::not_found("Project not found."))?;

@@ -385,6 +385,35 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn only_the_last_files_that_fit_are_read() {
+        for db in stores().await {
+            let id = titled(&db, "ana", "Uno").await;
+            let said = add_message(&db, "ana", &id, "user", "hola", None).await;
+            let said = said.unwrap().unwrap().id;
+            let size = attachments::MAX_TOTAL / 2;
+            for name in ["1", "2", "3"] {
+                let new = NewAttachment {
+                    name,
+                    size,
+                    ..file(&id)
+                };
+                let sent = attachments::create(&db, "ana", new).await;
+                let ids = [sent.unwrap().unwrap().id];
+                attachments::link(&db, "ana", &id, &said, &ids)
+                    .await
+                    .unwrap();
+                tokio::time::sleep(std::time::Duration::from_millis(2)).await;
+            }
+            let read = attachments::files(&db, "ana", &id).await.unwrap();
+            let read: Vec<_> = read.iter().map(|f| f.name.as_str()).collect();
+            assert_eq!(read, ["2", "3"]);
+            let total = attachments::total(&db, "ana", &id).await.unwrap();
+            assert_eq!(total, size * 3 + 6);
+            assert_eq!(attachments::total(&db, "beto", &id).await.unwrap(), 0);
+        }
+    }
+
+    #[tokio::test]
     async fn pinned_go_first_and_archived_apart() {
         for db in stores().await {
             let [one, two, _] = [

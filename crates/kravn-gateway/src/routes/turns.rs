@@ -49,6 +49,7 @@ async fn reply(
         content: &message.content,
         attachments: &message.attachment_ids,
         automated: false,
+        task: None,
     };
     let done = async {
         let message = turn::send(app, user, turn, report).await?;

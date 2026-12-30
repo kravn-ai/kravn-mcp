@@ -115,6 +115,10 @@ avisar. `parity/` compara el resto pedido por pedido.
   clave, y si no se pudo conectar dicen por qué. El nombre de un modelo no puede cambiar la dirección a la que se llama.
 - Un mensaje viejo que hoy frenaría una política le llega al modelo como `[Message withheld by policy.]`. El TS lo
   mandaba entero.
+- Los controles de entrada del chat miran también los archivos adjuntos, los recuerdos y las instrucciones y documentos
+  del proyecto, uno por vez. Lo que frenan llega como `[Withheld by policy.]`. Las imágenes no se miran.
+- Los archivos de una conversación suman hasta 50 MB y los documentos de un proyecto hasta 5 millones de caracteres.
+- Los tokens que Anthropic leyó o guardó en su caché también cuentan para el límite de uso.
 - Los archivos del chat van solo a las herramientas que son plugins de Kravn. Con dos del mismo nombre vale el último.
 - El turno termina aunque quien pregunta se vaya, también sin transmisión en vivo.
 - Un archivo muy grande contesta 413, y un pedido que no es un formulario, 400. Los tamaños de texto son en caracteres.
@@ -123,7 +127,8 @@ avisar. `parity/` compara el resto pedido por pedido.
 - Automatizaciones: una fecha sin zona usa la de la automatización, y una que no se entiende da 400. No se aceptan una
   expresión vacía ni un aviso firmado sin secreto. Borrar una borra sus conversaciones, menos las que alguien contestó.
 - El reloj corre hasta 8 a la vez; el TS, de a una. La dirección de un aviso no se escribe en los logs.
-- A2A: una tarea cancelada queda cancelada aunque el modelo conteste después. Sin un destino de aviso válido, el
+- El reloj se reparte entre réplicas por la base, así que cada vez corre una sola aunque Redis esté caído.
+- A2A: una tarea cancelada queda cancelada aunque el modelo conteste después, y no usa más herramientas. Sin un destino de aviso válido, el
   encargo queda `rejected` y no se hace. Un destino no puede usar el identificador de otra tarea.
 - A2A: los datos mal se explican con `path` y `message`, y la auditoría anota de dónde vino también al terminar.
 
@@ -152,6 +157,7 @@ avisar. `parity/` compara el resto pedido por pedido.
 - El turno de las renovaciones de OAuth es por proceso, y los clientes registrados que nadie usa no se borran (hasta
   50.000).
 - Cambiar la dirección de un proveedor de modelos conserva la clave guardada.
+- Un aviso firmado se puede repetir cambiándole el encabezado que lo identifica: la firma cubre solo el cuerpo.
 - Las herramientas elegidas en un proyecto, un agente o una automatización no pasan por los controles propios de un
   endpoint, como pedir aprobación. Los globales valen siempre.
 

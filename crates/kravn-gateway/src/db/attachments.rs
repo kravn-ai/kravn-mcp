@@ -6,6 +6,9 @@ use crate::params;
 use anyhow::Result;
 use serde::Serialize;
 
+/// Cuánto pueden ocupar los archivos de una conversación.
+pub const MAX_TOTAL: i64 = 50 * 1024 * 1024;
+
 /// Un archivo sin su contenido.
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -131,14 +134,30 @@ pub async fn texts(
         .collect()
 }
 
-/// Los archivos en sí: las imágenes que ve el modelo y lo que usan las herramientas.
+/// Cuánto ocupan los de una conversación, con su texto y también los que no se mandaron.
+pub async fn total(db: &Store, user_id: &str, conversation_id: &str) -> Result<i64> {
+    let row = db
+        .get(
+            "SELECT CAST(COALESCE(SUM(size + LENGTH(extracted_text)), 0) AS BIGINT) AS total
+             FROM chat_attachments WHERE conversation_id = ? AND user_id = ?",
+            params![conversation_id, user_id],
+        )
+        .await?;
+    row.map_or(Ok(0), |row| row.int("total"))
+}
+
+/// Los archivos en sí: las imágenes que ve el modelo y lo que usan las herramientas. Los últimos que entren en
+/// [`MAX_TOTAL`]: se leen todos a memoria.
 pub async fn files(db: &Store, user_id: &str, conversation_id: &str) -> Result<Vec<File>> {
     let rows = db
         .all(
-            "SELECT message_id, name, data_b64 FROM chat_attachments
-             WHERE conversation_id = ? AND user_id = ? AND message_id IS NOT NULL
-             ORDER BY created_at ASC, id ASC",
-            params![conversation_id, user_id],
+            "SELECT message_id, name, data_b64 FROM chat_attachments WHERE id IN (
+                 SELECT id FROM (
+                     SELECT id, SUM(size) OVER (ORDER BY created_at DESC, id DESC) AS total FROM chat_attachments
+                     WHERE conversation_id = ? AND user_id = ? AND message_id IS NOT NULL
+                 ) recent WHERE total <= ?
+             ) ORDER BY created_at ASC, id ASC",
+            params![conversation_id, user_id, MAX_TOTAL],
         )
         .await?;
     rows.iter()

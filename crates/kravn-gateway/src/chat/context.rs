@@ -4,7 +4,7 @@
 use super::access::can_use_agent;
 use crate::auth::AuthUser;
 use crate::db::conversations::{self, Conversation, Message as Stored};
-use crate::db::{agents, attachments, memory, projects, Store};
+use crate::db::{agents, attachments, memory, projects};
 use crate::llm::{Image, Message, Said};
 use crate::plugins::hooks::{Context, Point};
 use crate::plugins::sdk::{Actor, File};
@@ -16,7 +16,9 @@ use std::collections::HashMap;
 /// En caracteres.
 const PROJECT_DOCUMENTS: usize = 60_000;
 const ATTACHMENTS: usize = 120_000;
+const BETWEEN: &str = "\n\n---\n\n";
 const WITHHELD: &str = "[Message withheld by policy.]";
+const CONTEXT_WITHHELD: &str = "[Withheld by policy.]";
 
 /// Pasa lo que escribió una persona por los controles de entrada. Falla si uno lo frena.
 pub async fn screen(
@@ -36,6 +38,13 @@ pub async fn screen(
         Value::String(text) => text,
         other => other.to_string(),
     })
+}
+
+/// Lo que acompaña al mensaje pasa por los mismos controles que el mensaje: si no, alcanzaría con ponerlo en un archivo.
+/// Lo que uno frena no llega, y el turno sigue.
+async fn allowed(app: &App, user: &AuthUser, endpoint: Option<&str>, text: &str) -> String {
+    let screened = screen(app, user, endpoint, text).await;
+    screened.unwrap_or_else(|_| CONTEXT_WITHHELD.into())
 }
 
 /// La conversación entera, con las imágenes de cada mensaje.
@@ -93,11 +102,14 @@ fn image_mime(name: &str) -> Option<&'static str> {
 
 /// Un agente o un proyecto que ya no se comparte con la persona no aporta nada.
 pub async fn system(
-    db: &Store,
+    app: &App,
     user: &AuthUser,
     chat: &Conversation,
+    endpoint: Option<&str>,
     can_run_code: bool,
 ) -> Result<String> {
+    let db = &app.db;
+    let allowed = async |text: &str| allowed(app, user, endpoint, text).await;
     let mut parts = vec![
         "You are Kravn, a helpful corporate AI assistant. Use the available tools when relevant."
             .to_owned(),
@@ -119,17 +131,23 @@ pub async fn system(
             .collect();
         parts.push(format!(
             "The user has asked you to remember the following about them:\n{}",
-            facts.join("\n")
+            allowed(&facts.join("\n")).await
         ));
     }
     if let Some(id) = &chat.project_id {
         if let Some(project) = projects::by_id(db, &user.id, id).await? {
             let text = project.instructions.trim();
             if !text.is_empty() {
+                let text = allowed(text).await;
                 parts.push(format!("Project instructions:\n{text}"));
             }
             let documents = projects::contents(db, &user.id, id).await?;
-            if let Some(documents) = within(&documents, PROJECT_DOCUMENTS) {
+            let mut pieces = Vec::new();
+            for piece in within(&documents, PROJECT_DOCUMENTS) {
+                pieces.push(allowed(&piece).await);
+            }
+            if !pieces.is_empty() {
+                let documents = pieces.join(BETWEEN);
                 parts.push(format!(
                     "The following project documents are provided as reference context:\n\n{documents}"
                 ));
@@ -140,7 +158,12 @@ pub async fn system(
     let names: Vec<_> = files.iter().map(|(name, _)| name.clone()).collect();
     let mut files = files;
     files.retain(|(_, text)| !text.trim().is_empty());
-    if let Some(files) = within(&files, ATTACHMENTS) {
+    let mut pieces = Vec::new();
+    for piece in within(&files, ATTACHMENTS) {
+        pieces.push(allowed(&piece).await);
+    }
+    if !pieces.is_empty() {
+        let files = pieces.join(BETWEEN);
         parts.push(format!(
             "The user attached the following files — use them to answer:\n\n{files}"
         ));
@@ -150,14 +173,14 @@ pub async fn system(
             "To transform or complete a file (e.g. fill in a spreadsheet), call the kravn_run_python tool with Python code. \
              The attached files ({}) are in the working directory by name. \
              Save your result to a new file in the working directory (e.g. \"completed.xlsx\") to give the user a download.",
-            names.join(", ")
+            allowed(&names.join(", ")).await
         ));
     }
     Ok(parts.join("\n\n"))
 }
 
 /// Los que entran enteros. De los demás va solo el nombre, para que el modelo sepa que existen.
-fn within(files: &[(String, String)], mut budget: usize) -> Option<String> {
+fn within(files: &[(String, String)], mut budget: usize) -> Vec<String> {
     let pieces = files.iter().map(|(name, text)| {
         let piece = format!("# {name}\n{text}");
         let size = piece.chars().count();
@@ -167,8 +190,7 @@ fn within(files: &[(String, String)], mut budget: usize) -> Option<String> {
         budget -= size;
         piece
     });
-    let pieces: Vec<_> = pieces.collect();
-    (!pieces.is_empty()).then(|| pieces.join("\n\n---\n\n"))
+    pieces.collect()
 }
 
 /// Los archivos del chat, como los reciben las herramientas.
@@ -190,10 +212,14 @@ mod tests {
         let files = [("a", "ññ"), ("b", "0123456789"), ("c", "x")];
         let files = files.map(|(name, text)| (name.to_owned(), text.to_owned()));
         assert_eq!(
-            within(&files, 12).unwrap(),
-            "# a\nññ\n\n---\n\n# b\n[omitted — context budget exceeded]\n\n---\n\n# c\nx"
+            within(&files, 12),
+            [
+                "# a\nññ",
+                "# b\n[omitted — context budget exceeded]",
+                "# c\nx"
+            ]
         );
-        assert_eq!(within(&[], 12), None);
+        assert!(within(&[], 12).is_empty());
     }
 
     #[test]
