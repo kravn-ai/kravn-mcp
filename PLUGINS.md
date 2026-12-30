@@ -11,10 +11,13 @@ either:
 Both kinds use the **same contract** and the same install/enable flow. This guide tells you everything
 you need to build, test, install and share one.
 
-> **Trust model (read this first).** Plugins run **in-process**, with the same privileges as the Kravn
-> server (full Node.js access). They are powerful by design — like Apigee policies or VS Code
-> extensions. **Only install plugins you trust.** A hardened, sandboxed execution mode is on the
-> roadmap; today, treat installing a plugin like running code on your server.
+> **Trust model (read this first).** Plugins run in an isolated JavaScript engine inside the Kravn process: they
+> cannot read files, environment variables or other plugins' memory, and there is no Node.js. They still see and
+> change everything that goes through their hooks, receive the credentials you configure for them, and can call the
+> network with `fetch`. **Only install plugins you trust.**
+>
+> Limits: 128 MB of memory, 2 seconds of computation and 30 seconds in total per call. Going over restarts the
+> plugin's engine, and it loses whatever it kept in memory.
 
 ---
 
@@ -269,8 +272,9 @@ Plugins are stored **in the database**, not on the pod's filesystem. The module 
 - The plugins directory is only an optional ingestion inbox for developers — it is *not* where plugins live.
 
 **Self-contained requirement:** because plugins load from memory, a plugin must be a single
-self-contained module. Node.js built-ins (`node:crypto`, `node:url`, …) are available; **external npm
-packages are not resolvable** — bundle anything you need into the single file before importing it.
+self-contained module — bundle anything you need into the single file before importing it. `import`, `require` and
+`process` are not available, and neither are the Node.js built-ins (`node:crypto`, `node:url`, …), `Intl`,
+`crypto.subtle`, `setInterval`, `FormData` or streaming responses. Using one fails with a message that says so.
 
 ---
 

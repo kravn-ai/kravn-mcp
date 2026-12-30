@@ -40,7 +40,8 @@ A TypeScript monorepo (**pnpm + Nx**):
 
 | Package | What |
 |---|---|
-| `apps/gateway` | Fastify control-plane backend: MCP core (upstream client + downstream JSON-RPC), registry, settings, auth/RBAC, SSO, teams, plugins, LLM providers, chat runtime, SSRF-safe HTTP, metrics, logs. Portable store over **SQLite / PostgreSQL / MySQL · MariaDB / SQL Server** with versioned migrations (Knex). Serves the operator SPA. |
+| `crates/kravn-gateway` | Control-plane backend in **Rust** (axum): MCP core (upstream client + downstream JSON-RPC), registry, settings, auth/RBAC, SSO, teams, plugins, LLM providers, chat runtime, SSRF-safe HTTP, metrics, logs. Portable store over **SQLite / PostgreSQL / MySQL · MariaDB / SQL Server** with versioned migrations. Serves the operator SPA. |
+| `apps/gateway` | The previous TypeScript backend. It is kept only to compare against ([`parity/`](parity/README.md)). |
 | `apps/operator` | Vue 3 operator console (admin + gateway sections). Built into `apps/gateway/public` → one container serves API + operator UI. |
 | `apps/client` | Vue 3 end-user app (chat + conversations) — a separate deployable (its own port/pod). |
 | `packages/contracts` | Shared zod schemas (settings, entities, DTOs, permissions). |
@@ -49,11 +50,12 @@ A TypeScript monorepo (**pnpm + Nx**):
 
 ## Run it locally
 
-Requires Node 22+ and pnpm 9 (`npm i -g pnpm@9`).
+Requires Node 22+ and pnpm 9 (`npm i -g pnpm@9`) for the apps, and Rust (stable) with a C compiler for the gateway.
 
 ```bash
 pnpm install
 pnpm build             # nx run-many -t build (operator builds into apps/gateway/public)
+sh crates/scripts/fetch-python.sh   # once: the Python of the code interpreter
 pnpm start             # gateway on http://localhost:8080  → operator + setup wizard
 ```
 
@@ -101,13 +103,13 @@ manual DDL. Pick the engine with `DATABASE_URL`; the same migrations run on all 
 | MySQL / MariaDB | `mysql://user:pass@host:3306/kravn` |
 | SQL Server | `sqlserver://user:pass@host:1433/kravn?encrypt=true` |
 
-Migrations run automatically on boot; the platform creates/updates every table itself. Knex serializes
-concurrent runs with a lock, so multiple replicas booting at once won't corrupt the schema.
+Migrations run automatically on boot; the platform creates/updates every table itself. Concurrent runs
+are serialized with a lock, so multiple replicas booting at once won't corrupt the schema.
 
 On Kubernetes with an **external database**, the Helm chart goes one step further with **no configuration**:
 it runs a `pre-install`/`pre-upgrade` hook Job that applies the schema **once** before the pods roll (Helm
 waits for the Job to finish, then brings up the Deployment). The Job runs the same image with the `migrate`
-subcommand (`node apps/gateway/dist/main.js migrate` — apply schema and exit). With embedded SQLite there's
+subcommand (`kravn-gateway migrate` — apply schema and exit). With embedded SQLite there's
 no shared database, so each pod just migrates its own file on boot and no Job is rendered.
 
 Set `KRAVN_DB_SCHEMA` to build all tables inside a specific schema (**PostgreSQL + SQL Server**) — it's

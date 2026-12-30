@@ -5,7 +5,7 @@ external databases, TLS, HA) see the [Installation Manual](/guide/installation).
 
 ## Prerequisites
 
-- **Docker** (for the quickest start), or **Node 22+ and pnpm 9** (to run from source), or a
+- **Docker** (for the quickest start), or **Node 22+, pnpm 9 and Rust** (to run from source), or a
   **Kubernetes** cluster with Helm 3 (for a cluster install).
 - Nothing else — Kravn ships with an embedded SQLite database and generates its own signing key on first
   boot.
@@ -27,6 +27,7 @@ kubectl port-forward svc/kravn 8080:80
 ```bash [From source]
 pnpm install
 pnpm build                   # operator UI builds into the gateway
+sh crates/scripts/fetch-python.sh   # once: Python for the code interpreter
 pnpm start                   # → http://localhost:8080
 ```
 

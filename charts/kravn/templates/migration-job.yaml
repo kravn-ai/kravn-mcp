@@ -39,7 +39,7 @@ spec:
           securityContext:
             {{- toYaml .Values.securityContext | nindent 12 }}
           # Apply the schema and exit (the rest of the app never starts in this Job).
-          command: ["node", "apps/gateway/dist/main.js", "migrate"]
+          command: ["/app/kravn-gateway", "migrate"]
           env:
             # The migration process is stateless (no SQLite file, no secret.key); /tmp is always writable.
             - name: KRAVN_DATA_DIR

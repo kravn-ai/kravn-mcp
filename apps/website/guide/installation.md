@@ -9,7 +9,7 @@ Kubernetes cluster. For a two-minute taste, see the [Quickstart](/guide/getting-
 
 | To run… | You need |
 |---|---|
-| From source | Node **22+** and pnpm **9** (`npm i -g pnpm@9`) |
+| From source | Node **22+**, pnpm **9** (`npm i -g pnpm@9`) and Rust (stable) with a C compiler |
 | With Docker | Docker (and Docker Compose for the compose flow) |
 | On Kubernetes | A cluster + **Helm 3** |
 
@@ -149,6 +149,7 @@ Kravn can derive its public base URL from the request, or you can set it explici
 ```bash
 pnpm install
 pnpm build                 # operator UI builds into the gateway
+sh crates/scripts/fetch-python.sh   # once: Python for the code interpreter
 pnpm start                 # gateway on http://localhost:8080
 ```
 

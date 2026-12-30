@@ -12,3 +12,6 @@ data
 charts
 *.md
 .vscode
+crates/target
+crates/assets
+parity

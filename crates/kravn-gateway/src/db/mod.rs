@@ -39,7 +39,7 @@ use sqlx::sqlite::{
     SqliteArguments, SqliteConnectOptions, SqliteJournalMode, SqlitePool, SqlitePoolOptions,
     SqliteRow, SqliteSynchronous,
 };
-use sqlx::{Postgres, Row as _, Sqlite};
+use sqlx::{AssertSqlSafe, Postgres, Row as _, Sqlite};
 use std::str::FromStr;
 use std::time::Duration;
 
@@ -238,9 +238,7 @@ impl Store {
                     .await
                     .context("cannot connect to PostgreSQL")?;
                 if let Some(schema) = schema {
-                    // `schema` ya pasó por el filtro de identificadores de `config`.
-                    sqlx::query(&format!("CREATE SCHEMA IF NOT EXISTS \"{schema}\""))
-                        .execute(&pool)
+                    create_schema(&pool, schema)
                         .await
                         .context("cannot create KRAVN_DB_SCHEMA")?;
                 }
@@ -385,8 +383,23 @@ impl Store {
     }
 }
 
-fn bind_sqlite<'q>(sql: &'q str, params: &[Param]) -> Query<'q, Sqlite, SqliteArguments<'q>> {
-    params.iter().fold(sqlx::query(sql), |q, p| match p {
+/// `IF NOT EXISTS` no alcanza: pide permiso para crear aunque ya exista, y a la cuenta de la aplicación le suelen dar
+/// solo su esquema.
+async fn create_schema(pool: &PgPool, schema: &str) -> Result<()> {
+    let known = sqlx::query("SELECT 1 FROM pg_namespace WHERE nspname = $1");
+    if known.bind(schema).fetch_optional(pool).await?.is_none() {
+        // `schema` ya pasó por el filtro de identificadores de `config`.
+        let sql = format!("CREATE SCHEMA IF NOT EXISTS \"{schema}\"");
+        sqlx::query(AssertSqlSafe(sql)).execute(pool).await?;
+    }
+    Ok(())
+}
+
+// Lo que viene de afuera va siempre en los parámetros: el SQL lo escribe solo este programa.
+
+fn bind_sqlite(sql: &str, params: &[Param]) -> Query<'static, Sqlite, SqliteArguments> {
+    let query = sqlx::query(AssertSqlSafe(sql.to_owned()));
+    params.iter().fold(query, |q, p| match p {
         Param::Null => q.bind(None::<String>),
         Param::Int(v) => q.bind(*v),
         Param::Bool(v) => q.bind(*v),
@@ -394,8 +407,9 @@ fn bind_sqlite<'q>(sql: &'q str, params: &[Param]) -> Query<'q, Sqlite, SqliteAr
     })
 }
 
-fn bind_postgres<'q>(sql: &'q str, params: &[Param]) -> Query<'q, Postgres, PgArguments> {
-    params.iter().fold(sqlx::query(sql), |q, p| match p {
+fn bind_postgres(sql: &str, params: &[Param]) -> Query<'static, Postgres, PgArguments> {
+    let query = sqlx::query(AssertSqlSafe(sql.to_owned()));
+    params.iter().fold(query, |q, p| match p {
         // Va escrito en el SQL: ver `numbered`.
         Param::Null => q,
         Param::Int(v) => q.bind(*v),
@@ -493,6 +507,39 @@ mod tests {
     fn dates_are_written_like_javascript() {
         let at = time::macros::datetime!(2026-01-02 03:04:05.6 -3);
         assert_eq!(timestamp(at), "2026-01-02T06:04:05.600Z");
+    }
+
+    #[tokio::test]
+    async fn an_account_that_only_owns_its_schema_is_enough() {
+        let Ok(url) = std::env::var("KRAVN_TEST_POSTGRES") else {
+            return;
+        };
+        let admin = PgPool::connect(&url).await.unwrap();
+        let name = format!("t_{}", crate::crypto::new_id());
+        for sql in [
+            format!("CREATE ROLE {name} LOGIN PASSWORD 'clave'"),
+            format!("CREATE SCHEMA {name} AUTHORIZATION {name}"),
+        ] {
+            sqlx::query(AssertSqlSafe(sql))
+                .execute(&admin)
+                .await
+                .unwrap();
+        }
+        let mut url = url::Url::parse(&url).unwrap();
+        url.set_username(&name).unwrap();
+        url.set_password(Some("clave")).unwrap();
+        let (url, schema) = (url.to_string(), Some(name.clone()));
+        let store = Store::open(&Database::Postgres { url, schema }).await;
+        store.unwrap().close().await;
+        for sql in [
+            format!("DROP SCHEMA {name} CASCADE"),
+            format!("DROP ROLE {name}"),
+        ] {
+            sqlx::query(AssertSqlSafe(sql))
+                .execute(&admin)
+                .await
+                .unwrap();
+        }
     }
 
     #[tokio::test]

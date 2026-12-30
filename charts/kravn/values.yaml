@@ -22,7 +22,7 @@ fullnameOverride: ""
 #   all     -> everything (control-plane API + MCP endpoint + operator UI + chat). Default.
 #   gateway -> control-plane API + MCP endpoint + operator UI only (no end-user chat / code interpreter).
 #   chat    -> end-user chat API only.
-# For a pure MCP gateway at minimal memory, set role: gateway (the Pyodide code interpreter never loads).
+# For a pure MCP gateway at minimal memory, turn the code interpreter plugin off: Python loads the first time it is used.
 role: "all"
 
 # Externally-visible URL (OAuth callbacks / absolute links). Empty -> derived from the incoming request.
@@ -225,13 +225,14 @@ metrics:
     labels: {}
 
 resources:
-  # The default (role: all) ships the Pyodide code interpreter, whose WASM sandbox is capped at ~768MB
-  # per run — so the pod needs headroom. For a pure gateway (role: gateway) you can lower the limit to ~512Mi.
+  # The worst case is a Python run (300–400 MB that stay after the first one, plus up to 768 MB while it runs) at the
+  # same time as an uploaded file being read (up to 640 MB, one at a time). With the code interpreter plugin turned
+  # off you can lower the limit to ~1Gi.
   requests:
     cpu: 100m
     memory: 256Mi
   limits:
-    memory: 1280Mi
+    memory: 2Gi
 
 # ServiceAccount the gateway pod runs as. Only needed for the native **Kubernetes** integration in
 # IN-CLUSTER mode (plugin configured with an EMPTY API server): the tools then authenticate with this

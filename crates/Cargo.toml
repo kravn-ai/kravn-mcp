@@ -51,7 +51,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 sha1 = "0.11"
 sha2 = "0.10"
-sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "tls-rustls-ring-webpki", "sqlite", "postgres", "migrate", "macros"] }
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "tls-rustls-ring-webpki", "sqlite", "postgres", "migrate", "macros"] }
 ssf-rs = "0.1"
 subtle = "2"
 time = { version = "0.3", features = ["formatting", "parsing", "macros"] }
@@ -74,3 +74,6 @@ zip = { version = "9", default-features = false, features = ["deflate"] }
 # Las contraseñas se derivan con scrypt, que sin optimizar tarda diez veces más: las pruebas lo sufren.
 [profile.dev.package."*"]
 opt-level = 2
+
+[profile.release]
+strip = true

@@ -52,7 +52,7 @@ reaches the service:
 | **Argo CD** | GitOps automation over the Argo CD API — list/get applications with health & sync status, create/update/sync/delete apps and ApplicationSets, inspect manifests, and roll back. Includes `argocd_clone_app` to stamp a live app into new environments. |
 | **HTTP Request** | A configurable **API connector** with three lock levels — **Pinned** (fire one exact request the model can only trigger), **Scoped** (a base URL the client calls paths under, never another host), or **Open** (any public URL). Auth headers are encrypted, applied server-side, never shown to the model, and never leak across a cross-host redirect; a read-only toggle blocks writes. JSON responses come back as **TOML** and HTML as **Markdown** to save tokens. SSRF-guarded; add it again per API. |
 | **LinkedIn** | Read the authenticated member's profile and **publish posts/shares** on their behalf, over LinkedIn's official OAuth 2.0 API (OpenID Connect + Share on LinkedIn). Standard-app scope only — profile search, messaging and jobs need LinkedIn partner programs. Includes a mutating action (posting). |
-| **Code Interpreter** | Runs Python in a Pyodide/WASM sandbox (no host filesystem or network) to read and transform attached files — e.g. complete an Excel and return it as a download. |
+| **Code Interpreter** | Runs Python in a WebAssembly sandbox (no host filesystem or network) to read and transform attached files — e.g. complete an Excel and return it as a download. |
 
 Both reach the target system over the network, so **whether data stays on-prem depends on the target**, not
 on the connector kind — a self-hosted Odoo/SharePoint stays inside your perimeter; a cloud service does not.
