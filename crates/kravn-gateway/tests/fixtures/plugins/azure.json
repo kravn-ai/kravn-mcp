@@ -1,0 +1,3925 @@
+{
+ "now": 1767225600,
+ "cases": [
+  {
+   "name": "sin configurar",
+   "config": {},
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "azure_list_subscriptions",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Azure is not configured. Set the Tenant ID, Client ID and Client Secret of a service principal (App registration) with read-only RBAC (Reader + Cost Management Reader + Monitoring Reader)."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "inquilino que cambia la ruta",
+   "config": {
+    "tenantId": "../otro",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "azure_list_subscriptions",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Azure is not configured. Set the Tenant ID, Client ID and Client Secret of a service principal (App registration) with read-only RBAC (Reader + Cost Management Reader + Monitoring Reader)."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "sin clave",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": " ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "azure_list_subscriptions",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Azure is not configured. Set the Tenant ID, Client ID and Client Secret of a service principal (App registration) with read-only RBAC (Reader + Cost Management Reader + Monitoring Reader)."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "nube desconocida",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a",
+    "cloud": "https://otra.com"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "azure_list_subscriptions",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Unknown Azure cloud 'https://otra.com'."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "herramienta desconocida",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "nada",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Unknown tool: nada"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "suscripciones",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/11111111-0000-4000-8000-00000000000a/oauth2/v2.0/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=22222222-0000-4000-8000-00000000000a&client_secret=se%26cr%3Deto+%C3%B1&scope=https%3A%2F%2Fmanagement.azure.com%2F.default"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYS0xIiwiZXhwaXJlc19pbiI6MzU5OSwidG9rZW5fdHlwZSI6IkJlYXJlciJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://management.azure.com/subscriptions?api-version=2020-01-01",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha-1"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJ2YWx1ZSI6W3sic3Vic2NyaXB0aW9uSWQiOiIzMzMzMzMzMy0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMGEiLCJkaXNwbGF5TmFtZSI6IlByb2R1Y2Npw7NuIiwic3RhdGUiOiJFbmFibGVkIn0seyJzdWJzY3JpcHRpb25JZCI6IngifSx7fV19"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "azure_list_subscriptions",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "• 33333333-0000-4000-8000-00000000000a  —  Producción  (Enabled)\n• x  —    ()\n• undefined  —    ()"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "suscripciones, ninguna",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a",
+    "cloud": ""
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/11111111-0000-4000-8000-00000000000a/oauth2/v2.0/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=22222222-0000-4000-8000-00000000000a&client_secret=se%26cr%3Deto+%C3%B1&scope=https%3A%2F%2Fmanagement.azure.com%2F.default"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYS0xIiwiZXhwaXJlc19pbiI6MzU5OSwidG9rZW5fdHlwZSI6IkJlYXJlciJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://management.azure.com/subscriptions?api-version=2020-01-01",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha-1"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "azure_list_subscriptions",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No subscriptions visible to this service principal."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "nube AzureUSGovernment",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a",
+    "cloud": "AzureUSGovernment"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.us/11111111-0000-4000-8000-00000000000a/oauth2/v2.0/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=22222222-0000-4000-8000-00000000000a&client_secret=se%26cr%3Deto+%C3%B1&scope=https%3A%2F%2Fmanagement.usgovcloudapi.net%2F.default"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYS0xIiwiZXhwaXJlc19pbiI6MzU5OSwidG9rZW5fdHlwZSI6IkJlYXJlciJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://management.usgovcloudapi.net/subscriptions?api-version=2020-01-01",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha-1"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJ2YWx1ZSI6W3sic3Vic2NyaXB0aW9uSWQiOiIzMzMzMzMzMy0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMGEiLCJkaXNwbGF5TmFtZSI6IlByb2R1Y2Npw7NuIiwic3RhdGUiOiJFbmFibGVkIn0seyJzdWJzY3JpcHRpb25JZCI6IngifSx7fV19"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.us/11111111-0000-4000-8000-00000000000a/oauth2/v2.0/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=22222222-0000-4000-8000-00000000000a&client_secret=se%26cr%3Deto+%C3%B1&scope=https%3A%2F%2Fapi.loganalytics.us%2F.default"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYS0yIiwiZXhwaXJlc19pbiI6MzU5OSwidG9rZW5fdHlwZSI6IkJlYXJlciJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://api.loganalytics.us/v1/workspaces/44444444-0000-4000-8000-00000000000a/query",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha-2",
+       "content-type": "application/json"
+      },
+      "body": {
+       "query": "x"
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJ0YWJsZXMiOlt7Im5hbWUiOiJQcmltYXJ5UmVzdWx0IiwiY29sdW1ucyI6W3sibmFtZSI6IlRpbWUifSx7Im5hbWUiOiJuIn0seyJuYW1lIjoiZXh0cmEifV0sInJvd3MiOltbIjIwMjYtMDEtMDEiLDEuNSxudWxsXSxbIngiXV19XX0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "azure_list_subscriptions",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "• 33333333-0000-4000-8000-00000000000a  —  Producción  (Enabled)\n• x  —    ()\n• undefined  —    ()"
+        }
+       ],
+       "isError": false
+      }
+     }
+    },
+    {
+     "tool": "azure_logs_query",
+     "args": {
+      "query": "x"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "2 row(s):\n\n[\n  {\n    \"Time\": \"2026-01-01\",\n    \"n\": 1.5,\n    \"extra\": null\n  },\n  {\n    \"Time\": \"x\"\n  }\n]"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "nube AzureChinaCloud",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a",
+    "cloud": "AzureChinaCloud"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.chinacloudapi.cn/11111111-0000-4000-8000-00000000000a/oauth2/v2.0/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=22222222-0000-4000-8000-00000000000a&client_secret=se%26cr%3Deto+%C3%B1&scope=https%3A%2F%2Fmanagement.chinacloudapi.cn%2F.default"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYS0xIiwiZXhwaXJlc19pbiI6MzU5OSwidG9rZW5fdHlwZSI6IkJlYXJlciJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://management.chinacloudapi.cn/subscriptions?api-version=2020-01-01",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha-1"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJ2YWx1ZSI6W3sic3Vic2NyaXB0aW9uSWQiOiIzMzMzMzMzMy0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMGEiLCJkaXNwbGF5TmFtZSI6IlByb2R1Y2Npw7NuIiwic3RhdGUiOiJFbmFibGVkIn0seyJzdWJzY3JpcHRpb25JZCI6IngifSx7fV19"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.chinacloudapi.cn/11111111-0000-4000-8000-00000000000a/oauth2/v2.0/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=22222222-0000-4000-8000-00000000000a&client_secret=se%26cr%3Deto+%C3%B1&scope=https%3A%2F%2Fapi.loganalytics.azure.cn%2F.default"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYS0yIiwiZXhwaXJlc19pbiI6MzU5OSwidG9rZW5fdHlwZSI6IkJlYXJlciJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://api.loganalytics.azure.cn/v1/workspaces/44444444-0000-4000-8000-00000000000a/query",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha-2",
+       "content-type": "application/json"
+      },
+      "body": {
+       "query": "x"
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJ0YWJsZXMiOlt7Im5hbWUiOiJQcmltYXJ5UmVzdWx0IiwiY29sdW1ucyI6W3sibmFtZSI6IlRpbWUifSx7Im5hbWUiOiJuIn0seyJuYW1lIjoiZXh0cmEifV0sInJvd3MiOltbIjIwMjYtMDEtMDEiLDEuNSxudWxsXSxbIngiXV19XX0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "azure_list_subscriptions",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "• 33333333-0000-4000-8000-00000000000a  —  Producción  (Enabled)\n• x  —    ()\n• undefined  —    ()"
+        }
+       ],
+       "isError": false
+      }
+     }
+    },
+    {
+     "tool": "azure_logs_query",
+     "args": {
+      "query": "x"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "2 row(s):\n\n[\n  {\n    \"Time\": \"2026-01-01\",\n    \"n\": 1.5,\n    \"extra\": null\n  },\n  {\n    \"Time\": \"x\"\n  }\n]"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "inventario",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/11111111-0000-4000-8000-00000000000a/oauth2/v2.0/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=22222222-0000-4000-8000-00000000000a&client_secret=se%26cr%3Deto+%C3%B1&scope=https%3A%2F%2Fmanagement.azure.com%2F.default"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYS0xIiwiZXhwaXJlc19pbiI6MzU5OSwidG9rZW5fdHlwZSI6IkJlYXJlciJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://management.azure.com/providers/Microsoft.ResourceGraph/resources?api-version=2022-10-01",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha-1",
+       "content-type": "application/json"
+      },
+      "body": {
+       "subscriptions": [
+        "33333333-0000-4000-8000-00000000000a"
+       ],
+       "query": "Resources | take 2"
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJjb3VudCI6NywiZGF0YSI6W3sibmFtZSI6ImEiLCJza3UiOm51bGwsIm4iOjIsInRhZ3MiOnt9LCJ6b25lcyI6W119XX0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "azure_resource_graph_query",
+     "args": {
+      "query": " Resources | take 2 "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "7 row(s):\n\n[\n  {\n    \"name\": \"a\",\n    \"sku\": null,\n    \"n\": 2,\n    \"tags\": {},\n    \"zones\": []\n  }\n]"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "inventario de otras suscripciones",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/11111111-0000-4000-8000-00000000000a/oauth2/v2.0/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=22222222-0000-4000-8000-00000000000a&client_secret=se%26cr%3Deto+%C3%B1&scope=https%3A%2F%2Fmanagement.azure.com%2F.default"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYS0xIiwiZXhwaXJlc19pbiI6MzU5OSwidG9rZW5fdHlwZSI6IkJlYXJlciJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://management.azure.com/providers/Microsoft.ResourceGraph/resources?api-version=2022-10-01",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha-1",
+       "content-type": "application/json"
+      },
+      "body": {
+       "subscriptions": [
+        "55555555-0000-4000-8000-00000000000a",
+        "66666666-0000-4000-8000-00000000000a"
+       ],
+       "query": "R"
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJkYXRhIjpbXX0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "azure_resource_graph_query",
+     "args": {
+      "query": "R",
+      "subscriptions": "[\"55555555-0000-4000-8000-00000000000a\",\" 66666666-0000-4000-8000-00000000000a \"]"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "0 row(s):\n\n[]"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "inventario sin consulta",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "azure_resource_graph_query",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Error: query (a Resource Graph KQL statement) is required."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "inventario sin suscripción",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "azure_resource_graph_query",
+     "args": {
+      "query": "R"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "subscriptionId (configure a default or pass subscriptions) must be a GUID."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "inventario, suscripciones que no son JSON",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "azure_resource_graph_query",
+     "args": {
+      "query": "R",
+      "subscriptions": "55555555-0000-4000-8000-00000000000a"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "subscriptions must be a JSON array of subscription GUIDs."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "inventario, suscripciones vacías",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "azure_resource_graph_query",
+     "args": {
+      "query": "R",
+      "subscriptions": "[]"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "subscriptions must be a non-empty JSON array."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "inventario, suscripción inválida",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "azure_resource_graph_query",
+     "args": {
+      "query": "R",
+      "subscriptions": "[\"../x\"]"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "subscription must be a GUID."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "espacios de logs",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/11111111-0000-4000-8000-00000000000a/oauth2/v2.0/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=22222222-0000-4000-8000-00000000000a&client_secret=se%26cr%3Deto+%C3%B1&scope=https%3A%2F%2Fmanagement.azure.com%2F.default"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYS0xIiwiZXhwaXJlc19pbiI6MzU5OSwidG9rZW5fdHlwZSI6IkJlYXJlciJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://management.azure.com/providers/Microsoft.ResourceGraph/resources?api-version=2022-10-01",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha-1",
+       "content-type": "application/json"
+      },
+      "body": {
+       "subscriptions": [
+        "33333333-0000-4000-8000-00000000000a"
+       ],
+       "query": "resources | where type =~ 'microsoft.operationalinsights/workspaces' | project name, resourceGroup, location, workspaceId = tostring(properties.customerId) | order by name asc"
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJkYXRhIjpbeyJuYW1lIjoidyIsInJlc291cmNlR3JvdXAiOiJyZyIsImxvY2F0aW9uIjoiZWFzdHVzIiwid29ya3NwYWNlSWQiOiI0NDQ0NDQ0NC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMGEifSx7fV19"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "azure_list_log_analytics_workspaces",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "2 Log Analytics workspace(s):\n\n• w  (rg / eastus)  —  workspaceId: 44444444-0000-4000-8000-00000000000a\n• undefined  (undefined / undefined)  —  workspaceId: undefined"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "espacios de logs, ninguno",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/11111111-0000-4000-8000-00000000000a/oauth2/v2.0/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=22222222-0000-4000-8000-00000000000a&client_secret=se%26cr%3Deto+%C3%B1&scope=https%3A%2F%2Fmanagement.azure.com%2F.default"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYS0xIiwiZXhwaXJlc19pbiI6MzU5OSwidG9rZW5fdHlwZSI6IkJlYXJlciJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://management.azure.com/providers/Microsoft.ResourceGraph/resources?api-version=2022-10-01",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha-1",
+       "content-type": "application/json"
+      },
+      "body": {
+       "subscriptions": [
+        "55555555-0000-4000-8000-00000000000a"
+       ],
+       "query": "resources | where type =~ 'microsoft.operationalinsights/workspaces' | project name, resourceGroup, location, workspaceId = tostring(properties.customerId) | order by name asc"
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "azure_list_log_analytics_workspaces",
+     "args": {
+      "subscriptions": "[\"55555555-0000-4000-8000-00000000000a\"]"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No Log Analytics workspaces visible in the subscription."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "logs",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/11111111-0000-4000-8000-00000000000a/oauth2/v2.0/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=22222222-0000-4000-8000-00000000000a&client_secret=se%26cr%3Deto+%C3%B1&scope=https%3A%2F%2Fapi.loganalytics.io%2F.default"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYS0xIiwiZXhwaXJlc19pbiI6MzU5OSwidG9rZW5fdHlwZSI6IkJlYXJlciJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://api.loganalytics.io/v1/workspaces/44444444-0000-4000-8000-00000000000a/query",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha-1",
+       "content-type": "application/json"
+      },
+      "body": {
+       "query": "AzureDiagnostics | take 5"
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJ0YWJsZXMiOlt7Im5hbWUiOiJQcmltYXJ5UmVzdWx0IiwiY29sdW1ucyI6W3sibmFtZSI6IlRpbWUifSx7Im5hbWUiOiJuIn0seyJuYW1lIjoiZXh0cmEifV0sInJvd3MiOltbIjIwMjYtMDEtMDEiLDEuNSxudWxsXSxbIngiXV19XX0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "azure_logs_query",
+     "args": {
+      "query": " AzureDiagnostics | take 5 "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "2 row(s):\n\n[\n  {\n    \"Time\": \"2026-01-01\",\n    \"n\": 1.5,\n    \"extra\": null\n  },\n  {\n    \"Time\": \"x\"\n  }\n]"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "logs de otro espacio",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/11111111-0000-4000-8000-00000000000a/oauth2/v2.0/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=22222222-0000-4000-8000-00000000000a&client_secret=se%26cr%3Deto+%C3%B1&scope=https%3A%2F%2Fapi.loganalytics.io%2F.default"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYS0xIiwiZXhwaXJlc19pbiI6MzU5OSwidG9rZW5fdHlwZSI6IkJlYXJlciJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://api.loganalytics.io/v1/workspaces/77777777-0000-4000-8000-00000000000a/query",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha-1",
+       "content-type": "application/json"
+      },
+      "body": {
+       "query": "x",
+       "timespan": "P1D"
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJ0YWJsZXMiOltdfQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "azure_logs_query",
+     "args": {
+      "query": "x",
+      "workspaceId": "77777777-0000-4000-8000-00000000000a",
+      "timespan": "P1D"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No results."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "logs, tabla vacía",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/11111111-0000-4000-8000-00000000000a/oauth2/v2.0/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=22222222-0000-4000-8000-00000000000a&client_secret=se%26cr%3Deto+%C3%B1&scope=https%3A%2F%2Fapi.loganalytics.io%2F.default"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYS0xIiwiZXhwaXJlc19pbiI6MzU5OSwidG9rZW5fdHlwZSI6IkJlYXJlciJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://api.loganalytics.io/v1/workspaces/44444444-0000-4000-8000-00000000000a/query",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha-1",
+       "content-type": "application/json"
+      },
+      "body": {
+       "query": "x"
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJ0YWJsZXMiOlt7fV19"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "azure_logs_query",
+     "args": {
+      "query": "x"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "0 row(s):\n\n[]"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "logs sin consulta",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "azure_logs_query",
+     "args": {
+      "query": ""
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Error: query (a Log Analytics KQL statement) is required."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "logs, espacio inválido",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "azure_logs_query",
+     "args": {
+      "query": "x",
+      "workspaceId": "a/../b"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "workspaceId (configure a default or pass one) must be a GUID."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "costo",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/11111111-0000-4000-8000-00000000000a/oauth2/v2.0/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=22222222-0000-4000-8000-00000000000a&client_secret=se%26cr%3Deto+%C3%B1&scope=https%3A%2F%2Fmanagement.azure.com%2F.default"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYS0xIiwiZXhwaXJlc19pbiI6MzU5OSwidG9rZW5fdHlwZSI6IkJlYXJlciJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://management.azure.com/subscriptions/33333333-0000-4000-8000-00000000000a/providers/Microsoft.CostManagement/query?api-version=2023-11-01",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha-1",
+       "content-type": "application/json"
+      },
+      "body": {
+       "type": "ActualCost",
+       "timeframe": "MonthToDate",
+       "dataset": {
+        "granularity": "None",
+        "aggregation": {
+         "totalCost": {
+          "name": "Cost",
+          "function": "Sum"
+         }
+        },
+        "grouping": [
+         {
+          "type": "Dimension",
+          "name": "ServiceName"
+         }
+        ]
+       }
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJwcm9wZXJ0aWVzIjp7ImNvbHVtbnMiOlt7Im5hbWUiOiJDb3N0IiwidHlwZSI6Ik51bWJlciJ9LHsibmFtZSI6IlNlcnZpY2VOYW1lIn0seyJuYW1lIjoiQ3VycmVuY3kifV0sInJvd3MiOltbMTIuNSwiU1FMIiwiVVNEIl0sWzEwMCwiU3RvcmFnZSJdLFsxMjM0NTY3Ljg5MSxudWxsLCJVU0QiXV19fQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "azure_cost_by_service",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Cost by ServiceName (MonthToDate) — 3 row(s):\n\n[\n  {\n    \"Cost\": 12.5,\n    \"ServiceName\": \"SQL\",\n    \"Currency\": \"USD\"\n  },\n  {\n    \"Cost\": 100,\n    \"ServiceName\": \"Storage\"\n  },\n  {\n    \"Cost\": 1234567.891,\n    \"ServiceName\": null,\n    \"Currency\": \"USD\"\n  }\n]"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "costo del mes pasado",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/11111111-0000-4000-8000-00000000000a/oauth2/v2.0/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=22222222-0000-4000-8000-00000000000a&client_secret=se%26cr%3Deto+%C3%B1&scope=https%3A%2F%2Fmanagement.azure.com%2F.default"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYS0xIiwiZXhwaXJlc19pbiI6MzU5OSwidG9rZW5fdHlwZSI6IkJlYXJlciJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://management.azure.com/subscriptions/55555555-0000-4000-8000-00000000000a/providers/Microsoft.CostManagement/query?api-version=2023-11-01",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha-1",
+       "content-type": "application/json"
+      },
+      "body": {
+       "type": "ActualCost",
+       "timeframe": "Custom",
+       "dataset": {
+        "granularity": "None",
+        "aggregation": {
+         "totalCost": {
+          "name": "Cost",
+          "function": "Sum"
+         }
+        },
+        "grouping": [
+         {
+          "type": "Dimension",
+          "name": "ResourceGroupName"
+         }
+        ]
+       },
+       "timePeriod": {
+        "from": "2025-12-01T00:00:00Z",
+        "to": "2025-12-31T23:59:59Z"
+       }
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJwcm9wZXJ0aWVzIjp7ImNvbHVtbnMiOlt7Im5hbWUiOiJDb3N0IiwidHlwZSI6Ik51bWJlciJ9LHsibmFtZSI6IlNlcnZpY2VOYW1lIn0seyJuYW1lIjoiQ3VycmVuY3kifV0sInJvd3MiOltbMTIuNSwiU1FMIiwiVVNEIl0sWzEwMCwiU3RvcmFnZSJdLFsxMjM0NTY3Ljg5MSxudWxsLCJVU0QiXV19fQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "azure_cost_by_service",
+     "args": {
+      "timeframe": "TheLastMonth",
+      "groupBy": "ResourceGroupName",
+      "subscriptionId": "55555555-0000-4000-8000-00000000000a"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Cost by ResourceGroupName (TheLastMonth: 2025-12-01 to 2025-12-31) — 3 row(s):\n\n[\n  {\n    \"Cost\": 12.5,\n    \"ServiceName\": \"SQL\",\n    \"Currency\": \"USD\"\n  },\n  {\n    \"Cost\": 100,\n    \"ServiceName\": \"Storage\"\n  },\n  {\n    \"Cost\": 1234567.891,\n    \"ServiceName\": null,\n    \"Currency\": \"USD\"\n  }\n]"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "costo entre fechas",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/11111111-0000-4000-8000-00000000000a/oauth2/v2.0/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=22222222-0000-4000-8000-00000000000a&client_secret=se%26cr%3Deto+%C3%B1&scope=https%3A%2F%2Fmanagement.azure.com%2F.default"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYS0xIiwiZXhwaXJlc19pbiI6MzU5OSwidG9rZW5fdHlwZSI6IkJlYXJlciJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://management.azure.com/subscriptions/33333333-0000-4000-8000-00000000000a/providers/Microsoft.CostManagement/query?api-version=2023-11-01",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha-1",
+       "content-type": "application/json"
+      },
+      "body": {
+       "type": "ActualCost",
+       "timeframe": "Custom",
+       "dataset": {
+        "granularity": "None",
+        "aggregation": {
+         "totalCost": {
+          "name": "Cost",
+          "function": "Sum"
+         }
+        },
+        "grouping": [
+         {
+          "type": "Dimension",
+          "name": "ServiceName"
+         }
+        ]
+       },
+       "timePeriod": {
+        "from": "2025-12-01T00:00:00Z",
+        "to": "2025-12-31T23:59:59Z"
+       }
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJwcm9wZXJ0aWVzIjp7ImNvbHVtbnMiOlt7Im5hbWUiOiJDb3N0IiwidHlwZSI6Ik51bWJlciJ9LHsibmFtZSI6IlNlcnZpY2VOYW1lIn0seyJuYW1lIjoiQ3VycmVuY3kifV0sInJvd3MiOltbMTIuNSwiU1FMIiwiVVNEIl0sWzEwMCwiU3RvcmFnZSJdLFsxMjM0NTY3Ljg5MSxudWxsLCJVU0QiXV19fQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "azure_cost_by_service",
+     "args": {
+      "timeframe": "Custom",
+      "from": "2025-12-01",
+      "to": "2025-12-31"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Cost by ServiceName (Custom: 2025-12-01 to 2025-12-31) — 3 row(s):\n\n[\n  {\n    \"Cost\": 12.5,\n    \"ServiceName\": \"SQL\",\n    \"Currency\": \"USD\"\n  },\n  {\n    \"Cost\": 100,\n    \"ServiceName\": \"Storage\"\n  },\n  {\n    \"Cost\": 1234567.891,\n    \"ServiceName\": null,\n    \"Currency\": \"USD\"\n  }\n]"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "costo entre horas",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/11111111-0000-4000-8000-00000000000a/oauth2/v2.0/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=22222222-0000-4000-8000-00000000000a&client_secret=se%26cr%3Deto+%C3%B1&scope=https%3A%2F%2Fmanagement.azure.com%2F.default"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYS0xIiwiZXhwaXJlc19pbiI6MzU5OSwidG9rZW5fdHlwZSI6IkJlYXJlciJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://management.azure.com/subscriptions/33333333-0000-4000-8000-00000000000a/providers/Microsoft.CostManagement/query?api-version=2023-11-01",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha-1",
+       "content-type": "application/json"
+      },
+      "body": {
+       "type": "ActualCost",
+       "timeframe": "Custom",
+       "dataset": {
+        "granularity": "None",
+        "aggregation": {
+         "totalCost": {
+          "name": "Cost",
+          "function": "Sum"
+         }
+        },
+        "grouping": [
+         {
+          "type": "Dimension",
+          "name": "ServiceName"
+         }
+        ]
+       },
+       "timePeriod": {
+        "from": "2025-12-01T13:30:00Z",
+        "to": "2025-12-02T01:02:03Z"
+       }
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJwcm9wZXJ0aWVzIjp7ImNvbHVtbnMiOlt7Im5hbWUiOiJDb3N0IiwidHlwZSI6Ik51bWJlciJ9LHsibmFtZSI6IlNlcnZpY2VOYW1lIn0seyJuYW1lIjoiQ3VycmVuY3kifV0sInJvd3MiOltbMTIuNSwiU1FMIiwiVVNEIl0sWzEwMCwiU3RvcmFnZSJdLFsxMjM0NTY3Ljg5MSxudWxsLCJVU0QiXV19fQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "azure_cost_by_service",
+     "args": {
+      "timeframe": "Custom",
+      "from": "2025-12-01T10:30:00-03:00",
+      "to": "2025-12-02T01:02:03.456Z"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Cost by ServiceName (Custom: 2025-12-01 to 2025-12-02) — 3 row(s):\n\n[\n  {\n    \"Cost\": 12.5,\n    \"ServiceName\": \"SQL\",\n    \"Currency\": \"USD\"\n  },\n  {\n    \"Cost\": 100,\n    \"ServiceName\": \"Storage\"\n  },\n  {\n    \"Cost\": 1234567.891,\n    \"ServiceName\": null,\n    \"Currency\": \"USD\"\n  }\n]"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "costo entre horas sin zona",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/11111111-0000-4000-8000-00000000000a/oauth2/v2.0/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=22222222-0000-4000-8000-00000000000a&client_secret=se%26cr%3Deto+%C3%B1&scope=https%3A%2F%2Fmanagement.azure.com%2F.default"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYS0xIiwiZXhwaXJlc19pbiI6MzU5OSwidG9rZW5fdHlwZSI6IkJlYXJlciJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://management.azure.com/subscriptions/33333333-0000-4000-8000-00000000000a/providers/Microsoft.CostManagement/query?api-version=2023-11-01",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha-1",
+       "content-type": "application/json"
+      },
+      "body": {
+       "type": "ActualCost",
+       "timeframe": "Custom",
+       "dataset": {
+        "granularity": "None",
+        "aggregation": {
+         "totalCost": {
+          "name": "Cost",
+          "function": "Sum"
+         }
+        },
+        "grouping": [
+         {
+          "type": "Dimension",
+          "name": "ServiceName"
+         }
+        ]
+       },
+       "timePeriod": {
+        "from": "2025-12-01T00:00:00Z",
+        "to": "2025-12-02T10:15:00Z"
+       }
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJwcm9wZXJ0aWVzIjp7ImNvbHVtbnMiOlt7Im5hbWUiOiJDb3N0IiwidHlwZSI6Ik51bWJlciJ9LHsibmFtZSI6IlNlcnZpY2VOYW1lIn0seyJuYW1lIjoiQ3VycmVuY3kifV0sInJvd3MiOltbMTIuNSwiU1FMIiwiVVNEIl0sWzEwMCwiU3RvcmFnZSJdLFsxMjM0NTY3Ljg5MSxudWxsLCJVU0QiXV19fQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "azure_cost_by_service",
+     "args": {
+      "timeframe": "Custom",
+      "from": "2025-12",
+      "to": "2025-12-02 10:15"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Cost by ServiceName (Custom: 2025-12-01 to 2025-12-02) — 3 row(s):\n\n[\n  {\n    \"Cost\": 12.5,\n    \"ServiceName\": \"SQL\",\n    \"Currency\": \"USD\"\n  },\n  {\n    \"Cost\": 100,\n    \"ServiceName\": \"Storage\"\n  },\n  {\n    \"Cost\": 1234567.891,\n    \"ServiceName\": null,\n    \"Currency\": \"USD\"\n  }\n]"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "costo sin datos",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/11111111-0000-4000-8000-00000000000a/oauth2/v2.0/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=22222222-0000-4000-8000-00000000000a&client_secret=se%26cr%3Deto+%C3%B1&scope=https%3A%2F%2Fmanagement.azure.com%2F.default"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYS0xIiwiZXhwaXJlc19pbiI6MzU5OSwidG9rZW5fdHlwZSI6IkJlYXJlciJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://management.azure.com/subscriptions/33333333-0000-4000-8000-00000000000a/providers/Microsoft.CostManagement/query?api-version=2023-11-01",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha-1",
+       "content-type": "application/json"
+      },
+      "body": {
+       "type": "ActualCost",
+       "timeframe": "WeekToDate",
+       "dataset": {
+        "granularity": "None",
+        "aggregation": {
+         "totalCost": {
+          "name": "Cost",
+          "function": "Sum"
+         }
+        },
+        "grouping": [
+         {
+          "type": "Dimension",
+          "name": "ServiceName"
+         }
+        ]
+       }
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "azure_cost_by_service",
+     "args": {
+      "timeframe": "WeekToDate"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Cost by ServiceName (WeekToDate) — 0 row(s):\n\n[]"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "costo sin fechas",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "azure_cost_by_service",
+     "args": {
+      "timeframe": "Custom",
+      "from": "2025-12-01"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Custom timeframe requires `from` and `to` (ISO dates)."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "costo, fecha inválida",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "azure_cost_by_service",
+     "args": {
+      "timeframe": "Custom",
+      "from": "ayer",
+      "to": "hoy"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "`from` is not a valid date: \"ayer\". Use ISO, e.g. 2026-07-01."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "costo, fechas al revés",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "azure_cost_by_service",
+     "args": {
+      "timeframe": "Custom",
+      "from": "2025-12-02",
+      "to": "2025-12-01"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "`from` must not be after `to`."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "costo, período inválido",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "azure_cost_by_service",
+     "args": {
+      "timeframe": "Ayer"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "timeframe must be one of: MonthToDate, BillingMonthToDate, TheLastMonth, TheLastBillingMonth, WeekToDate, Custom."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "costo, grupo inválido",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "azure_cost_by_service",
+     "args": {
+      "groupBy": "Nada"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "groupBy must be one of: ServiceName, ResourceGroupName, ResourceLocation, MeterCategory, MeterSubcategory, ResourceType."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "costo, suscripción inválida",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "azure_cost_by_service",
+     "args": {
+      "subscriptionId": "x"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "subscriptionId (configure a default or pass one) must be a GUID."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "métricas que hay",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/11111111-0000-4000-8000-00000000000a/oauth2/v2.0/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=22222222-0000-4000-8000-00000000000a&client_secret=se%26cr%3Deto+%C3%B1&scope=https%3A%2F%2Fmanagement.azure.com%2F.default"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYS0xIiwiZXhwaXJlc19pbiI6MzU5OSwidG9rZW5fdHlwZSI6IkJlYXJlciJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://management.azure.com/subscriptions/33333333-0000-4000-8000-00000000000a/resourceGroups/rg/providers/Microsoft.Sql/servers/s1/databases/d_1/providers/Microsoft.Insights/metricDefinitions?api-version=2018-01-01",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha-1"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJ2YWx1ZSI6W3sibmFtZSI6eyJ2YWx1ZSI6ImNwdV9wZXJjZW50IiwibG9jYWxpemVkVmFsdWUiOiJDUFUifSwidW5pdCI6IlBlcmNlbnQiLCJzdXBwb3J0ZWRBZ2dyZWdhdGlvblR5cGVzIjpbIkF2ZXJhZ2UiLCJNYXhpbXVtIl0sImRpc3BsYXlEZXNjcmlwdGlvbiI6IlVzbyJ9LHsibmFtZSI6eyJ2YWx1ZSI6ImIiLCJsb2NhbGl6ZWRWYWx1ZSI6IkJlIn0sInN1cHBvcnRlZEFnZ3JlZ2F0aW9uVHlwZXMiOlsiVG90YWwiXX0seyJuYW1lIjoiYyJ9LHt9XX0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "azure_metric_definitions",
+     "args": {
+      "resourceId": " /subscriptions/33333333-0000-4000-8000-00000000000a/resourceGroups/rg/providers/Microsoft.Sql/servers/s1/databases/d_1 "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Metrics for the resource (4):\n\n• cpu_percent  (Percent, Average/Maximum)  —  Uso\n• b  (, Total)  —  Be\n• c  ()  —  \n• undefined  ()  —  "
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "métricas que hay, ninguna",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/11111111-0000-4000-8000-00000000000a/oauth2/v2.0/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=22222222-0000-4000-8000-00000000000a&client_secret=se%26cr%3Deto+%C3%B1&scope=https%3A%2F%2Fmanagement.azure.com%2F.default"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYS0xIiwiZXhwaXJlc19pbiI6MzU5OSwidG9rZW5fdHlwZSI6IkJlYXJlciJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://management.azure.com/subscriptions/33333333-0000-4000-8000-00000000000a/resourceGroups/rg/providers/Microsoft.Sql/servers/s1/databases/d_1/providers/Microsoft.Insights/metricDefinitions?api-version=2018-01-01",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha-1"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJ2YWx1ZSI6W119"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "azure_metric_definitions",
+     "args": {
+      "resourceId": "/subscriptions/33333333-0000-4000-8000-00000000000a/resourceGroups/rg/providers/Microsoft.Sql/servers/s1/databases/d_1"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No metric definitions for this resource."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "recurso inválido «»",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "azure_metric_definitions",
+     "args": {
+      "resourceId": ""
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Invalid resourceId — expected a full Azure resource id, e.g. /subscriptions/<id>/resourceGroups/<rg>/providers/Microsoft.Sql/servers/<name>."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "recurso inválido «https://otro.com/x»",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "azure_metric_definitions",
+     "args": {
+      "resourceId": "https://otro.com/x"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Invalid resourceId — expected a full Azure resource id, e.g. /subscriptions/<id>/resourceGroups/<rg>/providers/Microsoft.Sql/servers/<name>."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "recurso inválido «/subscriptions/33333333-0000-4000-8000-00000000000a/../../x»",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "azure_metric_definitions",
+     "args": {
+      "resourceId": "/subscriptions/33333333-0000-4000-8000-00000000000a/../../x"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Invalid resourceId — expected a full Azure resource id, e.g. /subscriptions/<id>/resourceGroups/<rg>/providers/Microsoft.Sql/servers/<name>."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "recurso inválido «/subscriptions/33333333-0000-4000-8000-00000000000a//x»",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "azure_metric_definitions",
+     "args": {
+      "resourceId": "/subscriptions/33333333-0000-4000-8000-00000000000a//x"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Invalid resourceId — expected a full Azure resource id, e.g. /subscriptions/<id>/resourceGroups/<rg>/providers/Microsoft.Sql/servers/<name>."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "recurso inválido «/subscriptions/33333333-0000-4000-8000-00000000000a/a?b=1»",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "azure_metric_definitions",
+     "args": {
+      "resourceId": "/subscriptions/33333333-0000-4000-8000-00000000000a/a?b=1"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Invalid resourceId — expected a full Azure resource id, e.g. /subscriptions/<id>/resourceGroups/<rg>/providers/Microsoft.Sql/servers/<name>."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "métricas",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/11111111-0000-4000-8000-00000000000a/oauth2/v2.0/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=22222222-0000-4000-8000-00000000000a&client_secret=se%26cr%3Deto+%C3%B1&scope=https%3A%2F%2Fmanagement.azure.com%2F.default"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYS0xIiwiZXhwaXJlc19pbiI6MzU5OSwidG9rZW5fdHlwZSI6IkJlYXJlciJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://management.azure.com/subscriptions/33333333-0000-4000-8000-00000000000a/resourceGroups/rg/providers/Microsoft.Sql/servers/s1/databases/d_1/providers/Microsoft.Insights/metrics?api-version=2018-01-01&metricnames=cpu_percent%2C+storage&timespan=2025-12-31T23%3A00%3A00.000Z%2F2026-01-01T00%3A00%3A00.000Z&aggregation=Average",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha-1"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJ2YWx1ZSI6W3sibmFtZSI6eyJ2YWx1ZSI6ImNwdV9wZXJjZW50In0sInVuaXQiOiJQZXJjZW50IiwidGltZXNlcmllcyI6W3siZGF0YSI6W3sidGltZVN0YW1wIjoidDAiLCJhdmVyYWdlIjowfSx7InRpbWVTdGFtcCI6InQxIiwiYXZlcmFnZSI6MC41fSx7InRpbWVTdGFtcCI6InQyIiwiYXZlcmFnZSI6MX0seyJ0aW1lU3RhbXAiOiJ0MyIsImF2ZXJhZ2UiOjEuNX0seyJ0aW1lU3RhbXAiOiJ0NCIsImF2ZXJhZ2UiOjJ9LHsidGltZVN0YW1wIjoidDUiLCJhdmVyYWdlIjoyLjV9LHsidGltZVN0YW1wIjoidDYiLCJhdmVyYWdlIjozfSx7InRpbWVTdGFtcCI6InQ3IiwiYXZlcmFnZSI6My41fSx7InRpbWVTdGFtcCI6InQ4IiwiYXZlcmFnZSI6NH0seyJ0aW1lU3RhbXAiOiJ0OSIsImF2ZXJhZ2UiOjQuNX0seyJ0aW1lU3RhbXAiOiJ0MTAiLCJhdmVyYWdlIjo1fSx7InRpbWVTdGFtcCI6InQxMSIsImF2ZXJhZ2UiOjUuNX0seyJ0aW1lU3RhbXAiOiJ0MTIiLCJhdmVyYWdlIjo2fSx7InRpbWVTdGFtcCI6InQxMyIsImF2ZXJhZ2UiOjYuNX0seyJ0aW1lU3RhbXAiOiJ0MTQiLCJhdmVyYWdlIjo3fSx7InRpbWVTdGFtcCI6InQxNSIsImF2ZXJhZ2UiOjcuNX0seyJ0aW1lU3RhbXAiOiJ0MTYiLCJhdmVyYWdlIjo4fSx7InRpbWVTdGFtcCI6InQxNyIsImF2ZXJhZ2UiOjguNX0seyJ0aW1lU3RhbXAiOiJ0MTgiLCJhdmVyYWdlIjo5fSx7InRpbWVTdGFtcCI6InQxOSIsImF2ZXJhZ2UiOjkuNX0seyJ0aW1lU3RhbXAiOiJ0MjAiLCJhdmVyYWdlIjoxMH0seyJ0aW1lU3RhbXAiOiJ0MjEiLCJhdmVyYWdlIjoxMC41fSx7InRpbWVTdGFtcCI6InQyMiIsImF2ZXJhZ2UiOjExfSx7InRpbWVTdGFtcCI6InQyMyIsImF2ZXJhZ2UiOjExLjV9LHsidGltZVN0YW1wIjoidDI0IiwiYXZlcmFnZSI6MTJ9LHsidGltZVN0YW1wIjoidDI1IiwiYXZlcmFnZSI6MTIuNX0seyJ0aW1lU3RhbXAiOiJ0MjYiLCJhdmVyYWdlIjoxM30seyJ0aW1lU3RhbXAiOiJ0MjciLCJhdmVyYWdlIjoxMy41fSx7InRpbWVTdGFtcCI6InQyOCIsImF2ZXJhZ2UiOjE0fSx7InRpbWVTdGFtcCI6InQyOSIsImF2ZXJhZ2UiOjE0LjV9LHsidGltZVN0YW1wIjoidDMwIiwiYXZlcmFnZSI6MTV9LHsidGltZVN0YW1wIjoidDMxIiwiYXZlcmFnZSI6MTUuNX0seyJ0aW1lU3RhbXAiOiJ0MzIiLCJhdmVyYWdlIjoxNn0seyJ0aW1lU3RhbXAiOiJ0MzMiLCJhdmVyYWdlIjoxNi41fSx7InRpbWVTdGFtcCI6InQzNCIsImF2ZXJhZ2UiOjE3fSx7InRpbWVTdGFtcCI6InQzNSIsImF2ZXJhZ2UiOjE3LjV9LHsidGltZVN0YW1wIjoidDM2IiwiYXZlcmFnZSI6MTh9LHsidGltZVN0YW1wIjoidDM3IiwiYXZlcmFnZSI6MTguNX0seyJ0aW1lU3RhbXAiOiJ0MzgiLCJhdmVyYWdlIjoxOX0seyJ0aW1lU3RhbXAiOiJ0MzkiLCJhdmVyYWdlIjoxOS41fSx7InRpbWVTdGFtcCI6InQ0MCIsImF2ZXJhZ2UiOjIwfSx7InRpbWVTdGFtcCI6InQ0MSIsImF2ZXJhZ2UiOjIwLjV9LHsidGltZVN0YW1wIjoidDQyIiwiYXZlcmFnZSI6MjF9LHsidGltZVN0YW1wIjoidDQzIiwiYXZlcmFnZSI6MjEuNX0seyJ0aW1lU3RhbXAiOiJ0NDQiLCJhdmVyYWdlIjoyMn0seyJ0aW1lU3RhbXAiOiJ0NDUiLCJhdmVyYWdlIjoyMi41fSx7InRpbWVTdGFtcCI6InQ0NiIsImF2ZXJhZ2UiOjIzfSx7InRpbWVTdGFtcCI6InQ0NyIsImF2ZXJhZ2UiOjIzLjV9LHsidGltZVN0YW1wIjoidDQ4IiwiYXZlcmFnZSI6MjR9LHsidGltZVN0YW1wIjoidDQ5IiwiYXZlcmFnZSI6MjQuNX0seyJ0aW1lU3RhbXAiOiJ0NTAiLCJhdmVyYWdlIjoyNX0seyJ0aW1lU3RhbXAiOiJ0NTEiLCJhdmVyYWdlIjoyNS41fSx7InRpbWVTdGFtcCI6InQ1MiIsImF2ZXJhZ2UiOjI2fSx7InRpbWVTdGFtcCI6InQ1MyIsImF2ZXJhZ2UiOjI2LjV9LHsidGltZVN0YW1wIjoidDU0IiwiYXZlcmFnZSI6Mjd9LHsidGltZVN0YW1wIjoidDU1IiwiYXZlcmFnZSI6MjcuNX0seyJ0aW1lU3RhbXAiOiJ0NTYiLCJhdmVyYWdlIjoyOH0seyJ0aW1lU3RhbXAiOiJ0NTciLCJhdmVyYWdlIjoyOC41fSx7InRpbWVTdGFtcCI6InQ1OCIsImF2ZXJhZ2UiOjI5fSx7InRpbWVTdGFtcCI6InQ1OSIsImF2ZXJhZ2UiOjI5LjV9LHsidGltZVN0YW1wIjoidDYwIiwiYXZlcmFnZSI6MzB9LHsidGltZVN0YW1wIjoidDYxIiwiYXZlcmFnZSI6MzAuNX0seyJ0aW1lU3RhbXAiOiJ0NjIiLCJhdmVyYWdlIjozMX0seyJ0aW1lU3RhbXAiOiJ0NjMiLCJhdmVyYWdlIjozMS41fSx7InRpbWVTdGFtcCI6InQ2NCIsImF2ZXJhZ2UiOjMyfSx7InRpbWVTdGFtcCI6InQ2NSIsImF2ZXJhZ2UiOjMyLjV9LHsidGltZVN0YW1wIjoidDY2IiwiYXZlcmFnZSI6MzN9LHsidGltZVN0YW1wIjoidDY3IiwiYXZlcmFnZSI6MzMuNX0seyJ0aW1lU3RhbXAiOiJ0NjgiLCJhdmVyYWdlIjozNH0seyJ0aW1lU3RhbXAiOiJ0NjkiLCJhdmVyYWdlIjozNC41fSx7InRpbWVTdGFtcCI6InQ3MCIsImF2ZXJhZ2UiOjM1fSx7InRpbWVTdGFtcCI6InQ3MSIsImF2ZXJhZ2UiOjM1LjV9LHsidGltZVN0YW1wIjoidDcyIiwiYXZlcmFnZSI6MzZ9LHsidGltZVN0YW1wIjoidDczIiwiYXZlcmFnZSI6MzYuNX0seyJ0aW1lU3RhbXAiOiJ0NzQiLCJhdmVyYWdlIjozN30seyJ0aW1lU3RhbXAiOiJ0NzUiLCJhdmVyYWdlIjozNy41fSx7InRpbWVTdGFtcCI6InQ3NiIsImF2ZXJhZ2UiOjM4fSx7InRpbWVTdGFtcCI6InQ3NyIsImF2ZXJhZ2UiOjM4LjV9LHsidGltZVN0YW1wIjoidDc4IiwiYXZlcmFnZSI6Mzl9LHsidGltZVN0YW1wIjoidDc5IiwiYXZlcmFnZSI6MzkuNX0seyJ0aW1lU3RhbXAiOiJ0ODAiLCJhdmVyYWdlIjo0MH0seyJ0aW1lU3RhbXAiOiJ0ODEiLCJhdmVyYWdlIjo0MC41fSx7InRpbWVTdGFtcCI6InQ4MiIsImF2ZXJhZ2UiOjQxfSx7InRpbWVTdGFtcCI6InQ4MyIsImF2ZXJhZ2UiOjQxLjV9LHsidGltZVN0YW1wIjoidDg0IiwiYXZlcmFnZSI6NDJ9LHsidGltZVN0YW1wIjoidDg1IiwiYXZlcmFnZSI6NDIuNX0seyJ0aW1lU3RhbXAiOiJ0ODYiLCJhdmVyYWdlIjo0M30seyJ0aW1lU3RhbXAiOiJ0ODciLCJhdmVyYWdlIjo0My41fSx7InRpbWVTdGFtcCI6InQ4OCIsImF2ZXJhZ2UiOjQ0fSx7InRpbWVTdGFtcCI6InQ4OSIsImF2ZXJhZ2UiOjQ0LjV9LHsidGltZVN0YW1wIjoidDkwIiwiYXZlcmFnZSI6NDV9LHsidGltZVN0YW1wIjoidDkxIiwiYXZlcmFnZSI6NDUuNX0seyJ0aW1lU3RhbXAiOiJ0OTIiLCJhdmVyYWdlIjo0Nn0seyJ0aW1lU3RhbXAiOiJ0OTMiLCJhdmVyYWdlIjo0Ni41fSx7InRpbWVTdGFtcCI6InQ5NCIsImF2ZXJhZ2UiOjQ3fSx7InRpbWVTdGFtcCI6InQ5NSIsImF2ZXJhZ2UiOjQ3LjV9LHsidGltZVN0YW1wIjoidDk2IiwiYXZlcmFnZSI6NDh9LHsidGltZVN0YW1wIjoidDk3IiwiYXZlcmFnZSI6NDguNX0seyJ0aW1lU3RhbXAiOiJ0OTgiLCJhdmVyYWdlIjo0OX0seyJ0aW1lU3RhbXAiOiJ0OTkiLCJhdmVyYWdlIjo0OS41fSx7InRpbWVTdGFtcCI6InQxMDAiLCJhdmVyYWdlIjo1MH0seyJ0aW1lU3RhbXAiOiJ0MTAxIiwiYXZlcmFnZSI6NTAuNX0seyJ0aW1lU3RhbXAiOiJ0MTAyIiwiYXZlcmFnZSI6NTF9LHsidGltZVN0YW1wIjoidDEwMyIsImF2ZXJhZ2UiOjUxLjV9LHsidGltZVN0YW1wIjoidDEwNCIsImF2ZXJhZ2UiOjUyfSx7InRpbWVTdGFtcCI6InQxMDUiLCJhdmVyYWdlIjo1Mi41fSx7InRpbWVTdGFtcCI6InQxMDYiLCJhdmVyYWdlIjo1M30seyJ0aW1lU3RhbXAiOiJ0MTA3IiwiYXZlcmFnZSI6NTMuNX0seyJ0aW1lU3RhbXAiOiJ0MTA4IiwiYXZlcmFnZSI6NTR9LHsidGltZVN0YW1wIjoidDEwOSIsImF2ZXJhZ2UiOjU0LjV9LHsidGltZVN0YW1wIjoidDExMCIsImF2ZXJhZ2UiOjU1fSx7InRpbWVTdGFtcCI6InQxMTEiLCJhdmVyYWdlIjo1NS41fSx7InRpbWVTdGFtcCI6InQxMTIiLCJhdmVyYWdlIjo1Nn0seyJ0aW1lU3RhbXAiOiJ0MTEzIiwiYXZlcmFnZSI6NTYuNX0seyJ0aW1lU3RhbXAiOiJ0MTE0IiwiYXZlcmFnZSI6NTd9LHsidGltZVN0YW1wIjoidDExNSIsImF2ZXJhZ2UiOjU3LjV9LHsidGltZVN0YW1wIjoidDExNiIsImF2ZXJhZ2UiOjU4fSx7InRpbWVTdGFtcCI6InQxMTciLCJhdmVyYWdlIjo1OC41fSx7InRpbWVTdGFtcCI6InQxMTgiLCJhdmVyYWdlIjo1OX0seyJ0aW1lU3RhbXAiOiJ0MTE5IiwiYXZlcmFnZSI6NTkuNX0seyJ0aW1lU3RhbXAiOiJ0MTIwIiwiYXZlcmFnZSI6NjB9LHsidGltZVN0YW1wIjoidDEyMSIsImF2ZXJhZ2UiOjYwLjV9LHsidGltZVN0YW1wIjoidDEyMiIsImF2ZXJhZ2UiOjYxfSx7InRpbWVTdGFtcCI6InQxMjMiLCJhdmVyYWdlIjo2MS41fSx7InRpbWVTdGFtcCI6InQxMjQiLCJhdmVyYWdlIjo2Mn0seyJ0aW1lU3RhbXAiOiJ0MTI1IiwiYXZlcmFnZSI6NjIuNX0seyJ0aW1lU3RhbXAiOiJ0MTI2IiwiYXZlcmFnZSI6NjN9LHsidGltZVN0YW1wIjoidDEyNyIsImF2ZXJhZ2UiOjYzLjV9LHsidGltZVN0YW1wIjoidDEyOCIsImF2ZXJhZ2UiOjY0fSx7InRpbWVTdGFtcCI6InQxMjkiLCJhdmVyYWdlIjo2NC41fSx7InRpbWVTdGFtcCI6InQxMzAiLCJhdmVyYWdlIjo2NX0seyJ0aW1lU3RhbXAiOiJ0MTMxIiwiYXZlcmFnZSI6NjUuNX0seyJ0aW1lU3RhbXAiOiJ0MTMyIiwiYXZlcmFnZSI6NjZ9LHsidGltZVN0YW1wIjoidDEzMyIsImF2ZXJhZ2UiOjY2LjV9LHsidGltZVN0YW1wIjoidDEzNCIsImF2ZXJhZ2UiOjY3fSx7InRpbWVTdGFtcCI6InQxMzUiLCJhdmVyYWdlIjo2Ny41fSx7InRpbWVTdGFtcCI6InQxMzYiLCJhdmVyYWdlIjo2OH0seyJ0aW1lU3RhbXAiOiJ0MTM3IiwiYXZlcmFnZSI6NjguNX0seyJ0aW1lU3RhbXAiOiJ0MTM4IiwiYXZlcmFnZSI6Njl9LHsidGltZVN0YW1wIjoidDEzOSIsImF2ZXJhZ2UiOjY5LjV9LHsidGltZVN0YW1wIjoidDE0MCIsImF2ZXJhZ2UiOjcwfSx7InRpbWVTdGFtcCI6InQxNDEiLCJhdmVyYWdlIjo3MC41fSx7InRpbWVTdGFtcCI6InQxNDIiLCJhdmVyYWdlIjo3MX0seyJ0aW1lU3RhbXAiOiJ0MTQzIiwiYXZlcmFnZSI6NzEuNX0seyJ0aW1lU3RhbXAiOiJ0MTQ0IiwiYXZlcmFnZSI6NzJ9LHsidGltZVN0YW1wIjoidDE0NSIsImF2ZXJhZ2UiOjcyLjV9LHsidGltZVN0YW1wIjoidDE0NiIsImF2ZXJhZ2UiOjczfSx7InRpbWVTdGFtcCI6InQxNDciLCJhdmVyYWdlIjo3My41fSx7InRpbWVTdGFtcCI6InQxNDgiLCJhdmVyYWdlIjo3NH0seyJ0aW1lU3RhbXAiOiJ0MTQ5IiwiYXZlcmFnZSI6NzQuNX0seyJ0aW1lU3RhbXAiOiJ0MTUwIiwiYXZlcmFnZSI6NzV9LHsidGltZVN0YW1wIjoidDE1MSIsImF2ZXJhZ2UiOjc1LjV9LHsidGltZVN0YW1wIjoidDE1MiIsImF2ZXJhZ2UiOjc2fSx7InRpbWVTdGFtcCI6InQxNTMiLCJhdmVyYWdlIjo3Ni41fSx7InRpbWVTdGFtcCI6InQxNTQiLCJhdmVyYWdlIjo3N30seyJ0aW1lU3RhbXAiOiJ0MTU1IiwiYXZlcmFnZSI6NzcuNX0seyJ0aW1lU3RhbXAiOiJ0MTU2IiwiYXZlcmFnZSI6Nzh9LHsidGltZVN0YW1wIjoidDE1NyIsImF2ZXJhZ2UiOjc4LjV9LHsidGltZVN0YW1wIjoidDE1OCIsImF2ZXJhZ2UiOjc5fSx7InRpbWVTdGFtcCI6InQxNTkiLCJhdmVyYWdlIjo3OS41fSx7InRpbWVTdGFtcCI6InQxNjAiLCJhdmVyYWdlIjo4MH0seyJ0aW1lU3RhbXAiOiJ0MTYxIiwiYXZlcmFnZSI6ODAuNX0seyJ0aW1lU3RhbXAiOiJ0MTYyIiwiYXZlcmFnZSI6ODF9LHsidGltZVN0YW1wIjoidDE2MyIsImF2ZXJhZ2UiOjgxLjV9LHsidGltZVN0YW1wIjoidDE2NCIsImF2ZXJhZ2UiOjgyfSx7InRpbWVTdGFtcCI6InQxNjUiLCJhdmVyYWdlIjo4Mi41fSx7InRpbWVTdGFtcCI6InQxNjYiLCJhdmVyYWdlIjo4M30seyJ0aW1lU3RhbXAiOiJ0MTY3IiwiYXZlcmFnZSI6ODMuNX0seyJ0aW1lU3RhbXAiOiJ0MTY4IiwiYXZlcmFnZSI6ODR9LHsidGltZVN0YW1wIjoidDE2OSIsImF2ZXJhZ2UiOjg0LjV9LHsidGltZVN0YW1wIjoidDE3MCIsImF2ZXJhZ2UiOjg1fSx7InRpbWVTdGFtcCI6InQxNzEiLCJhdmVyYWdlIjo4NS41fSx7InRpbWVTdGFtcCI6InQxNzIiLCJhdmVyYWdlIjo4Nn0seyJ0aW1lU3RhbXAiOiJ0MTczIiwiYXZlcmFnZSI6ODYuNX0seyJ0aW1lU3RhbXAiOiJ0MTc0IiwiYXZlcmFnZSI6ODd9LHsidGltZVN0YW1wIjoidDE3NSIsImF2ZXJhZ2UiOjg3LjV9LHsidGltZVN0YW1wIjoidDE3NiIsImF2ZXJhZ2UiOjg4fSx7InRpbWVTdGFtcCI6InQxNzciLCJhdmVyYWdlIjo4OC41fSx7InRpbWVTdGFtcCI6InQxNzgiLCJhdmVyYWdlIjo4OX0seyJ0aW1lU3RhbXAiOiJ0MTc5IiwiYXZlcmFnZSI6ODkuNX0seyJ0aW1lU3RhbXAiOiJ0MTgwIiwiYXZlcmFnZSI6OTB9LHsidGltZVN0YW1wIjoidDE4MSIsImF2ZXJhZ2UiOjkwLjV9LHsidGltZVN0YW1wIjoidDE4MiIsImF2ZXJhZ2UiOjkxfSx7InRpbWVTdGFtcCI6InQxODMiLCJhdmVyYWdlIjo5MS41fSx7InRpbWVTdGFtcCI6InQxODQiLCJhdmVyYWdlIjo5Mn0seyJ0aW1lU3RhbXAiOiJ0MTg1IiwiYXZlcmFnZSI6OTIuNX0seyJ0aW1lU3RhbXAiOiJ0MTg2IiwiYXZlcmFnZSI6OTN9LHsidGltZVN0YW1wIjoidDE4NyIsImF2ZXJhZ2UiOjkzLjV9LHsidGltZVN0YW1wIjoidDE4OCIsImF2ZXJhZ2UiOjk0fSx7InRpbWVTdGFtcCI6InQxODkiLCJhdmVyYWdlIjo5NC41fSx7InRpbWVTdGFtcCI6InQxOTAiLCJhdmVyYWdlIjo5NX0seyJ0aW1lU3RhbXAiOiJ0MTkxIiwiYXZlcmFnZSI6OTUuNX0seyJ0aW1lU3RhbXAiOiJ0MTkyIiwiYXZlcmFnZSI6OTZ9LHsidGltZVN0YW1wIjoidDE5MyIsImF2ZXJhZ2UiOjk2LjV9LHsidGltZVN0YW1wIjoidDE5NCIsImF2ZXJhZ2UiOjk3fSx7InRpbWVTdGFtcCI6InQxOTUiLCJhdmVyYWdlIjo5Ny41fSx7InRpbWVTdGFtcCI6InQxOTYiLCJhdmVyYWdlIjo5OH0seyJ0aW1lU3RhbXAiOiJ0MTk3IiwiYXZlcmFnZSI6OTguNX0seyJ0aW1lU3RhbXAiOiJ0MTk4IiwiYXZlcmFnZSI6OTl9LHsidGltZVN0YW1wIjoidDE5OSIsImF2ZXJhZ2UiOjk5LjV9LHsidGltZVN0YW1wIjoidDIwMCIsImF2ZXJhZ2UiOjEwMH0seyJ0aW1lU3RhbXAiOiJ0MjAxIiwiYXZlcmFnZSI6MTAwLjV9LHsidGltZVN0YW1wIjoidDIwMiIsImF2ZXJhZ2UiOjEwMX0seyJ0aW1lU3RhbXAiOiJ0MjAzIiwiYXZlcmFnZSI6MTAxLjV9LHsidGltZVN0YW1wIjoidDIwNCIsImF2ZXJhZ2UiOjEwMn1dfV19LHsibmFtZSI6InN1ZWx0YSIsInRpbWVzZXJpZXMiOltdfSx7fV19"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "azure_metrics_query",
+     "args": {
+      "resourceId": "/subscriptions/33333333-0000-4000-8000-00000000000a/resourceGroups/rg/providers/Microsoft.Sql/servers/s1/databases/d_1",
+      "metricNames": "cpu_percent, storage"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "[\n  {\n    \"name\": \"cpu_percent\",\n    \"unit\": \"Percent\",\n    \"points\": [\n      {\n        \"timeStamp\": \"t5\",\n        \"average\": 2.5\n      },\n      {\n        \"timeStamp\": \"t6\",\n        \"average\": 3\n      },\n      {\n        \"timeStamp\": \"t7\",\n        \"average\": 3.5\n      },\n      {\n        \"timeStamp\": \"t8\",\n        \"average\": 4\n      },\n      {\n        \"timeStamp\": \"t9\",\n        \"average\": 4.5\n      },\n      {\n        \"timeStamp\": \"t10\",\n        \"average\": 5\n      },\n      {\n        \"timeStamp\": \"t11\",\n        \"average\": 5.5\n      },\n      {\n        \"timeStamp\": \"t12\",\n        \"average\": 6\n      },\n      {\n        \"timeStamp\": \"t13\",\n        \"average\": 6.5\n      },\n      {\n        \"timeStamp\": \"t14\",\n        \"average\": 7\n      },\n      {\n        \"timeStamp\": \"t15\",\n        \"average\": 7.5\n      },\n      {\n        \"timeStamp\": \"t16\",\n        \"average\": 8\n      },\n      {\n        \"timeStamp\": \"t17\",\n        \"average\": 8.5\n      },\n      {\n        \"timeStamp\": \"t18\",\n        \"average\": 9\n      },\n      {\n        \"timeStamp\": \"t19\",\n        \"average\": 9.5\n      },\n      {\n        \"timeStamp\": \"t20\",\n        \"average\": 10\n      },\n      {\n        \"timeStamp\": \"t21\",\n        \"average\": 10.5\n      },\n      {\n        \"timeStamp\": \"t22\",\n        \"average\": 11\n      },\n      {\n        \"timeStamp\": \"t23\",\n        \"average\": 11.5\n      },\n      {\n        \"timeStamp\": \"t24\",\n        \"average\": 12\n      },\n      {\n        \"timeStamp\": \"t25\",\n        \"average\": 12.5\n      },\n      {\n        \"timeStamp\": \"t26\",\n        \"average\": 13\n      },\n      {\n        \"timeStamp\": \"t27\",\n        \"average\": 13.5\n      },\n      {\n        \"timeStamp\": \"t28\",\n        \"average\": 14\n      },\n      {\n        \"timeStamp\": \"t29\",\n        \"average\": 14.5\n      },\n      {\n        \"timeStamp\": \"t30\",\n        \"average\": 15\n      },\n      {\n        \"timeStamp\": \"t31\",\n        \"average\": 15.5\n      },\n      {\n        \"timeStamp\": \"t32\",\n        \"average\": 16\n      },\n      {\n        \"timeStamp\": \"t33\",\n        \"average\": 16.5\n      },\n      {\n        \"timeStamp\": \"t34\",\n        \"average\": 17\n      },\n      {\n        \"timeStamp\": \"t35\",\n        \"average\": 17.5\n      },\n      {\n        \"timeStamp\": \"t36\",\n        \"average\": 18\n      },\n      {\n        \"timeStamp\": \"t37\",\n        \"average\": 18.5\n      },\n      {\n        \"timeStamp\": \"t38\",\n        \"average\": 19\n      },\n      {\n        \"timeStamp\": \"t39\",\n        \"average\": 19.5\n      },\n      {\n        \"timeStamp\": \"t40\",\n        \"average\": 20\n      },\n      {\n        \"timeStamp\": \"t41\",\n        \"average\": 20.5\n      },\n      {\n        \"timeStamp\": \"t42\",\n        \"average\": 21\n      },\n      {\n        \"timeStamp\": \"t43\",\n        \"average\": 21.5\n      },\n      {\n        \"timeStamp\": \"t44\",\n        \"average\": 22\n      },\n      {\n        \"timeStamp\": \"t45\",\n        \"average\": 22.5\n      },\n      {\n        \"timeStamp\": \"t46\",\n        \"average\": 23\n      },\n      {\n        \"timeStamp\": \"t47\",\n        \"average\": 23.5\n      },\n      {\n        \"timeStamp\": \"t48\",\n        \"average\": 24\n      },\n      {\n        \"timeStamp\": \"t49\",\n        \"average\": 24.5\n      },\n      {\n        \"timeStamp\": \"t50\",\n        \"average\": 25\n      },\n      {\n        \"timeStamp\": \"t51\",\n        \"average\": 25.5\n      },\n      {\n        \"timeStamp\": \"t52\",\n        \"average\": 26\n      },\n      {\n        \"timeStamp\": \"t53\",\n        \"average\": 26.5\n      },\n      {\n        \"timeStamp\": \"t54\",\n        \"average\": 27\n      },\n      {\n        \"timeStamp\": \"t55\",\n        \"average\": 27.5\n      },\n      {\n        \"timeStamp\": \"t56\",\n        \"average\": 28\n      },\n      {\n        \"timeStamp\": \"t57\",\n        \"average\": 28.5\n      },\n      {\n        \"timeStamp\": \"t58\",\n        \"average\": 29\n      },\n      {\n        \"timeStamp\": \"t59\",\n        \"average\": 29.5\n      },\n      {\n        \"timeStamp\": \"t60\",\n        \"average\": 30\n      },\n      {\n        \"timeStamp\": \"t61\",\n        \"average\": 30.5\n      },\n      {\n        \"timeStamp\": \"t62\",\n        \"average\": 31\n      },\n      {\n        \"timeStamp\": \"t63\",\n        \"average\": 31.5\n      },\n      {\n        \"timeStamp\": \"t64\",\n        \"average\": 32\n      },\n      {\n        \"timeStamp\": \"t65\",\n        \"average\": 32.5\n      },\n      {\n        \"timeStamp\": \"t66\",\n        \"average\": 33\n      },\n      {\n        \"timeStamp\": \"t67\",\n        \"average\": 33.5\n      },\n      {\n        \"timeStamp\": \"t68\",\n        \"average\": 34\n      },\n      {\n        \"timeStamp\": \"t69\",\n        \"average\": 34.5\n      },\n      {\n        \"timeStamp\": \"t70\",\n        \"average\": 35\n      },\n      {\n        \"timeStamp\": \"t71\",\n        \"average\": 35.5\n      },\n      {\n        \"timeStamp\": \"t72\",\n        \"average\": 36\n      },\n      {\n        \"timeStamp\": \"t73\",\n        \"average\": 36.5\n      },\n      {\n        \"timeStamp\": \"t74\",\n        \"average\": 37\n      },\n      {\n        \"timeStamp\": \"t75\",\n        \"average\": 37.5\n      },\n      {\n        \"timeStamp\": \"t76\",\n        \"average\": 38\n      },\n      {\n        \"timeStamp\": \"t77\",\n        \"average\": 38.5\n      },\n      {\n        \"timeStamp\": \"t78\",\n        \"average\": 39\n      },\n      {\n        \"timeStamp\": \"t79\",\n        \"average\": 39.5\n      },\n      {\n        \"timeStamp\": \"t80\",\n        \"average\": 40\n      },\n      {\n        \"timeStamp\": \"t81\",\n        \"average\": 40.5\n      },\n      {\n        \"timeStamp\": \"t82\",\n        \"average\": 41\n      },\n      {\n        \"timeStamp\": \"t83\",\n        \"average\": 41.5\n      },\n      {\n        \"timeStamp\": \"t84\",\n        \"average\": 42\n      },\n      {\n        \"timeStamp\": \"t85\",\n        \"average\": 42.5\n      },\n      {\n        \"timeStamp\": \"t86\",\n        \"average\": 43\n      },\n      {\n        \"timeStamp\": \"t87\",\n        \"average\": 43.5\n      },\n      {\n        \"timeStamp\": \"t88\",\n        \"average\": 44\n      },\n      {\n        \"timeStamp\": \"t89\",\n        \"average\": 44.5\n      },\n      {\n        \"timeStamp\": \"t90\",\n        \"average\": 45\n      },\n      {\n        \"timeStamp\": \"t91\",\n        \"average\": 45.5\n      },\n      {\n        \"timeStamp\": \"t…"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "métricas con todo elegido",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/11111111-0000-4000-8000-00000000000a/oauth2/v2.0/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=22222222-0000-4000-8000-00000000000a&client_secret=se%26cr%3Deto+%C3%B1&scope=https%3A%2F%2Fmanagement.azure.com%2F.default"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYS0xIiwiZXhwaXJlc19pbiI6MzU5OSwidG9rZW5fdHlwZSI6IkJlYXJlciJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://management.azure.com/subscriptions/33333333-0000-4000-8000-00000000000a/resourceGroups/rg/providers/Microsoft.Sql/servers/s1/databases/d_1/providers/Microsoft.Insights/metrics?api-version=2018-01-01&metricnames=cpu_percent%2C+storage&timespan=PT6H&aggregation=Maximum&interval=PT5M",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha-1"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "azure_metrics_query",
+     "args": {
+      "resourceId": "/subscriptions/33333333-0000-4000-8000-00000000000a/resourceGroups/rg/providers/Microsoft.Sql/servers/s1/databases/d_1",
+      "metricNames": "cpu_percent, storage",
+      "timespan": "PT6H",
+      "interval": "PT5M",
+      "aggregation": "Maximum"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "[]"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "métricas sin nombres",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "azure_metrics_query",
+     "args": {
+      "resourceId": "/subscriptions/33333333-0000-4000-8000-00000000000a/resourceGroups/rg/providers/Microsoft.Sql/servers/s1/databases/d_1"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Error: metricNames (comma-separated) is required."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "métricas, función inválida",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "azure_metrics_query",
+     "args": {
+      "resourceId": "/subscriptions/33333333-0000-4000-8000-00000000000a/resourceGroups/rg/providers/Microsoft.Sql/servers/s1/databases/d_1",
+      "metricNames": "cpu_percent, storage",
+      "aggregation": "average"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "aggregation must be one of: Average, Minimum, Maximum, Total, Count."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "métricas de un recurso inválido",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "azure_metrics_query",
+     "args": {
+      "metricNames": "x"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Invalid resourceId — expected a full Azure resource id, e.g. /subscriptions/<id>/resourceGroups/<rg>/providers/Microsoft.Sql/servers/<name>."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "la ficha se reusa por servicio",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/11111111-0000-4000-8000-00000000000a/oauth2/v2.0/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=22222222-0000-4000-8000-00000000000a&client_secret=se%26cr%3Deto+%C3%B1&scope=https%3A%2F%2Fmanagement.azure.com%2F.default"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYS0xIiwiZXhwaXJlc19pbiI6MzU5OSwidG9rZW5fdHlwZSI6IkJlYXJlciJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://management.azure.com/subscriptions?api-version=2020-01-01",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha-1"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJ2YWx1ZSI6W3sic3Vic2NyaXB0aW9uSWQiOiIzMzMzMzMzMy0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMGEiLCJkaXNwbGF5TmFtZSI6IlByb2R1Y2Npw7NuIiwic3RhdGUiOiJFbmFibGVkIn0seyJzdWJzY3JpcHRpb25JZCI6IngifSx7fV19"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://management.azure.com/subscriptions?api-version=2020-01-01",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha-1"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJ2YWx1ZSI6W3sic3Vic2NyaXB0aW9uSWQiOiIzMzMzMzMzMy0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMGEiLCJkaXNwbGF5TmFtZSI6IlByb2R1Y2Npw7NuIiwic3RhdGUiOiJFbmFibGVkIn0seyJzdWJzY3JpcHRpb25JZCI6IngifSx7fV19"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/11111111-0000-4000-8000-00000000000a/oauth2/v2.0/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=22222222-0000-4000-8000-00000000000a&client_secret=se%26cr%3Deto+%C3%B1&scope=https%3A%2F%2Fapi.loganalytics.io%2F.default"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYS0yIiwiZXhwaXJlc19pbiI6MzU5OSwidG9rZW5fdHlwZSI6IkJlYXJlciJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://api.loganalytics.io/v1/workspaces/44444444-0000-4000-8000-00000000000a/query",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha-2",
+       "content-type": "application/json"
+      },
+      "body": {
+       "query": "x"
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJ0YWJsZXMiOlt7Im5hbWUiOiJQcmltYXJ5UmVzdWx0IiwiY29sdW1ucyI6W3sibmFtZSI6IlRpbWUifSx7Im5hbWUiOiJuIn0seyJuYW1lIjoiZXh0cmEifV0sInJvd3MiOltbIjIwMjYtMDEtMDEiLDEuNSxudWxsXSxbIngiXV19XX0="
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://api.loganalytics.io/v1/workspaces/44444444-0000-4000-8000-00000000000a/query",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha-2",
+       "content-type": "application/json"
+      },
+      "body": {
+       "query": "x"
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJ0YWJsZXMiOlt7Im5hbWUiOiJQcmltYXJ5UmVzdWx0IiwiY29sdW1ucyI6W3sibmFtZSI6IlRpbWUifSx7Im5hbWUiOiJuIn0seyJuYW1lIjoiZXh0cmEifV0sInJvd3MiOltbIjIwMjYtMDEtMDEiLDEuNSxudWxsXSxbIngiXV19XX0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "azure_list_subscriptions",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "• 33333333-0000-4000-8000-00000000000a  —  Producción  (Enabled)\n• x  —    ()\n• undefined  —    ()"
+        }
+       ],
+       "isError": false
+      }
+     }
+    },
+    {
+     "tool": "azure_list_subscriptions",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "• 33333333-0000-4000-8000-00000000000a  —  Producción  (Enabled)\n• x  —    ()\n• undefined  —    ()"
+        }
+       ],
+       "isError": false
+      }
+     }
+    },
+    {
+     "tool": "azure_logs_query",
+     "args": {
+      "query": "x"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "2 row(s):\n\n[\n  {\n    \"Time\": \"2026-01-01\",\n    \"n\": 1.5,\n    \"extra\": null\n  },\n  {\n    \"Time\": \"x\"\n  }\n]"
+        }
+       ],
+       "isError": false
+      }
+     }
+    },
+    {
+     "tool": "azure_logs_query",
+     "args": {
+      "query": "x"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "2 row(s):\n\n[\n  {\n    \"Time\": \"2026-01-01\",\n    \"n\": 1.5,\n    \"extra\": null\n  },\n  {\n    \"Time\": \"x\"\n  }\n]"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "una ficha revocada se renueva una vez",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/11111111-0000-4000-8000-00000000000a/oauth2/v2.0/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=22222222-0000-4000-8000-00000000000a&client_secret=se%26cr%3Deto+%C3%B1&scope=https%3A%2F%2Fmanagement.azure.com%2F.default"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYS0xIiwiZXhwaXJlc19pbiI6MzU5OSwidG9rZW5fdHlwZSI6IkJlYXJlciJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://management.azure.com/subscriptions?api-version=2020-01-01",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha-1"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 401,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/11111111-0000-4000-8000-00000000000a/oauth2/v2.0/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=22222222-0000-4000-8000-00000000000a&client_secret=se%26cr%3Deto+%C3%B1&scope=https%3A%2F%2Fmanagement.azure.com%2F.default"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYS0yIiwiZXhwaXJlc19pbiI6MzU5OSwidG9rZW5fdHlwZSI6IkJlYXJlciJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://management.azure.com/subscriptions?api-version=2020-01-01",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha-2"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJ2YWx1ZSI6W3sic3Vic2NyaXB0aW9uSWQiOiIzMzMzMzMzMy0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMGEiLCJkaXNwbGF5TmFtZSI6IlByb2R1Y2Npw7NuIiwic3RhdGUiOiJFbmFibGVkIn0seyJzdWJzY3JpcHRpb25JZCI6IngifSx7fV19"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://management.azure.com/subscriptions?api-version=2020-01-01",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha-2"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJ2YWx1ZSI6W3sic3Vic2NyaXB0aW9uSWQiOiIzMzMzMzMzMy0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMGEiLCJkaXNwbGF5TmFtZSI6IlByb2R1Y2Npw7NuIiwic3RhdGUiOiJFbmFibGVkIn0seyJzdWJzY3JpcHRpb25JZCI6IngifSx7fV19"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "azure_list_subscriptions",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "• 33333333-0000-4000-8000-00000000000a  —  Producción  (Enabled)\n• x  —    ()\n• undefined  —    ()"
+        }
+       ],
+       "isError": false
+      }
+     }
+    },
+    {
+     "tool": "azure_list_subscriptions",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "• 33333333-0000-4000-8000-00000000000a  —  Producción  (Enabled)\n• x  —    ()\n• undefined  —    ()"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "una ficha revocada para logs se renueva",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/11111111-0000-4000-8000-00000000000a/oauth2/v2.0/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=22222222-0000-4000-8000-00000000000a&client_secret=se%26cr%3Deto+%C3%B1&scope=https%3A%2F%2Fapi.loganalytics.io%2F.default"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYS0xIiwiZXhwaXJlc19pbiI6MzU5OSwidG9rZW5fdHlwZSI6IkJlYXJlciJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://api.loganalytics.io/v1/workspaces/44444444-0000-4000-8000-00000000000a/query",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha-1",
+       "content-type": "application/json"
+      },
+      "body": {
+       "query": "x"
+      }
+     },
+     "reply": {
+      "status": 401,
+      "headers": {},
+      "body": ""
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/11111111-0000-4000-8000-00000000000a/oauth2/v2.0/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=22222222-0000-4000-8000-00000000000a&client_secret=se%26cr%3Deto+%C3%B1&scope=https%3A%2F%2Fapi.loganalytics.io%2F.default"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYS0yIiwiZXhwaXJlc19pbiI6MzU5OSwidG9rZW5fdHlwZSI6IkJlYXJlciJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://api.loganalytics.io/v1/workspaces/44444444-0000-4000-8000-00000000000a/query",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha-2",
+       "content-type": "application/json"
+      },
+      "body": {
+       "query": "x"
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJ0YWJsZXMiOlt7Im5hbWUiOiJQcmltYXJ5UmVzdWx0IiwiY29sdW1ucyI6W3sibmFtZSI6IlRpbWUifSx7Im5hbWUiOiJuIn0seyJuYW1lIjoiZXh0cmEifV0sInJvd3MiOltbIjIwMjYtMDEtMDEiLDEuNSxudWxsXSxbIngiXV19XX0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "azure_logs_query",
+     "args": {
+      "query": "x"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "2 row(s):\n\n[\n  {\n    \"Time\": \"2026-01-01\",\n    \"n\": 1.5,\n    \"extra\": null\n  },\n  {\n    \"Time\": \"x\"\n  }\n]"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "credencial rechazada",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/11111111-0000-4000-8000-00000000000a/oauth2/v2.0/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=22222222-0000-4000-8000-00000000000a&client_secret=se%26cr%3Deto+%C3%B1&scope=https%3A%2F%2Fmanagement.azure.com%2F.default"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYS0xIiwiZXhwaXJlc19pbiI6MzU5OSwidG9rZW5fdHlwZSI6IkJlYXJlciJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://management.azure.com/subscriptions?api-version=2020-01-01",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha-1"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 401,
+      "headers": {},
+      "body": ""
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/11111111-0000-4000-8000-00000000000a/oauth2/v2.0/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=22222222-0000-4000-8000-00000000000a&client_secret=se%26cr%3Deto+%C3%B1&scope=https%3A%2F%2Fmanagement.azure.com%2F.default"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYS0yIiwiZXhwaXJlc19pbiI6MzU5OSwidG9rZW5fdHlwZSI6IkJlYXJlciJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://management.azure.com/subscriptions?api-version=2020-01-01",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha-2"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 401,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJlcnJvciI6eyJjb2RlIjoiSW52YWxpZEF1dGhlbnRpY2F0aW9uVG9rZW4ifX0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "azure_list_subscriptions",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Azure error: InvalidAuthenticationToken"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "ingreso rechazado",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/11111111-0000-4000-8000-00000000000a/oauth2/v2.0/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=22222222-0000-4000-8000-00000000000a&client_secret=se%26cr%3Deto+%C3%B1&scope=https%3A%2F%2Fmanagement.azure.com%2F.default"
+     },
+     "reply": {
+      "status": 401,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJlcnJvciI6ImludmFsaWRfY2xpZW50IiwiZXJyb3JfZGVzY3JpcHRpb24iOiJBQURTVFM3MDAwMjE1OiB4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eCJ9"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "azure_list_subscriptions",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Azure sign-in failed: AADSTS7000215: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "ingreso rechazado sin detalle",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/11111111-0000-4000-8000-00000000000a/oauth2/v2.0/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=22222222-0000-4000-8000-00000000000a&client_secret=se%26cr%3Deto+%C3%B1&scope=https%3A%2F%2Fmanagement.azure.com%2F.default"
+     },
+     "reply": {
+      "status": 400,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJlcnJvciI6ImludmFsaWRfcmVxdWVzdCJ9"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "azure_list_subscriptions",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Azure sign-in failed: invalid_request"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "ingreso sin ficha",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/11111111-0000-4000-8000-00000000000a/oauth2/v2.0/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=22222222-0000-4000-8000-00000000000a&client_secret=se%26cr%3Deto+%C3%B1&scope=https%3A%2F%2Fmanagement.azure.com%2F.default"
+     },
+     "reply": {
+      "status": 500,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "azure_list_subscriptions",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Azure sign-in failed: HTTP 500"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "ingreso sin JSON",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/11111111-0000-4000-8000-00000000000a/oauth2/v2.0/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=22222222-0000-4000-8000-00000000000a&client_secret=se%26cr%3Deto+%C3%B1&scope=https%3A%2F%2Fmanagement.azure.com%2F.default"
+     },
+     "reply": {
+      "status": 502,
+      "headers": {},
+      "body": "PGh0bWw+"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "azure_list_subscriptions",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Entra token endpoint returned a non-JSON response (HTTP 502)."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "ingreso con redirección",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/11111111-0000-4000-8000-00000000000a/oauth2/v2.0/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=22222222-0000-4000-8000-00000000000a&client_secret=se%26cr%3Deto+%C3%B1&scope=https%3A%2F%2Fmanagement.azure.com%2F.default"
+     },
+     "reply": {
+      "status": 302,
+      "headers": {},
+      "body": ""
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "azure_list_subscriptions",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Could not reach Microsoft Entra: the server answered with a redirect"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "ingreso sin conexión",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/11111111-0000-4000-8000-00000000000a/oauth2/v2.0/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=22222222-0000-4000-8000-00000000000a&client_secret=se%26cr%3Deto+%C3%B1&scope=https%3A%2F%2Fmanagement.azure.com%2F.default"
+     },
+     "reply": {
+      "error": "sin red"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "azure_list_subscriptions",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Could not reach Microsoft Entra: sin red"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "sin permiso",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/11111111-0000-4000-8000-00000000000a/oauth2/v2.0/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=22222222-0000-4000-8000-00000000000a&client_secret=se%26cr%3Deto+%C3%B1&scope=https%3A%2F%2Fmanagement.azure.com%2F.default"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYS0xIiwiZXhwaXJlc19pbiI6MzU5OSwidG9rZW5fdHlwZSI6IkJlYXJlciJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://management.azure.com/subscriptions?api-version=2020-01-01",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha-1"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 403,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJlcnJvciI6eyJjb2RlIjoiQXV0aG9yaXphdGlvbkZhaWxlZCIsIm1lc3NhZ2UiOiJUaGUgY2xpZW50IGRvZXMgbm90IGhhdmUgYXV0aG9yaXphdGlvbi4ifX0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "azure_list_subscriptions",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Azure error: The client does not have authorization."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "no existe",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/11111111-0000-4000-8000-00000000000a/oauth2/v2.0/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=22222222-0000-4000-8000-00000000000a&client_secret=se%26cr%3Deto+%C3%B1&scope=https%3A%2F%2Fmanagement.azure.com%2F.default"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYS0xIiwiZXhwaXJlc19pbiI6MzU5OSwidG9rZW5fdHlwZSI6IkJlYXJlciJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://management.azure.com/subscriptions?api-version=2020-01-01",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha-1"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 404,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJlcnJvciI6eyJjb2RlIjoiTm90Rm91bmQifX0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "azure_list_subscriptions",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Azure error: NotFound"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "error con 200",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/11111111-0000-4000-8000-00000000000a/oauth2/v2.0/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=22222222-0000-4000-8000-00000000000a&client_secret=se%26cr%3Deto+%C3%B1&scope=https%3A%2F%2Fmanagement.azure.com%2F.default"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYS0xIiwiZXhwaXJlc19pbiI6MzU5OSwidG9rZW5fdHlwZSI6IkJlYXJlciJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://management.azure.com/subscriptions?api-version=2020-01-01",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha-1"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJlcnJvciI6eyJtZXNzYWdlIjoicGFyY2lhbCJ9fQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "azure_list_subscriptions",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Azure error: parcial"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "error como texto",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/11111111-0000-4000-8000-00000000000a/oauth2/v2.0/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=22222222-0000-4000-8000-00000000000a&client_secret=se%26cr%3Deto+%C3%B1&scope=https%3A%2F%2Fmanagement.azure.com%2F.default"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYS0xIiwiZXhwaXJlc19pbiI6MzU5OSwidG9rZW5fdHlwZSI6IkJlYXJlciJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://management.azure.com/subscriptions?api-version=2020-01-01",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha-1"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 400,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJlcnJvciI6ImFsZ28ifQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "azure_list_subscriptions",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Azure error: HTTP 400"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "falla larga",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/11111111-0000-4000-8000-00000000000a/oauth2/v2.0/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=22222222-0000-4000-8000-00000000000a&client_secret=se%26cr%3Deto+%C3%B1&scope=https%3A%2F%2Fmanagement.azure.com%2F.default"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYS0xIiwiZXhwaXJlc19pbiI6MzU5OSwidG9rZW5fdHlwZSI6IkJlYXJlciJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://management.azure.com/subscriptions?api-version=2020-01-01",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha-1"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 400,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJlcnJvciI6eyJtZXNzYWdlIjoibW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tIn19"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "azure_list_subscriptions",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Azure error: mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm…"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "falla vacía",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/11111111-0000-4000-8000-00000000000a/oauth2/v2.0/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=22222222-0000-4000-8000-00000000000a&client_secret=se%26cr%3Deto+%C3%B1&scope=https%3A%2F%2Fmanagement.azure.com%2F.default"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYS0xIiwiZXhwaXJlc19pbiI6MzU5OSwidG9rZW5fdHlwZSI6IkJlYXJlciJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://management.azure.com/subscriptions?api-version=2020-01-01",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha-1"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 503,
+      "headers": {},
+      "body": ""
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "azure_list_subscriptions",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Azure error: HTTP 503"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "falla sin JSON",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/11111111-0000-4000-8000-00000000000a/oauth2/v2.0/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=22222222-0000-4000-8000-00000000000a&client_secret=se%26cr%3Deto+%C3%B1&scope=https%3A%2F%2Fmanagement.azure.com%2F.default"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYS0xIiwiZXhwaXJlc19pbiI6MzU5OSwidG9rZW5fdHlwZSI6IkJlYXJlciJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://management.azure.com/subscriptions?api-version=2020-01-01",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha-1"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 502,
+      "headers": {},
+      "body": "PGh0bWw+"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "azure_list_subscriptions",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Azure returned a non-JSON response (HTTP 502)."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "redirección",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/11111111-0000-4000-8000-00000000000a/oauth2/v2.0/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=22222222-0000-4000-8000-00000000000a&client_secret=se%26cr%3Deto+%C3%B1&scope=https%3A%2F%2Fmanagement.azure.com%2F.default"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYS0xIiwiZXhwaXJlc19pbiI6MzU5OSwidG9rZW5fdHlwZSI6IkJlYXJlciJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://management.azure.com/subscriptions?api-version=2020-01-01",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha-1"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 302,
+      "headers": {
+       "location": "https://otro.com"
+      },
+      "body": ""
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "azure_list_subscriptions",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Could not reach Azure: the server answered with a redirect"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "sin conexión",
+   "config": {
+    "tenantId": "11111111-0000-4000-8000-00000000000a",
+    "clientId": "22222222-0000-4000-8000-00000000000a",
+    "clientSecret": "se&cr=eto ñ",
+    "subscriptionId": "33333333-0000-4000-8000-00000000000a",
+    "workspaceId": "44444444-0000-4000-8000-00000000000a"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://login.microsoftonline.com/11111111-0000-4000-8000-00000000000a/oauth2/v2.0/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=client_credentials&client_id=22222222-0000-4000-8000-00000000000a&client_secret=se%26cr%3Deto+%C3%B1&scope=https%3A%2F%2Fmanagement.azure.com%2F.default"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJmaWNoYS0xIiwiZXhwaXJlc19pbiI6MzU5OSwidG9rZW5fdHlwZSI6IkJlYXJlciJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://management.azure.com/subscriptions?api-version=2020-01-01",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha-1"
+      },
+      "body": null
+     },
+     "reply": {
+      "error": "sin red"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "azure_list_subscriptions",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Could not reach Azure: sin red"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,306 @@
+{
+  "manifest": {
+    "id": "kravn-argocd",
+    "name": "Argo CD",
+    "version": "0.1.0",
+    "type": "mcp-server",
+    "description": "GitOps automation over the Argo CD API: list/get applications with sync & health, create/update/sync/delete apps, clone an app across environments (dev/qa/prod), inspect rendered manifests, roll back, and manage ApplicationSets. Mutating tools are named for the maker-checker approval gate; the token RBAC is the hard ceiling. Requires the Argo CD server URL and an API token.",
+    "author": "Kravn",
+    "priority": 100,
+    "seedDisabled": true,
+    "configSchema": {
+      "type": "object",
+      "properties": {
+        "serverUrl": {
+          "type": "string",
+          "title": "Server URL",
+          "description": "Your Argo CD server, e.g. https://argocd.example.com"
+        },
+        "token": {
+          "type": "string",
+          "title": "API Token",
+          "description": "Argo CD API bearer token (`argocd account generate-token`, or a project token).",
+          "secret": true
+        },
+        "caCert": {
+          "type": "string",
+          "title": "Server CA (PEM)",
+          "description": "Optional CA certificate (PEM) for a self-signed Argo CD server."
+        }
+      },
+      "required": [
+        "serverUrl",
+        "token"
+      ]
+    }
+  },
+  "tools": [
+    {
+      "name": "argocd_list_apps",
+      "description": "List Argo CD applications with sync status, health, project, destination and source. Optionally filter by project or label selector.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "description": "Optional: only apps in this project."
+          },
+          "selector": {
+            "type": "string",
+            "description": "Optional label selector, e.g. \"env=prod\"."
+          }
+        }
+      }
+    },
+    {
+      "name": "argocd_get_app",
+      "description": "Get one application in full (spec source(s), destination, project, sync policy, plus live sync/health status and history). Use this to understand an app before cloning it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Application name."
+          },
+          "appNamespace": {
+            "type": "string",
+            "description": "Optional app namespace (apps-in-any-namespace)."
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    },
+    {
+      "name": "argocd_clone_app",
+      "description": "Clone an existing application into one or more new applications (e.g. dev/qa/prod) from its live spec. Reads the SOURCE app, then for each target creates a new Application copying the source spec with the given overrides. MUTATING.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "description": "Name of the source application to base the clones on."
+          },
+          "targets": {
+            "type": "array",
+            "description": "One entry per new application to create.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "New application name (required)."
+                },
+                "destinationNamespace": {
+                  "type": "string",
+                  "description": "Override spec.destination.namespace."
+                },
+                "destinationServer": {
+                  "type": "string",
+                  "description": "Override spec.destination.server (cluster URL)."
+                },
+                "destinationName": {
+                  "type": "string",
+                  "description": "Override spec.destination.name (named cluster)."
+                },
+                "targetRevision": {
+                  "type": "string",
+                  "description": "Override the source targetRevision (branch/tag/ref)."
+                },
+                "project": {
+                  "type": "string",
+                  "description": "Override spec.project."
+                },
+                "path": {
+                  "type": "string",
+                  "description": "Override the source path."
+                }
+              },
+              "required": [
+                "name"
+              ]
+            }
+          },
+          "upsert": {
+            "type": "boolean",
+            "description": "If true, overwrite an existing app of the same name (default false)."
+          }
+        },
+        "required": [
+          "source",
+          "targets"
+        ]
+      }
+    },
+    {
+      "name": "argocd_create_app",
+      "description": "Create an application from a full Argo CD Application manifest (JSON object). MUTATING.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "application": {
+            "type": "object",
+            "description": "A full Argo CD Application object (metadata.name, spec.project, spec.source(s), spec.destination, …)."
+          },
+          "upsert": {
+            "type": "boolean",
+            "description": "Overwrite if it already exists (default false)."
+          }
+        },
+        "required": [
+          "application"
+        ]
+      }
+    },
+    {
+      "name": "argocd_update_app",
+      "description": "Replace an application spec with a full Application manifest (JSON object). MUTATING.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "application": {
+            "type": "object",
+            "description": "The full Application object; metadata.name must match the target."
+          }
+        },
+        "required": [
+          "application"
+        ]
+      }
+    },
+    {
+      "name": "argocd_sync_app",
+      "description": "Trigger a sync of an application (deploy the target state). Optional prune and dryRun. MUTATING.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Application name."
+          },
+          "prune": {
+            "type": "boolean",
+            "description": "Prune resources no longer in git."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "description": "Server-side dry run (no changes applied)."
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    },
+    {
+      "name": "argocd_delete_app",
+      "description": "Delete an application. cascade=true (default) also deletes its live resources. Destructive / MUTATING.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Application name."
+          },
+          "cascade": {
+            "type": "boolean",
+            "description": "Also delete live resources (default true)."
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    },
+    {
+      "name": "argocd_get_manifests",
+      "description": "Get the rendered Kubernetes manifests Argo CD would apply for an application (optionally at a revision).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Application name."
+          },
+          "revision": {
+            "type": "string",
+            "description": "Optional git revision to render."
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    },
+    {
+      "name": "argocd_app_history",
+      "description": "Show the deployment history of an application (revision + id, newest first) — the ids you can roll back to.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Application name."
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    },
+    {
+      "name": "argocd_rollback_app",
+      "description": "Roll an application back to a previous deployment history id (from argocd_app_history). MUTATING.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Application name."
+          },
+          "id": {
+            "type": "number",
+            "description": "History id to roll back to."
+          }
+        },
+        "required": [
+          "name",
+          "id"
+        ]
+      }
+    },
+    {
+      "name": "argocd_list_projects",
+      "description": "List Argo CD projects (the policy boundaries: allowed repos, destinations, cluster resources).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "argocd_list_clusters",
+      "description": "List the clusters (destinations) Argo CD can deploy to, with name and server URL.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "argocd_create_appset",
+      "description": "Create an ApplicationSet from a full manifest (JSON object) — e.g. a list/git generator that fans one template across dev/qa/prod. MUTATING.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "applicationSet": {
+            "type": "object",
+            "description": "A full ApplicationSet object (metadata.name, spec.generators, spec.template)."
+          }
+        },
+        "required": [
+          "applicationSet"
+        ]
+      }
+    }
+  ]
+}

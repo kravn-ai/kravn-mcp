@@ -3,7 +3,11 @@
 //! mismo que en el TS.
 
 use percent_encoding::{utf8_percent_encode, AsciiSet, NON_ALPHANUMERIC};
+use serde::Serialize;
+use serde_json::ser::{Formatter, PrettyFormatter, Serializer};
 use serde_json::{Map, Value};
+use std::io::{Result as IoResult, Write};
+use time::{macros::format_description, OffsetDateTime};
 
 /// `String(value ?? '')`.
 pub fn text(value: &Value) -> String {
@@ -28,9 +32,102 @@ pub fn number_text(n: f64) -> String {
         "0".into()
     } else if n.is_infinite() {
         if n > 0.0 { "Infinity" } else { "-Infinity" }.into()
-    } else {
+    } else if (1e-6..1e21).contains(&n.abs()) {
         n.to_string()
+    } else {
+        let text = format!("{n:e}");
+        if n.abs() < 1.0 {
+            text
+        } else {
+            text.replace('e', "e+")
+        }
     }
+}
+
+/// `n.toFixed(digits)`: un empate va para arriba, y no al par como en Rust.
+pub fn fixed(n: f64, digits: usize) -> String {
+    let tie = (n * f64::powi(2.0, digits as i32 + 1)).abs() % 2.0 == 1.0;
+    let n = if tie { n * (1.0 + f64::EPSILON) } else { n };
+    // Sumar cero saca el signo de `-0`.
+    format!("{:.digits$}", n + 0.0)
+}
+
+/// `date.toISOString()`.
+pub fn iso(at: OffsetDateTime) -> String {
+    let format =
+        format_description!("[year]-[month]-[day]T[hour]:[minute]:[second].[subsecond digits:3]Z");
+    at.to_offset(time::UtcOffset::UTC)
+        .format(format)
+        .expect("una fecha en UTC siempre se puede escribir")
+}
+
+/// `${value}`: lo que falta se ve como `undefined`.
+pub fn shown(value: Option<&Value>) -> String {
+    match value {
+        None => "undefined".into(),
+        Some(Value::Null) => "null".into(),
+        Some(value) => text(value),
+    }
+}
+
+/// Un objeto con los campos que no faltan, como lo escribe `JSON.stringify`.
+pub fn object<'a>(fields: impl IntoIterator<Item = (&'a str, Option<&'a Value>)>) -> Value {
+    let fields = fields.into_iter();
+    let present = fields.filter_map(|(name, value)| Some((name.to_owned(), value?.clone())));
+    Value::Object(present.collect())
+}
+
+/// Escribe los números como JavaScript: `2.0` es `2`, y así un sistema que espera un entero lo acepta.
+struct Numbers<F>(F);
+
+impl<F: Formatter> Formatter for Numbers<F> {
+    fn write_f64<W: ?Sized + Write>(&mut self, out: &mut W, n: f64) -> IoResult<()> {
+        out.write_all(number_text(n).as_bytes())
+    }
+    fn begin_array<W: ?Sized + Write>(&mut self, out: &mut W) -> IoResult<()> {
+        self.0.begin_array(out)
+    }
+    fn end_array<W: ?Sized + Write>(&mut self, out: &mut W) -> IoResult<()> {
+        self.0.end_array(out)
+    }
+    fn begin_array_value<W: ?Sized + Write>(&mut self, out: &mut W, first: bool) -> IoResult<()> {
+        self.0.begin_array_value(out, first)
+    }
+    fn end_array_value<W: ?Sized + Write>(&mut self, out: &mut W) -> IoResult<()> {
+        self.0.end_array_value(out)
+    }
+    fn begin_object<W: ?Sized + Write>(&mut self, out: &mut W) -> IoResult<()> {
+        self.0.begin_object(out)
+    }
+    fn end_object<W: ?Sized + Write>(&mut self, out: &mut W) -> IoResult<()> {
+        self.0.end_object(out)
+    }
+    fn begin_object_key<W: ?Sized + Write>(&mut self, out: &mut W, first: bool) -> IoResult<()> {
+        self.0.begin_object_key(out, first)
+    }
+    fn begin_object_value<W: ?Sized + Write>(&mut self, out: &mut W) -> IoResult<()> {
+        self.0.begin_object_value(out)
+    }
+    fn end_object_value<W: ?Sized + Write>(&mut self, out: &mut W) -> IoResult<()> {
+        self.0.end_object_value(out)
+    }
+}
+
+fn write(value: &Value, format: impl Formatter) -> String {
+    let mut out = Vec::new();
+    let done = value.serialize(&mut Serializer::with_formatter(&mut out, Numbers(format)));
+    done.expect("un JSON propio se puede escribir");
+    String::from_utf8(out).expect("un JSON es UTF-8")
+}
+
+/// `JSON.stringify(value)`.
+pub fn stringify(value: &Value) -> String {
+    write(value, serde_json::ser::CompactFormatter)
+}
+
+/// `JSON.stringify(value, null, 2)`.
+pub fn pretty(value: &Value) -> String {
+    write(value, PrettyFormatter::new())
 }
 
 /// `String(args.name ?? '').trim()`.
@@ -41,6 +138,29 @@ pub fn arg(args: &Map<String, Value>, name: &str) -> String {
 /// `String(args.name ?? '')`.
 pub fn raw_arg(args: &Map<String, Value>, name: &str) -> String {
     args.get(name).map(text).unwrap_or_default()
+}
+
+/// `String(args.name ?? default)`.
+pub fn arg_or(args: &Map<String, Value>, name: &str, default: &str) -> String {
+    text_or(args.get(name).unwrap_or(&Value::Null), default)
+}
+
+/// Un sí o no. Los modelos a veces lo mandan como texto, y para JavaScript `"false"` es verdadero.
+pub fn flag(args: &Map<String, Value>, name: &str) -> bool {
+    args.get(name).is_some_and(|value| match value {
+        Value::String(text) if text.trim().eq_ignore_ascii_case("false") => false,
+        value => truthy(value),
+    })
+}
+
+/// Un entero que hay que dar: en JavaScript, `null` y un texto vacío son cero.
+pub fn whole(args: &Map<String, Value>, name: &str) -> Option<i64> {
+    let value = args.get(name)?;
+    if text(value).trim().is_empty() {
+        return None;
+    }
+    let n = number(Some(value));
+    n.is_finite().then_some(n as i64)
 }
 
 /// `Number(value)`. Lo que falta es `NaN`, igual que `undefined`.
@@ -138,9 +258,14 @@ mod tests {
             (json!(-0.0), "0"),
             (json!([1, null, "a"]), "1,,a"),
             (json!({}), "[object Object]"),
+            (json!(1e-7), "1e-7"),
+            (json!(0.000001), "0.000001"),
+            (json!(-1.5e21), "-1.5e+21"),
+            (json!(1e20), "100000000000000000000"),
         ] {
             assert_eq!(text(&value), expected);
         }
+        assert_eq!(shown(None) + &shown(Some(&json!(null))), "undefinednull");
         for (value, expected) in [
             (json!(" 12 "), 12.0),
             (json!(""), 0.0),
@@ -159,6 +284,58 @@ mod tests {
             (clip("ñandú", 5), clip("ñandú", 2)),
             ("ñandú".into(), "ña…".into())
         );
+    }
+
+    #[test]
+    fn json_is_written_like_in_javascript() {
+        let value = json!({ "b": 2.0, "a": [1e21, 0.5, []], "c": {}, "d": "ñ\u{1}\n\u{2028}" });
+        assert_eq!(
+            stringify(&value),
+            "{\"b\":2,\"a\":[1e+21,0.5,[]],\"c\":{},\"d\":\"ñ\\u0001\\n\u{2028}\"}"
+        );
+        assert_eq!(
+            pretty(&json!({ "a": [1.0], "b": {} })),
+            "{\n  \"a\": [\n    1\n  ],\n  \"b\": {}\n}"
+        );
+        let given = json!({ "a": 1, "b": null });
+        let made = object([
+            ("x", given.get("b")),
+            ("y", given.get("c")),
+            ("z", given.get("a")),
+        ]);
+        assert_eq!(stringify(&made), "{\"x\":null,\"z\":1}");
+    }
+
+    #[test]
+    fn decimals_round_like_in_javascript() {
+        for (n, expected) in [
+            (0.125, "0.13"),
+            (-0.125, "-0.13"),
+            (0.375, "0.38"),
+            (2.675, "2.67"),
+            (1.005, "1.00"),
+            (-0.0, "0.00"),
+            (1234.5, "1234.50"),
+        ] {
+            assert_eq!(fixed(n, 2), expected, "{n}");
+        }
+        assert_eq!((fixed(0.5, 0), fixed(2.5, 0)), ("1".into(), "3".into()));
+    }
+
+    #[test]
+    fn dates_are_written_with_milliseconds() {
+        let at = OffsetDateTime::from_unix_timestamp_nanos(1_767_225_600_007_900_000).unwrap();
+        assert_eq!(iso(at), "2026-01-01T00:00:00.007Z");
+    }
+
+    #[test]
+    fn a_flag_or_a_number_written_as_text_means_what_it_says() {
+        let args = json!({ "a": "false", "b": "true", "c": true, "d": "", "e": null, "f": "3.9", "g": "x" });
+        let args = args.as_object().unwrap();
+        let flags = ["a", "b", "c", "d", "e", "no"].map(|name| flag(args, name));
+        assert_eq!(flags, [false, true, true, false, false, false]);
+        let numbers = ["d", "e", "f", "g", "no"].map(|name| whole(args, name));
+        assert_eq!(numbers, [None, None, Some(3), None, None]);
     }
 
     #[test]

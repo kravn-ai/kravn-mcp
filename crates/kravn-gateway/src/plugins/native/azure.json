@@ -1,0 +1,226 @@
+{
+  "manifest": {
+    "id": "kravn-azure",
+    "name": "Azure",
+    "version": "0.1.0",
+    "type": "mcp-server",
+    "description": "Read-only Azure diagnostics & cost over the Azure REST APIs — Resource Graph (KQL over any resource), Log Analytics (KQL logs/diagnostics), Cost Management (spend by service/resource group), and Azure Monitor metrics. Entra service-principal auth; supports public, US Gov and China clouds. No write tools.",
+    "author": "Kravn",
+    "priority": 100,
+    "setup": "Azure diagnostics & cost use a **service principal** (App registration) with **read-only** RBAC. Once:\n\n1. **Microsoft Entra ID → App registrations → New registration**. Copy the **Application (client) ID** and **Directory (tenant) ID**.\n2. **Certificates & secrets → New client secret** — copy the secret **value** (shown once).\n3. Assign the app **read-only** roles at the **subscription** scope (**Access control (IAM) → Add role assignment**):\n   • **Reader** — resource inventory (Resource Graph) **and** Azure Monitor metrics.\n   • **Log Analytics Reader** — to run Log Analytics **KQL** queries. (Monitoring Reader is *not* enough — the query API needs `workspaces/analytics/query`.)\n   • **Cost Management Reader** — spend.\n4. (For `azure_logs_query`) grab the **Log Analytics workspace** GUID (workspace → **Overview → Workspace ID**). The subscription-scoped Log Analytics Reader above already covers it; assign that role directly on the workspace if it lives in another subscription.\n\nThen set: **Tenant ID**, **Client ID**, **Client Secret**, **Subscription ID** (default for resource/cost queries) and, optionally, **Log Analytics Workspace ID**. Every tool here is read-only — the app cannot change anything even if its role were broader.",
+    "configSchema": {
+      "type": "object",
+      "properties": {
+        "cloud": {
+          "type": "string",
+          "title": "Azure cloud",
+          "enum": [
+            "AzureCloud",
+            "AzureUSGovernment",
+            "AzureChinaCloud"
+          ],
+          "description": "The Azure environment (default AzureCloud = public)."
+        },
+        "tenantId": {
+          "type": "string",
+          "title": "Tenant ID",
+          "description": "Microsoft Entra Directory (tenant) ID (GUID)."
+        },
+        "clientId": {
+          "type": "string",
+          "title": "Client ID",
+          "description": "App registration Application (client) ID (GUID)."
+        },
+        "clientSecret": {
+          "type": "string",
+          "title": "Client Secret",
+          "description": "App registration client secret value.",
+          "secret": true
+        },
+        "subscriptionId": {
+          "type": "string",
+          "title": "Subscription ID",
+          "description": "Default subscription GUID for resource/cost queries."
+        },
+        "workspaceId": {
+          "type": "string",
+          "title": "Log Analytics Workspace ID",
+          "description": "Optional default Log Analytics workspace GUID for azure_logs_query."
+        }
+      },
+      "required": [
+        "tenantId",
+        "clientId",
+        "clientSecret"
+      ]
+    }
+  },
+  "tools": [
+    {
+      "name": "azure_list_subscriptions",
+      "description": "List the Azure subscriptions the service principal can see (id, display name, state). Use to discover subscription ids for the other tools.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "azure_resource_graph_query",
+      "description": "Query Azure Resource Graph with **KQL** — the general-purpose tool to inspect ANY resource across the tenant (inventory, state, config, tags). Example: `Resources | where type =~ \"microsoft.sql/servers/databases\" | project name, location, sku.name, resourceGroup`. Optional `subscriptions` (JSON array) overrides the default.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "A Resource Graph KQL query."
+          },
+          "subscriptions": {
+            "type": "string",
+            "description": "Optional JSON array of subscription GUIDs to scope to; defaults to the configured subscription."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "azure_list_log_analytics_workspaces",
+      "description": "List the Log Analytics workspaces visible in the subscription (name + **workspace ID** GUID + resource group + location). Use a returned workspace ID with azure_logs_query to query that workspace — handy when there is no configured default or you have several. Optional `subscriptions` (JSON array).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "subscriptions": {
+            "type": "string",
+            "description": "Optional JSON array of subscription GUIDs; defaults to the configured subscription."
+          }
+        }
+      }
+    },
+    {
+      "name": "azure_logs_query",
+      "description": "Run a **KQL** query against a Log Analytics workspace — logs, platform diagnostics and metrics for any monitored resource (e.g. a SQL Hyperscale DB: `AzureDiagnostics | where ResourceProvider == \"MICROSOFT.SQL\" | take 50`). `workspaceId` (GUID) picks the workspace — omit to use the configured default, or discover workspaces with azure_list_log_analytics_workspaces. `timespan` is ISO-8601 (e.g. PT1H, P1D, or start/end).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "A Log Analytics KQL query."
+          },
+          "workspaceId": {
+            "type": "string",
+            "description": "Optional Log Analytics workspace GUID; defaults to the configured one."
+          },
+          "timespan": {
+            "type": "string",
+            "description": "Optional ISO-8601 timespan, e.g. PT1H, P1D, or 2026-07-01T00:00:00Z/2026-07-02T00:00:00Z."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "azure_cost_by_service",
+      "description": "Total Azure cost grouped by a dimension (default **ServiceName** — \"cost by service type\"). `timeframe` defaults to MonthToDate; use Custom with `from`/`to` for an arbitrary window. `groupBy` defaults to ServiceName. Optional `subscriptionId` overrides the default.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "timeframe": {
+            "type": "string",
+            "enum": [
+              "MonthToDate",
+              "BillingMonthToDate",
+              "TheLastMonth",
+              "TheLastBillingMonth",
+              "WeekToDate",
+              "Custom"
+            ],
+            "description": "Time window (default MonthToDate)."
+          },
+          "groupBy": {
+            "type": "string",
+            "enum": [
+              "ServiceName",
+              "ResourceGroupName",
+              "ResourceLocation",
+              "MeterCategory",
+              "MeterSubcategory",
+              "ResourceType"
+            ],
+            "description": "Dimension to group by (default ServiceName)."
+          },
+          "from": {
+            "type": "string",
+            "description": "For Custom timeframe: start date (ISO, e.g. 2026-07-01)."
+          },
+          "to": {
+            "type": "string",
+            "description": "For Custom timeframe: end date (ISO); the whole day is included."
+          },
+          "subscriptionId": {
+            "type": "string",
+            "description": "Optional subscription GUID; defaults to the configured one."
+          }
+        }
+      }
+    },
+    {
+      "name": "azure_metric_definitions",
+      "description": "List the metrics available for a resource (name + unit + supported aggregations). Use before azure_metrics_query. `resourceId` is the full Azure resource id.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "resourceId": {
+            "type": "string",
+            "description": "Full Azure resource id (/subscriptions/…/providers/…/<name>)."
+          }
+        },
+        "required": [
+          "resourceId"
+        ]
+      }
+    },
+    {
+      "name": "azure_metrics_query",
+      "description": "Read Azure Monitor metrics for a resource. `metricNames` is comma-separated (from azure_metric_definitions, e.g. \"cpu_percent,storage_percent\"). Optional `timespan` (ISO-8601 or start/end, default last 1h), `interval` (e.g. PT5M), `aggregation` (Average|Minimum|Maximum|Total|Count, default Average).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "resourceId": {
+            "type": "string",
+            "description": "Full Azure resource id."
+          },
+          "metricNames": {
+            "type": "string",
+            "description": "Comma-separated metric names."
+          },
+          "timespan": {
+            "type": "string",
+            "description": "Optional ISO-8601 timespan; defaults to the last hour."
+          },
+          "interval": {
+            "type": "string",
+            "description": "Optional aggregation interval, e.g. PT1M, PT5M, PT1H."
+          },
+          "aggregation": {
+            "type": "string",
+            "enum": [
+              "Average",
+              "Minimum",
+              "Maximum",
+              "Total",
+              "Count"
+            ],
+            "description": "Default Average. The metric must support it — see azure_metric_definitions."
+          }
+        },
+        "required": [
+          "resourceId",
+          "metricNames"
+        ]
+      }
+    }
+  ]
+}

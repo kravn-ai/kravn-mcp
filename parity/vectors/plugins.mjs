@@ -12,10 +12,11 @@
 //     { name, tool, args, replies: [ … ] },                  // una llamada
 //     { name, config, steps: [{ tool, args, call }], replies } ] }  // varias, con otra configuración
 // Cada respuesta es { json } o { text } o { b64 }, con { status, headers } opcionales, o { error: 'texto' } si la conexión
-// falla. `replies` también puede ser una función (pedido) => respuesta.
+// falla. `replies` también puede ser una función (pedido) => respuesta. Un caso puede traer además `env` (variables de
+// entorno) y `files` (lo que hay en el disco, por ruta).
 import crypto from 'node:crypto';
-import { readdirSync, writeFileSync } from 'node:fs';
-import { registerHooks } from 'node:module';
+import fs, { readdirSync, writeFileSync } from 'node:fs';
+import { registerHooks, syncBuiltinESMExports } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -35,6 +36,20 @@ globalThis.Date = class extends RealDate {
   static now() { return NOW * 1000; }
 };
 crypto.randomBytes = (n) => Buffer.alloc(n, 7);
+// Como en el contenedor, y no como en la máquina de quien graba.
+process.env.TZ = 'UTC';
+// Las esperas entre un intento y otro no esperan.
+const realTimeout = globalThis.setTimeout;
+globalThis.setTimeout = (run, _ms, ...args) => realTimeout(run, 0, ...args);
+// El disco que ve la integración es el del caso.
+let disk = null;
+const realRead = fs.readFileSync;
+fs.readFileSync = (file, ...rest) => {
+  if (!disk || !String(file).startsWith('/var/run/')) return realRead(file, ...rest);
+  if (disk[file] === undefined) throw new Error(`ENOENT: no such file or directory, open '${file}'`);
+  return disk[file];
+};
+syncBuiltinESMExports();
 
 const asBody = async (body) => {
   if (body === undefined || body === null) return null;
@@ -49,7 +64,12 @@ function fakeFetch(replies, exchanges) {
   return async (url, init = {}) => {
     const headers = {};
     for (const [k, v] of Object.entries(init.headers instanceof Headers ? Object.fromEntries(init.headers) : init.headers ?? {}).map(([k, v]) => [k.toLowerCase(), v]).sort(([a], [b]) => (a < b ? -1 : 1))) headers[k] = String(v);
+    // Lo pone la conexión, con el mismo valor.
+    if (headers.host === new URL(url).host) delete headers.host;
     const request = { method: init.method ?? 'GET', url: String(url), headers, body: await asBody(init.body) };
+    // Los certificados propios, y cualquier otra opción de la conexión: `replay.rs` las compara todas.
+    const tls = init.dispatcher?.options?.connect ?? {};
+    if (Object.keys(tls).length) request.tls = tls;
     const reply = typeof left === 'function' ? left(request) : left?.shift();
     if (!reply) throw new Error(`falta una respuesta para ${request.method} ${request.url}`);
     if (reply.error) {
@@ -82,6 +102,8 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith('.mjs'))) {
   for (const [i, c] of spec.cases.entries()) {
     const exchanges = [];
     globalThis.fetch = fakeFetch(c.replies ?? [], exchanges);
+    disk = c.files ?? {};
+    Object.assign(process.env, c.env);
     // Un módulo nuevo por caso: no comparten lo que guarde en memoria.
     const { server } = spec.make(await load(i));
     const config = c.config ?? spec.config ?? {};
@@ -93,7 +115,9 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith('.mjs'))) {
       if (JSON.stringify(outcome).includes('falta una respuesta para')) throw new Error(`${name} · ${c.name}: ${JSON.stringify(outcome)}`);
       steps.push({ ...step, outcome });
     }
-    out.push({ name: c.name, config, exchanges, steps });
+    disk = null;
+    for (const name of Object.keys(c.env ?? {})) delete process.env[name];
+    out.push({ name: c.name, config, ...(c.env && { env: c.env }), ...(c.files && { files: c.files }), exchanges, steps });
   }
   const used = new Set(out.flatMap((c) => c.steps.map((s) => s.tool)));
   const missing = definition.tools.map((t) => t.name).filter((t) => !used.has(t));
