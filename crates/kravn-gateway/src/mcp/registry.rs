@@ -17,6 +17,7 @@ use crate::db::{fingerprints, free_slug, is_duplicate, Param, Store};
 use crate::events::{Change, Events};
 use crate::logstore::{Level, LogStore};
 use crate::metrics::Metrics;
+use crate::otel;
 use crate::outbound::{Outbound, Tls};
 use crate::plugins::hooks::{Context, Point};
 use crate::plugins::js::stringify;
@@ -906,7 +907,20 @@ impl Registry {
         call.actor = user.map(Actor::from);
         let labels = [tool.server_id.as_str(), tool.name.as_str()];
         let context = json!({ "server": tool.server_id });
-        let done = self.run_tool(&tool, args.clone(), user, &call).await;
+        let done = otel::span(
+            || format!("mcp.tool {}", tool.name),
+            || {
+                let mut about = vec![
+                    ("mcp.tool.name", tool.name.as_str().into()),
+                    ("mcp.server.id", tool.server_id.as_str().into()),
+                ];
+                let endpoint = call.mcp_endpoint_id.as_deref();
+                about.extend(endpoint.map(|id| ("mcp.endpoint.id", id.into())));
+                about
+            },
+            self.run_tool(&tool, args.clone(), user, &call),
+        )
+        .await;
         let error = match &done {
             Ok(_) => {
                 self.metrics.tool_calls.add(&labels, 1.0);

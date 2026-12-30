@@ -66,6 +66,18 @@ impl ServerCertVerifier for OwnCa {
     }
 }
 
+/// Confía en las autoridades públicas y, además, en las propias de la empresa.
+pub fn public_and(extra_ca: Option<&str>) -> Result<ClientConfig> {
+    let mut roots = RootCertStore::empty();
+    roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
+    for ca in CertificateDer::pem_slice_iter(extra_ca.unwrap_or_default().as_bytes()) {
+        roots.add(ca.context("invalid CA")?).context("invalid CA")?;
+    }
+    let config = ClientConfig::builder_with_provider(provider());
+    let config = config.with_safe_default_protocol_versions()?;
+    Ok(config.with_root_certificates(roots).with_no_client_auth())
+}
+
 /// La criptografía que ya usan las demás conexiones. rustls la da por vieja porque no resiste computadoras
 /// cuánticas; la otra que ofrece no es Rust puro.
 #[allow(deprecated)]
