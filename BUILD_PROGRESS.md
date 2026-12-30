@@ -1170,7 +1170,7 @@ El gateway se porta de `apps/gateway` (TypeScript) a `crates/kravn-gateway`, por
 hasta el corte, que es cuando una instalación nueva pueda hacer exactamente lo mismo. Cómo se trabaja cada parte:
 `.kravn/agents/porter.md`. Cómo se compara con el TS: `parity/README.md`.
 
-**Rutas: 15 de 163.**
+**Rutas: 34 de 163.**
 
 | Parte | Estado |
 |---|---|
@@ -1179,7 +1179,9 @@ hasta el corte, que es cuando una instalación nueva pueda hacer exactamente lo 
 | Base: esquema completo (42 tablas) en SQLite y PostgreSQL | hecho |
 | Contratos: validador con los mismos resultados y mensajes que zod | hecho; cada parte suma los suyos |
 | Alta inicial, ingreso, registro, sesiones, límite de intentos, `/api/bootstrap`, `/api/settings` | hecho |
-| Usuarios, equipos, auditoría, registros de actividad, métricas | falta |
+| Usuarios, equipos y su acceso a endpoints, auditoría automática de cambios y su envío a un SIEM, registros de actividad | hecho |
+| Conexiones salientes protegidas (`outbound.rs`) | hecho |
+| Métricas (`/metrics`) | falta |
 | SSO: OIDC, SAML y SCIM | falta |
 | Servidores MCP, registro de herramientas, endpoints MCP, OAuth de MCP | falta |
 | Integraciones (plugins) y pipeline | falta |
@@ -1195,6 +1197,20 @@ hasta el corte, que es cuando una instalación nueva pueda hacer exactamente lo 
 - Las contraseñas se calculan de a una por núcleo, y el límite de intentos se vuelve a mirar al llegar el turno.
 - Una configuración de SSO guardada que no se entiende es un error. El TS seguía con una vacía, y perdía la lista de
   correos reservados para los administradores.
+- Un administrador deshabilitado no cuenta como "otro administrador": no se puede degradar ni borrar al último que puede
+  entrar. El TS lo permitía.
+- Si las herramientas elegidas para un equipo no son del endpoint, es un error. El TS le daba acceso a todas.
+- Borrar una cuenta también la saca de sus equipos, y una cuenta deshabilitada no abre los registros en vivo.
+- Una contraseña nueva cierra las sesiones abiertas y los permisos dados por OAuth. En el TS seguían valiendo.
+- El acceso de un equipo a un endpoint y su límite de herramientas cambian juntos o no cambian, y dos cambios a la vez
+  no se pisan. En el TS una falla o una carrera podían devolverle acceso a quien se lo quitaban.
+- La auditoría no guarda el cuerpo de un pedido que no sea un objeto JSON (podía llevar contraseñas en claro) ni el de
+  uno sin permiso. Si el detalle no entra, saca los campos más grandes y lo marca con `truncated`, en vez de cortar los
+  últimos. Las direcciones se anotan decodificadas.
+- Quien mira los registros en vivo los pierde a los 30 segundos de perder el permiso.
+- Al conectar se prueban todas las direcciones permitidas de un nombre, no solo la primera, y cada redirección se
+  revisa también si apunta a una IP escrita.
+- Al apagar, los registros en vivo se cortan enseguida.
 - Cada pedido deja una línea de log, no dos, y las sondas ninguna.
 - `favicon.ico` sale como `image/x-icon`, y los archivos del panel no llevan `ETag` (sí `Last-Modified`).
 

@@ -1,0 +1,16 @@
+{
+  "id": "16d802f71fd04e10a20ede2b6c36b1c6",
+  "ts": "2026-12-30T16:04:45.696Z",
+  "category": "config",
+  "action": "PUT /api/users/ñ",
+  "actorId": "u1",
+  "actorEmail": "ana@example.com",
+  "actorRole": "admin",
+  "resourceType": "users",
+  "resourceId": null,
+  "outcome": "success",
+  "ip": "1.2.3.4",
+  "details": "{\"status\":200,\"body\":{\"name\":\"Ñandú 😀\",\"password\":\"[redacted]\",\"n\":1}}",
+  "prevHash": "abc",
+  "hash": "ab0635540c0363342e3e6f4a7eff7fd6d51668811644da475407162b816cfcbf"
+}

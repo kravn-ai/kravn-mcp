@@ -1,12 +1,17 @@
 //! Arma los servicios que comparten todas las rutas. Espejo de `services.ts`.
 
+use crate::audit::Audit;
 use crate::auth::{jwt::Jwt, rate_limit::RateLimiter, service::AuthService};
 use crate::cluster::SharedStore;
 use crate::config::{secret, Env};
 use crate::db::{teams, Store};
+use crate::logstore::LogStore;
+use crate::outbound::Outbound;
 use crate::settings::Settings;
 use anyhow::Result;
 use std::sync::Arc;
+use tokio::sync::Mutex;
+use tokio_util::sync::CancellationToken;
 
 pub type App = Arc<Services>;
 
@@ -14,9 +19,16 @@ pub struct Services {
     pub env: Env,
     pub db: Store,
     pub settings: Arc<Settings>,
+    pub outbound: Arc<Outbound>,
     pub jwt: Arc<Jwt>,
     pub auth: AuthService,
     pub logins: RateLimiter,
+    pub audit: Audit,
+    pub logs: LogStore,
+    /// Los cambios de cuentas que pueden dejar a Kravn sin administradores se hacen de a uno.
+    pub admin_changes: Mutex<()>,
+    /// Se cancela al apagar: lo que transmite en vivo termina solo, y no demora el cierre.
+    pub stopping: CancellationToken,
 }
 
 impl Services {
@@ -29,6 +41,7 @@ impl Services {
 
     pub async fn assemble(env: Env, db: Store, secret: &str) -> Result<App> {
         let settings = Arc::new(Settings::load(db.clone()).await?);
+        let outbound = Arc::new(Outbound::new(settings.clone()));
         let jwt = Arc::new(Jwt::new(secret));
         let auth = AuthService::new(db.clone(), settings.clone(), jwt.clone());
         auth.bootstrap(&env.admin_email, &env.admin_password)
@@ -40,9 +53,14 @@ impl Services {
         let shared = Arc::new(SharedStore::default());
         Ok(Arc::new(Self {
             logins: RateLimiter::new(shared, "login"),
+            audit: Audit::load(db.clone(), settings.clone(), outbound.clone()).await?,
+            logs: LogStore::default(),
+            admin_changes: Mutex::new(()),
+            stopping: CancellationToken::new(),
             env,
             db,
             settings,
+            outbound,
             jwt,
             auth,
         }))

@@ -112,6 +112,16 @@ impl Kravn {
         assert_eq!(answer.status, StatusCode::CREATED);
         answer.token()
     }
+    /// Crea una cuenta y devuelve su id y su token.
+    async fn account(&self, admin: &str, email: &str, role: &str) -> (String, String) {
+        let body = json!({ "email": email, "password": "12345678", "role": role });
+        let made = self
+            .call(Method::POST, "/api/users", admin, Some(body))
+            .await;
+        assert_eq!(made.status, StatusCode::CREATED, "{}", made.body);
+        let id = made.body["user"]["id"].as_str().unwrap().to_owned();
+        (id, self.login(email, "12345678").await.token())
+    }
     async fn configure(&self, token: &str, patch: Value) {
         let answer = self
             .call(Method::PUT, "/api/settings", token, Some(patch))
@@ -556,5 +566,233 @@ async fn only_the_configured_sites_can_read_the_api_from_a_browser() {
             preflight.headers["access-control-allow-headers"],
             "authorization"
         );
+    }
+}
+
+#[tokio::test]
+async fn kravn_never_runs_out_of_admins() {
+    for k in boot(&[]).await {
+        let ana = k.setup().await;
+        let (beto, _) = k.account(&ana, "beto@b.co", "admin").await;
+        let me = k.get("/api/auth/me", &ana).await.body["user"]["id"].clone();
+        let me = format!("/api/users/{}", me.as_str().unwrap());
+        let off = Some(json!({ "disabled": true }));
+        let beto = format!("/api/users/{beto}");
+        k.call(Method::PATCH, &beto, &ana, off).await;
+        // Queda otro administrador, pero deshabilitado: no puede entrar, así que no cuenta.
+        let demote = Some(json!({ "role": "viewer" }));
+        let answer = k.call(Method::PATCH, &me, &ana, demote.clone()).await;
+        assert_eq!(answer.error(), "last_admin");
+
+        let on = Some(json!({ "disabled": false }));
+        assert_eq!(k.call(Method::PATCH, &beto, &ana, on).await.status, 200);
+        let beto_token = k.login("beto@b.co", "12345678").await.token();
+        // Los dos se degradan entre sí a la vez: solo uno puede lograrlo.
+        let (a, b) = tokio::join!(
+            k.call(Method::PATCH, &beto, &ana, demote.clone()),
+            k.call(Method::PATCH, &me, &beto_token, demote),
+        );
+        let done = [&a, &b].iter().filter(|r| r.status == 200).count();
+        assert_eq!(done, 1, "{} {}", a.body, b.body);
+    }
+}
+
+#[tokio::test]
+async fn an_account_change_applies_at_once() {
+    for k in boot(&[]).await {
+        let ana = k.setup().await;
+        let (id, token) = k.account(&ana, "beto@b.co", "viewer").await;
+        let path = format!("/api/users/{id}");
+        assert_eq!(k.get("/api/settings", &token).await.status, 403);
+        let up = Some(json!({ "role": "admin" }));
+        let answer = k.call(Method::PATCH, &path, &ana, up).await;
+        assert!(!answer.body.to_string().contains("scrypt"));
+        assert_eq!(k.get("/api/settings", &token).await.status, 200);
+        let down = Some(json!({ "role": "editor" }));
+        k.call(Method::PATCH, &path, &ana, down).await;
+        assert_eq!(k.get("/api/settings", &token).await.status, 403);
+        let password = Some(json!({ "password": "otra-clave" }));
+        k.call(Method::PATCH, &path, &ana, password).await;
+        assert_eq!(k.login("beto@b.co", "12345678").await.status, 401);
+        assert_eq!(k.login("beto@b.co", "otra-clave").await.status, 200);
+        assert_eq!(k.call(Method::DELETE, &path, &ana, None).await.status, 204);
+        assert_eq!(k.get("/api/auth/me", &token).await.status, 401);
+    }
+}
+
+#[tokio::test]
+async fn a_team_gets_only_the_tools_it_was_given() {
+    for k in boot(&[]).await {
+        let ana = k.setup().await;
+        let team = Some(json!({ "name": "Datos" }));
+        let team = k.call(Method::POST, "/api/teams", &ana, team).await;
+        let id = team.body["team"]["id"].as_str().unwrap().to_owned();
+        let at = "2026-01-01T00:00:00.000Z";
+        k.app.db.run(
+            "INSERT INTO virtual_servers (id, name, slug, description, tool_ids, resource_ids, prompt_ids, access,
+               allowed_roles, allowed_teams, enabled, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            params!["e1", "Uno", "uno", "", "[\"t1\",\"t2\"]", "[]", "[]", "public", "[]", "[]", 1i64, at, at],
+        ).await.unwrap();
+        let path = format!("/api/teams/{id}/servers/e1");
+        let give = |body: Value| k.call(Method::PUT, &path, &ana, Some(body));
+
+        let some = give(json!({ "granted": true, "toolIds": ["t1", "ajena"] })).await;
+        let server = &some.body["server"];
+        assert_eq!(server["toolIds"], json!(["t1"]), "{}", some.body);
+        assert_eq!(
+            (&server["access"], &server["allTools"]),
+            (&json!("restricted"), &json!(false))
+        );
+        // Elegir solo herramientas ajenas no puede terminar en "todas".
+        let none = give(json!({ "granted": true, "toolIds": ["ajena"] })).await;
+        assert_eq!(none.error(), "invalid_tools");
+        let list = k.get(&format!("/api/teams/{id}/servers"), &ana).await;
+        assert_eq!(list.body["servers"][0]["toolIds"], json!(["t1"]));
+
+        let all = give(json!({ "granted": true })).await;
+        assert_eq!(all.body["server"]["allTools"], true);
+        k.call(Method::DELETE, &format!("/api/teams/{id}"), &ana, None)
+            .await;
+        let row = k
+            .app
+            .db
+            .get("SELECT allowed_teams FROM virtual_servers", &[])
+            .await
+            .unwrap();
+        assert_eq!(row.unwrap().text("allowed_teams").unwrap(), "[]");
+    }
+}
+
+#[tokio::test]
+async fn every_change_is_recorded_without_its_secrets() {
+    for k in boot(&[]).await {
+        let ana = k.setup().await;
+        k.account(&ana, "beto@b.co", "viewer").await;
+        let long = "9".repeat(500);
+        let auth = format!("Bearer {ana}");
+        let headers = [("authorization", auth.as_str()), ("x-forwarded-for", &long)];
+        k.send(Method::DELETE, "/api/teams/nada", &headers, None)
+            .await;
+        k.post("/api/users", json!({ "email": "z@b.co" })).await;
+
+        let found = k.get("/api/audit", &ana).await;
+        let events = found.body["events"].as_array().unwrap();
+        let actions: Vec<_> = events
+            .iter()
+            .map(|e| e["action"].as_str().unwrap())
+            .collect();
+        // Ni el alta, ni los ingresos, ni el pedido sin sesión.
+        assert_eq!(actions, ["DELETE /api/teams/nada", "POST /api/users"]);
+        assert_eq!(events[1]["actorEmail"], "ana@b.co");
+        let details = events[1]["details"].as_str().unwrap();
+        assert!(
+            details.contains("beto@b.co") && !details.contains("12345678"),
+            "{details}"
+        );
+        let verified = k.call(Method::POST, "/api/audit/verify", &ana, None).await;
+        assert_eq!(
+            verified.body,
+            json!({ "ok": true, "checked": 2, "total": 2 })
+        );
+    }
+}
+
+#[tokio::test]
+async fn the_live_log_opens_once_with_its_own_ticket() {
+    use kravn_gateway::logstore::Level;
+    for k in boot(&[]).await {
+        let ana = k.setup().await;
+        k.app.logs.add(Level::Info, "antes", None);
+        let ticket = k
+            .call(Method::POST, "/api/logs/stream-ticket", &ana, None)
+            .await;
+        let ticket = ticket.body["ticket"].as_str().unwrap().to_owned();
+        // El pase no sirve como sesión, ni la sesión como pase.
+        assert_eq!(k.get("/api/auth/me", &ticket).await.status, 403);
+        let path = format!("/api/logs/stream?ticket={ana}");
+        assert_eq!(k.get(&path, "").await.status, 401);
+
+        let path = format!("/api/logs/stream?ticket={ticket}");
+        let req = Request::get(&path).body(Body::empty()).unwrap();
+        let res = k.routes.clone().oneshot(req).await.unwrap();
+        assert_eq!(res.headers()["content-type"], "text/event-stream");
+        k.app.logs.add(Level::Warn, "después", None);
+        let mut text = String::new();
+        let mut body = res.into_body();
+        while let Some(Ok(frame)) = body.frame().await {
+            text += std::str::from_utf8(frame.data_ref().unwrap()).unwrap();
+            if text.contains("después") {
+                // Al apagar, la transmisión termina sola.
+                k.app.stopping.cancel();
+            }
+        }
+        assert!(
+            text.starts_with("data: {") && text.contains("antes"),
+            "{text}"
+        );
+        assert_eq!(k.get(&path, "").await.status, 401);
+    }
+}
+
+#[tokio::test]
+async fn the_record_shows_what_happened_and_never_a_password() {
+    for k in boot(&[]).await {
+        let ana = k.setup().await;
+        let (id, token) = k.account(&ana, "beto@b.co", "viewer").await;
+        let auth = format!("Bearer {ana}");
+        // Un JSON mandado con otro tipo: los campos no se reconocen, así que no se guarda nada de él.
+        for kind in ["text/plain", "application/x-www-form-urlencoded"] {
+            let mut req = Request::post("/api/users").header("authorization", &auth);
+            req = req.header("content-type", kind);
+            let body = Body::from(r#"{"email":"x@b.co","password":"secreta-123"}"#);
+            let mut req = req.body(body).unwrap();
+            let peer: SocketAddr = "10.0.0.1:5000".parse().unwrap();
+            req.extensions_mut().insert(ConnectInfo(peer));
+            let res = k.routes.clone().oneshot(req).await.unwrap();
+            assert_eq!(res.status(), 400);
+        }
+        // Sin permiso, solo se anota que se intentó.
+        let big = Some(json!({ "relleno": "x".repeat(1000) }));
+        k.call(Method::DELETE, "/api/users/x", &token, big).await;
+        // El id escrito de otra forma se encuentra igual.
+        let odd: String = id.bytes().map(|b| format!("%{b:02x}")).collect();
+        k.call(Method::DELETE, &format!("/api/users/{odd}"), &ana, None)
+            .await;
+
+        let all = k.get("/api/audit", &ana).await.body.to_string();
+        assert!(
+            !all.contains("secreta-123") && !all.contains("xxxx"),
+            "{all}"
+        );
+        let found = k.get(&format!("/api/audit?resource={id}"), &ana).await;
+        assert_eq!(found.body["total"], 1);
+        assert_eq!(
+            found.body["events"][0]["action"],
+            format!("DELETE /api/users/{id}")
+        );
+        let edge = "/api/audit?from=9999-12-31T23:59:59-23:59";
+        assert_eq!(k.get(edge, &ana).await.status, 200);
+    }
+}
+
+#[tokio::test]
+async fn a_new_password_closes_the_open_sessions() {
+    for k in boot(&[]).await {
+        let ana = k.setup().await;
+        let (id, token) = k.account(&ana, "beto@b.co", "admin").await;
+        let own = k.login("beto@b.co", "12345678").await.token();
+        let path = format!("/api/users/{id}");
+        let body = Some(json!({ "password": "otra-clave" }));
+        // La cambia el dueño: sigue adentro donde la cambió, y en ningún otro lado.
+        assert_eq!(
+            k.call(Method::PATCH, &path, &own, body.clone())
+                .await
+                .status,
+            200
+        );
+        assert_eq!(k.get("/api/auth/me", &own).await.status, 200);
+        assert_eq!(k.get("/api/auth/me", &token).await.status, 401);
+        assert_eq!(k.call(Method::PATCH, &path, &ana, body).await.status, 200);
+        assert_eq!(k.get("/api/auth/me", &own).await.status, 401);
     }
 }

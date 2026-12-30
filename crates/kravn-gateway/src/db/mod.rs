@@ -1,10 +1,13 @@
 //! Acceso a la base. Los repositorios escriben un solo SQL, con `?`, que corre igual en SQLite y
 //! PostgreSQL. Espejo de `db/store.ts` y `db/knex.ts`.
 
+pub mod audit;
+pub mod endpoints;
 pub mod sessions;
 pub mod settings;
 pub mod teams;
 pub mod tokens;
+pub mod tools;
 pub mod users;
 
 use crate::config::Database;
@@ -69,6 +72,23 @@ impl<T: Into<Param>> From<Option<T>> for Param {
 #[macro_export]
 macro_rules! params {
     ($($value:expr),* $(,)?) => { &[$($crate::db::Param::from($value)),*][..] };
+}
+
+/// Un cambio de los que `Store::batch` hace juntos.
+pub struct Change<'a> {
+    pub sql: &'a str,
+    pub params: Vec<Param>,
+    pub must_match: bool,
+}
+
+impl<'a> Change<'a> {
+    pub fn new(sql: &'a str, params: &[Param]) -> Self {
+        Self {
+            sql,
+            params: params.to_vec(),
+            must_match: false,
+        }
+    }
 }
 
 /// Una fila de cualquiera de los dos motores.
@@ -205,6 +225,39 @@ impl Store {
         })
     }
 
+    /// Hace varios cambios juntos: quedan todos o ninguno. Si uno marcado con `must_match` no encuentra su
+    /// fila, no se hace nada y devuelve `false`: otro la cambió antes, y hay que volver a leer.
+    pub async fn batch(&self, changes: &[Change<'_>]) -> Result<bool> {
+        match self {
+            Self::Sqlite(pool) => {
+                let mut tx = pool.begin_with("BEGIN IMMEDIATE").await?;
+                for change in changes {
+                    let done = bind_sqlite(change.sql, &change.params)
+                        .execute(&mut *tx)
+                        .await?;
+                    if change.must_match && done.rows_affected() == 0 {
+                        return Ok(false);
+                    }
+                }
+                tx.commit().await?;
+            }
+            Self::Postgres(pool) => {
+                let mut tx = pool.begin().await?;
+                for change in changes {
+                    let sql = numbered(change.sql, &change.params);
+                    let done = bind_postgres(&sql, &change.params)
+                        .execute(&mut *tx)
+                        .await?;
+                    if change.must_match && done.rows_affected() == 0 {
+                        return Ok(false);
+                    }
+                }
+                tx.commit().await?;
+            }
+        }
+        Ok(true)
+    }
+
     pub async fn get(&self, sql: &str, params: &[Param]) -> Result<Option<Row>> {
         Ok(match self {
             Self::Sqlite(pool) => bind_sqlite(sql, params)
@@ -233,6 +286,28 @@ impl Store {
                 rows.into_iter().map(Row::Postgres).collect()
             }
         })
+    }
+
+    /// Cambia las columnas dadas de una fila, y su `updated_at`. Sin columnas no hace nada. La tabla y los
+    /// nombres de columna son del código, nunca de un pedido.
+    pub async fn update(
+        &self,
+        table: &'static str,
+        id: &str,
+        changes: Vec<(&'static str, Param)>,
+    ) -> Result<()> {
+        if changes.is_empty() {
+            return Ok(());
+        }
+        let (columns, mut params): (Vec<_>, Vec<_>) = changes.into_iter().unzip();
+        let columns: Vec<String> = columns.iter().map(|c| format!("{c} = ?")).collect();
+        params.extend([now().into(), id.into()]);
+        let sql = format!(
+            "UPDATE {table} SET {}, updated_at = ? WHERE id = ?",
+            columns.join(", ")
+        );
+        self.run(&sql, &params).await?;
+        Ok(())
     }
 
     pub async fn close(&self) {
@@ -294,7 +369,9 @@ pub fn timestamp(at: time::OffsetDateTime) -> String {
     const FORMAT: &[time::format_description::BorrowedFormatItem<'_>] = time::macros::format_description!(
         "[year]-[month]-[day]T[hour]:[minute]:[second].[subsecond digits:3]Z"
     );
-    at.to_offset(time::UtcOffset::UTC)
+    // Al borde del año 9999 el cambio a UTC no entra en el calendario: queda la hora sin convertir.
+    at.checked_to_offset(time::UtcOffset::UTC)
+        .unwrap_or(at)
         .format(FORMAT)
         .expect("la fecha entra en el formato")
 }

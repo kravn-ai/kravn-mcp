@@ -1,0 +1,152 @@
+//! Cómo los plugins hablan con otros sistemas. Nunca abren una conexión por su cuenta: piden a un `Host`, que
+//! en el gateway pasa por las conexiones protegidas y en las pruebas repite respuestas grabadas del TS.
+
+use crate::outbound::{read, reason, Outbound, Route, Tls};
+use anyhow::{anyhow, bail, Result};
+use async_trait::async_trait;
+use reqwest::header::HeaderMap;
+use serde::Serialize;
+use serde_json::Value;
+use std::sync::Arc;
+use std::time::Duration;
+use time::OffsetDateTime;
+
+/// Qué hacer si la respuesta es una redirección.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Redirect {
+    /// Es una falla. Es lo que corresponde si el pedido lleva una credencial.
+    Error,
+    /// Se la sigue, revisando cada salto.
+    Follow,
+    /// Es la respuesta.
+    Manual,
+}
+
+#[derive(Debug, Clone)]
+pub struct Request {
+    pub method: &'static str,
+    pub url: String,
+    pub headers: Vec<(&'static str, String)>,
+    pub body: Option<Vec<u8>>,
+    pub redirect: Redirect,
+    pub timeout: Duration,
+    /// Una respuesta más grande es una falla.
+    pub max_bytes: usize,
+    /// La dirección la eligió un agente o un usuario: la red interna queda prohibida siempre.
+    pub strict: bool,
+    pub tls: Tls,
+}
+
+impl Request {
+    /// Un pedido con los límites de siempre: 20 segundos, 10 MB y sin seguir redirecciones.
+    pub fn new(method: &'static str, url: impl Into<String>) -> Self {
+        Self {
+            method,
+            url: url.into(),
+            headers: Vec::new(),
+            body: None,
+            redirect: Redirect::Error,
+            timeout: Duration::from_secs(20),
+            max_bytes: 10_000_000,
+            strict: false,
+            tls: Tls::default(),
+        }
+    }
+
+    pub fn header(mut self, name: &'static str, value: impl Into<String>) -> Self {
+        self.headers.push((name, value.into()));
+        self
+    }
+
+    pub fn json(self, body: &impl Serialize) -> Self {
+        let body = serde_json::to_vec(body).expect("un JSON propio se puede escribir");
+        self.header("content-type", "application/json").body(body)
+    }
+
+    pub fn body(mut self, body: impl Into<Vec<u8>>) -> Self {
+        self.body = Some(body.into());
+        self
+    }
+
+    pub fn timeout(mut self, seconds: u64) -> Self {
+        self.timeout = Duration::from_secs(seconds);
+        self
+    }
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct Reply {
+    pub status: u16,
+    pub headers: HeaderMap,
+    pub body: Vec<u8>,
+}
+
+impl Reply {
+    pub fn ok(&self) -> bool {
+        (200..300).contains(&self.status)
+    }
+
+    pub fn text(&self) -> String {
+        String::from_utf8_lossy(&self.body).into_owned()
+    }
+
+    /// El cuerpo como JSON. `Null` si no lo es.
+    pub fn json(&self) -> Value {
+        serde_json::from_slice(&self.body).unwrap_or_default()
+    }
+
+    pub fn header(&self, name: &str) -> &str {
+        let value = self.headers.get(name).and_then(|v| v.to_str().ok());
+        value.unwrap_or_default()
+    }
+}
+
+/// Lo de afuera que un plugin puede usar. El error de `send` es para mostrar: no lleva la dirección ni las
+/// credenciales.
+#[async_trait]
+pub trait Host: Send + Sync {
+    async fn send(&self, request: Request) -> Result<Reply>;
+    fn now(&self) -> OffsetDateTime;
+    fn random(&self, bytes: usize) -> Vec<u8>;
+}
+
+/// El host de verdad.
+pub struct Live(pub Arc<Outbound>);
+
+#[async_trait]
+impl Host for Live {
+    async fn send(&self, request: Request) -> Result<Reply> {
+        let route = Route {
+            strict: request.strict,
+            follow: request.redirect == Redirect::Follow,
+            tls: request.tls,
+        };
+        let method = reqwest::Method::from_bytes(request.method.as_bytes())?;
+        let mut call = self.0.request(method, &request.url, &route)?;
+        for (name, value) in request.headers {
+            call = call.header(name, value);
+        }
+        if let Some(body) = request.body {
+            call = call.body(body);
+        }
+        // El tiempo corre hasta el último byte, no hasta que llegan los encabezados.
+        let call = call.timeout(request.timeout).send().await;
+        let res = call.map_err(|e| anyhow!("{}", reason(&e)))?;
+        if request.redirect == Redirect::Error && res.status().is_redirection() {
+            bail!("the server answered with a redirect");
+        }
+        Ok(Reply {
+            status: res.status().as_u16(),
+            headers: res.headers().clone(),
+            body: read(res, request.max_bytes).await?,
+        })
+    }
+
+    fn now(&self) -> OffsetDateTime {
+        OffsetDateTime::now_utc()
+    }
+
+    fn random(&self, bytes: usize) -> Vec<u8> {
+        (0..bytes).map(|_| rand::random()).collect()
+    }
+}

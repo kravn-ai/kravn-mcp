@@ -1,0 +1,139 @@
+{
+  "manifest": {
+    "id": "kravn-confluence",
+    "name": "Confluence",
+    "version": "0.1.0",
+    "type": "mcp-server",
+    "description": "Interact with Confluence over MCP via the Confluence Cloud REST API. Search with CQL, read pages, list spaces, and create pages / add comments. Requires a site URL, account email and API token.",
+    "author": "Kravn",
+    "priority": 100,
+    "configSchema": {
+      "type": "object",
+      "properties": {
+        "baseUrl": {
+          "type": "string",
+          "title": "Site URL",
+          "description": "Your Atlassian site, e.g. https://your-team.atlassian.net"
+        },
+        "email": {
+          "type": "string",
+          "title": "Account Email",
+          "description": "The Atlassian account email the API token belongs to."
+        },
+        "apiToken": {
+          "type": "string",
+          "title": "API Token",
+          "description": "Atlassian API token (id.atlassian.com → Security → API tokens).",
+          "secret": true
+        }
+      },
+      "required": [
+        "baseUrl",
+        "email",
+        "apiToken"
+      ]
+    }
+  },
+  "tools": [
+    {
+      "name": "confluence_search",
+      "description": "Search Confluence with CQL (Confluence Query Language), e.g. `text ~ \"roadmap\"` or `space = DEV AND type = page ORDER BY lastmodified DESC`. Returns each hit title, type, space and id.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "cql": {
+            "type": "string",
+            "description": "A CQL query string."
+          },
+          "limit": {
+            "type": "number",
+            "description": "Max results (default 25, max 50)."
+          }
+        },
+        "required": [
+          "cql"
+        ]
+      }
+    },
+    {
+      "name": "confluence_get_page",
+      "description": "Read a Confluence page by id: title, space, version and the full body as plain text.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pageId": {
+            "type": "string",
+            "description": "Confluence content/page id (from search)."
+          }
+        },
+        "required": [
+          "pageId"
+        ]
+      }
+    },
+    {
+      "name": "confluence_list_spaces",
+      "description": "List the Confluence spaces the account can see, with each space key and name.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Optional filter over space name/key."
+          }
+        }
+      }
+    },
+    {
+      "name": "confluence_create_page",
+      "description": "Create a Confluence page in a space. Requires the space key, a title and the body (plain text; it is stored as a paragraph). Optionally nest it under a parent page.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "spaceKey": {
+            "type": "string",
+            "description": "Space key, e.g. DEV."
+          },
+          "title": {
+            "type": "string",
+            "description": "Page title."
+          },
+          "body": {
+            "type": "string",
+            "description": "Page content (plain text)."
+          },
+          "parentId": {
+            "type": "string",
+            "description": "Optional parent page id to nest under."
+          }
+        },
+        "required": [
+          "spaceKey",
+          "title",
+          "body"
+        ]
+      }
+    },
+    {
+      "name": "confluence_add_comment",
+      "description": "Add a footer comment to a Confluence page.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pageId": {
+            "type": "string",
+            "description": "Page id to comment on."
+          },
+          "body": {
+            "type": "string",
+            "description": "The comment text (plain text)."
+          }
+        },
+        "required": [
+          "pageId",
+          "body"
+        ]
+      }
+    }
+  ]
+}

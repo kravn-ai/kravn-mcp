@@ -15,6 +15,8 @@ pub enum Scope {
     Mcp,
     /// Código de un solo uso con el que termina el ingreso por SSO.
     Handoff,
+    /// Un solo uso: abre la pantalla de registros en vivo, que no puede mandar encabezados.
+    LogStream,
 }
 
 impl Scope {
@@ -22,6 +24,7 @@ impl Scope {
         match self {
             Self::Mcp => "mcp",
             Self::Handoff => "handoff",
+            Self::LogStream => "logstream",
         }
     }
 }

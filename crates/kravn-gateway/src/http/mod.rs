@@ -1,11 +1,13 @@
 //! Capa HTTP común a todas las rutas: cuerpo, origen, headers de seguridad, errores y panel.
 
+pub mod audit;
 pub mod body;
 pub mod client;
 pub mod cors;
 pub mod detach;
 pub mod error;
 pub mod log;
+pub mod query;
 pub mod security;
 pub mod server;
 pub mod ui;

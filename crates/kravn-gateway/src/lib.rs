@@ -1,6 +1,7 @@
 //! El gateway MCP de Kravn en Rust: el port de `apps/gateway`. Cómo se trabaja cada parte está en
 //! `.kravn/agents/porter.md`, y qué falta en `BUILD_PROGRESS.md`.
 
+pub mod audit;
 pub mod auth;
 pub mod cluster;
 pub mod config;
@@ -9,12 +10,15 @@ pub mod crypto;
 pub mod db;
 pub mod http;
 pub mod logger;
+pub mod logstore;
+pub mod outbound;
+pub mod plugins;
 pub mod routes;
 pub mod services;
 pub mod settings;
 pub mod version;
 
-use crate::http::{body, cors, detach, error::ApiError, log, security, ui};
+use crate::http::{audit::changes, body, cors, detach, error::ApiError, log, security, ui};
 use crate::services::App;
 use axum::http::header;
 use axum::middleware::{from_fn, from_fn_with_state, map_response};
@@ -32,7 +36,12 @@ pub fn app(services: App) -> Router {
         .merge(routes::auth::routes());
     let mut panel = ui::Ui::none();
     if role.serves_gateway() {
-        routes = routes.merge(routes::settings::routes());
+        routes = routes
+            .merge(routes::settings::routes())
+            .merge(routes::users::routes())
+            .merge(routes::teams::routes())
+            .merge(routes::logs::routes())
+            .merge(routes::audit::routes());
         panel = ui::Ui::locate(services.env.static_dir.as_deref());
     }
     let unmatched = axum::routing::any(ui::fallback).with_state(panel);
@@ -48,10 +57,11 @@ pub fn app(services: App) -> Router {
         })
         .fallback_service(unmatched);
     // La capa común envuelve al enrutador entero, no a cada ruta. De afuera hacia adentro: log, origen,
-    // headers de seguridad, fin asegurado, fallas y cuerpo.
+    // headers de seguridad, fin asegurado, fallas, cuerpo y auditoría.
     let origins = cors::origins(&services.env);
     Router::new()
-        .fallback_service(routes.with_state(services))
+        .fallback_service(routes.with_state(services.clone()))
+        .layer(from_fn_with_state(services, changes))
         .layer(map_response(without_allow))
         .layer(from_fn(body::read))
         .layer(CatchPanicLayer::custom(panicked))

@@ -7,7 +7,7 @@ use super::service::idle_time;
 use super::AuthUser;
 use crate::contracts::permissions::{permission_matches, PLATFORM_ADMIN_TEAM_ID};
 use crate::db::{sessions, teams, tokens, users};
-use crate::http::error::ApiError;
+use crate::http::{audit::Actor, error::ApiError};
 use crate::services::App;
 use axum::extract::FromRequestParts;
 use axum::http::{header, request::Parts, HeaderMap, Method};
@@ -160,8 +160,12 @@ impl FromRequestParts<App> for Session {
         let teams = teams::ids_for_user(&app.db, &user.id)
             .await
             .map_err(denied)?;
+        let user = AuthUser::new(&user, teams);
+        if let Some(actor) = parts.extensions.get::<Actor>() {
+            actor.set(&user);
+        }
         Ok(Self {
-            user: AuthUser::new(&user, teams),
+            user,
             jti: claims.jti,
         })
     }

@@ -57,6 +57,7 @@ async function boot(side, vars, engine) {
 /** Lo que cambia en cada corrida (tokens, identificadores, fechas) se reemplaza por su forma. */
 const mask = (text) => text
   .replace(/eyJ[\w-]+\.[\w-]+\.[\w-]+/g, '<token>')
+  .replace(/\b[0-9a-f]{64}\b/g, '<hash>')
   .replace(/\b[0-9a-f]{32}\b/g, '<id>')
   .replace(/("jti":")[\w-]{22}"/g, '$1<jti>"')
   .replace(/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z/g, '<fecha>')
@@ -68,7 +69,7 @@ async function send(gateway, step) {
   if (step.token) headers.authorization = `Bearer ${gateway.saved[step.token] ?? step.token}`;
   let body = step.raw;
   if (step.body !== undefined) {
-    body = JSON.stringify(step.body);
+    body = fill(JSON.stringify(step.body));
     headers['content-type'] ??= 'application/json';
   }
   const res = await fetch(gateway.base + fill(step.path), { method: step.method ?? 'GET', headers, body, redirect: 'manual' });

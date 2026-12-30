@@ -4,6 +4,7 @@ pub mod auth;
 pub mod permissions;
 pub mod schema;
 pub mod settings;
+pub mod users;
 
 /// Idiomas del producto. Los textos viven en cada panel; acá solo se valida el código.
 pub const LOCALE_CODES: &[&str] = &["en", "es-AR", "fr-FR", "pt-PT"];

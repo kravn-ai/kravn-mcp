@@ -47,9 +47,23 @@ const cases = {
     { federation: { allowAllDomains: true, allowedDomains: ['a.com'] } }, { general: { instanceName: 3 } },
     { branding: { primaryColor: 'rojo' } },
   ],
+  createUser: [
+    ...bad, {}, { email: 'A@b.co', password: '12345678' }, { email: `${long(300)}@b.co`, password: '12345678' },
+    { email: 'a', password: 'x', name: long(121), role: 'root' }, { email: 'a@b.co', password: long(201), role: null },
+  ],
+  updateUser: [
+    ...bad, {}, { otro: 1 }, { name: '' }, { disabled: 'si', role: 'root' }, { password: 'x' }, { email: null },
+    { name: long(121), email: 'x', role: 'admin', password: '12345678', disabled: false },
+  ],
+  createTeam: [...bad, {}, { name: '' }, { name: 'Datos', extra: 1 }, { name: long(121), description: long(2001) }],
+  updateTeam: [...bad, {}, { name: '' }, { description: '' }, { name: null, description: 3 }],
+  addMember: [...bad, {}, { userId: '' }, { userId: 'u' }, { userId: 'u', role: 'owner' }, { userId: 'u', role: 'jefe' }],
+  teamAccess: [...bad, {}, { granted: true }, { granted: true, toolIds: null }, { granted: 1, toolIds: ['a', 2] }, { granted: false, toolIds: [] }],
 };
 const schemas = {
   setup: c.setupRequestSchema, login: c.loginRequestSchema, register: c.registerRequestSchema, settings: c.appSettingsSchema,
+  createUser: c.createUserSchema, updateUser: c.updateUserSchema, createTeam: c.createTeamSchema,
+  updateTeam: c.updateTeamSchema, addMember: c.addTeamMemberSchema, teamAccess: c.setTeamServerAccessSchema,
   merge: { safeParse: (patch) => {
     try { return { success: true, data: c.mergeSettings(c.defaultSettings(), patch) }; }
     catch (error) { return { success: false, error }; }
@@ -63,6 +77,7 @@ const pack = (v) => {
   if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, pack(x)]));
   return v;
 };
+for (const s of Object.keys(cases)) if (!schemas[s]) throw new Error(`no hay contrato para ${s}`);
 const out = [];
 for (const [schema, inputs] of Object.entries(cases)) {
   for (const input of inputs) {

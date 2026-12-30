@@ -171,6 +171,19 @@ impl AuthService {
         sessions::revoke(&self.db, jti).await
     }
 
+    /// Cierra las sesiones de una cuenta y le quita los permisos a los clientes que conectó por OAuth.
+    pub async fn sign_out_everywhere(
+        &self,
+        user_id: &str,
+        except: Option<&str>,
+    ) -> anyhow::Result<()> {
+        users::drop_oauth_grants(&self.db, user_id).await?;
+        for jti in sessions::revoke_all(&self.db, user_id, except).await? {
+            tokens::revoke(&self.db, &jti).await?;
+        }
+        Ok(())
+    }
+
     /// Cambia por una sesión el código de un solo uso con el que vuelve el ingreso por SSO. Así el token de
     /// sesión no pasa por la barra de direcciones.
     pub async fn exchange(&self, code: &str, client: &Client) -> Result<SignedIn, ApiError> {
