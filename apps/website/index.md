@@ -95,9 +95,9 @@ one click and re-exposed **under your own governance**. Breadth, without the dat
 |---|---|
 | **No data egress** | Everything runs inside your perimeter. Kravn never phones home. |
 | **Identity you already have** | SAML, OIDC, SCIM 2.0, RBAC, teams — integrate, don't migrate. |
-| **Portable persistence** | SQLite out of the box; PostgreSQL, MySQL/MariaDB or SQL Server when you scale. |
+| **Portable persistence** | SQLite out of the box; PostgreSQL when you scale. |
 | **Highly available** | Multi-replica ready, with a shared store for cross-pod state. |
-| **Source-available** | BSL 1.1, converting to Apache 2.0 — inspect it, run it, trust it. |
+| **Open source** | Apache 2.0 — inspect it, run it, trust it. |
 
 <div style="margin-top: 2.5rem; text-align:center;">
 

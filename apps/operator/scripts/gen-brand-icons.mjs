@@ -82,7 +82,7 @@ const OVERRIDE = {
   'meta-ads': 'meta', devto: 'devdotto', cockroachdb: 'cockroachlabs',
 };
 
-// Native mcp-server plugins (apps/gateway/src/plugins/*) — map id -> simple-icons slug.
+// Native mcp-server plugins (kravn-connectors in kravn-core) — map id -> simple-icons slug.
 const NATIVE = [
   { id: 'kravn-azure', slug: 'microsoftazure' },
   { id: 'kravn-aws', slug: 'amazonwebservices' },

@@ -119,14 +119,13 @@ without relying on a vendor's word.
 
 ## Portability & data ownership
 
-The store is portable across SQLite, PostgreSQL, MySQL/MariaDB and SQL Server, with versioned migrations
+The store is portable across SQLite and PostgreSQL, with versioned migrations
 and standard backup tooling. Your data lives in your database — there is no proprietary lock-in on the
 persistence layer.
 
 ## Licensing
 
-Kravn is **source-available** under the Business Source License 1.1 (BSL 1.1), which converts to Apache
-2.0 over time. You can read the source, run it, and audit it — which is exactly what a compliance team
+Kravn is **open source** under the Apache License 2.0. You can read the source, run it, and audit it — which is exactly what a compliance team
 needs to trust a piece of infrastructure. See the
 [LICENSE](https://github.com/kravn-ai/kravn-mcp/blob/main/LICENSE).
 

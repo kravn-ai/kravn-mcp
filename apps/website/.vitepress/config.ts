@@ -12,13 +12,13 @@ const FAQ_JSONLD = {
   mainEntity: [
     ['What is Kravn?', 'Kravn is a self-hostable MCP gateway, registry and proxy. It brings the Model Context Protocol to your organization on your own infrastructure, integrated with your identity stack (SAML, OIDC, SCIM, RBAC), with no data ever leaving your perimeter.'],
     ['What is an MCP gateway?', 'An MCP gateway sits between AI clients and the MCP servers they need: it connects to many upstream MCP servers, imports their tools, resources and prompts into one registry, and re-exposes them behind a single governed endpoint, so every call passes through access control and policy.'],
-    ['Is Kravn free and open-source?', 'Kravn is source-available and free to self-host. It is licensed under the Business Source License 1.1 (BSL 1.1), which converts to Apache 2.0 after four years. You can read the source, run it, and self-host it at no cost.'],
+    ['Is Kravn free and open-source?', 'Yes. Kravn is open source under the Apache License 2.0: you can read it, run it, change it and self-host it at no cost.'],
     ['Is there a paid or enterprise edition?', 'No. There is one edition. The enterprise capabilities — SSO, SCIM, RBAC, governance pipelines, audit, KMS/HSM key management — are in the product you self-host, not behind a paywall or a per-seat license.'],
     ['Does my data leave my network with Kravn?', 'No. Kravn is self-hosted by design and runs entirely on your infrastructure via Docker or Helm. There is no data egress and no third-party dependency in the request path.'],
-    ['How is Kravn different from IBM MCP Context Forge?', 'IBM MCP Context Forge is a broad, mature, Python-based MCP gateway. Kravn is a leaner, identity-first take built in TypeScript (Fastify + Vue 3): it boots in one command, is configured at runtime, and leads with corporate identity, governance and audit for compliance-bound teams.'],
+    ['How is Kravn different from IBM MCP Context Forge?', 'IBM MCP Context Forge is a broad, mature, Python-based MCP gateway. Kravn is a leaner, identity-first take built in Rust, with a Vue 3 console: it boots in one command, is configured at runtime, and leads with corporate identity, governance and audit for compliance-bound teams.'],
     ['Which identity providers does Kravn support?', 'SAML and OAuth2 / OIDC single sign-on, SCIM 2.0 provisioning, role-based access control, teams, and per-team MCP and tool entitlements, out of the box.'],
     ['How do I install Kravn?', 'Run docker compose up or helm install with zero overrides and it is running — embedded SQLite, an auto-generated signing key and a first-run setup wizard.'],
-    ['Which databases does Kravn support?', 'A portable store over SQLite, PostgreSQL, MySQL / MariaDB, or SQL Server, with versioned migrations. SQLite is embedded so a fresh install needs no external database.'],
+    ['Which databases does Kravn support?', 'A portable store over SQLite or PostgreSQL, with versioned migrations. SQLite is embedded so a fresh install needs no external database.'],
     ['What can Kravn connect to?', 'Any upstream MCP server over streamable-HTTP, SSE or stdio, plus a curated catalog of 100+ public MCP servers, and native integrations for SharePoint, Microsoft Teams, Jira and Confluence over the vendor API.'],
     ['Is Kravn ready for regulated or bank environments?', 'That is the design center: governance pipelines (redact secrets and PII, guard against prompt injection), a tamper-evident audit trail, KMS/HSM-backed key management, separation-of-duties / maker-checker controls, and SBOM plus signed images.'],
   ].map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
@@ -106,7 +106,7 @@ export default defineConfig({
         name: 'AddLayer',
         url: HOSTNAME,
         logo: `${HOSTNAME}/logo.svg`,
-        description: 'AddLayer builds Kravn — a self-hostable, source-available enterprise MCP gateway.',
+        description: 'AddLayer builds Kravn — a self-hostable, open-source enterprise MCP gateway.',
         sameAs: ['https://github.com/kravn-ai', 'https://github.com/kravn-ai/kravn-mcp'],
       }),
     ],
@@ -205,7 +205,7 @@ export default defineConfig({
         items: [
           { text: 'GitHub', link: 'https://github.com/kravn-ai/kravn-mcp' },
           { text: 'Changelog (SECURITY.md)', link: 'https://github.com/kravn-ai/kravn-mcp/blob/main/SECURITY.md' },
-          { text: 'License (BSL 1.1)', link: 'https://github.com/kravn-ai/kravn-mcp/blob/main/LICENSE' },
+          { text: 'License (Apache 2.0)', link: 'https://github.com/kravn-ai/kravn-mcp/blob/main/LICENSE' },
         ],
       },
     ],
@@ -286,7 +286,7 @@ export default defineConfig({
 
     footer: {
       message:
-        'Source-available under the Business Source License 1.1 (converts to Apache 2.0). Built by AddLayer. · ' +
+        'Open source under the Apache License 2.0. Built by AddLayer. · ' +
         '<a href="https://buymeacoffee.com/addlayer" class="coffee-link">☕ Buy me a coffee</a>',
       copyright: '© 2026 AddLayer',
     },

@@ -6,6 +6,10 @@ for running it in a regulated environment. Treat it as the source of truth for y
 > **Golden rule:** a backup you have never restored is not a backup. Test the restore end-to-end on a
 > schedule (below), not only during an incident.
 
+Kravn runs on **PostgreSQL** or the embedded **SQLite**. MySQL/MariaDB and SQL Server are no longer supported: with
+one of those in `DATABASE_URL` the gateway refuses to start. A backup taken from one of them cannot be restored
+into this version; keep the older version to read it, or move the data to PostgreSQL first.
+
 ---
 
 ## 1. What Kravn persists (and therefore what you must protect)
@@ -15,7 +19,7 @@ data; losing the key makes the database's secrets unrecoverable.
 
 | Asset | Where it lives | Contains | If lost |
 |---|---|---|---|
-| **Database** | External DB (Postgres/MySQL/SQL Server) **or** the SQLite file on the data PVC | All state: users, teams, RBAC, MCP servers, virtual endpoints, **plugin credentials (encrypted)**, the **`app_keyring`** (KMS-wrapped DEKs), the hash-chained **audit log**, settings | Total loss of configuration & history |
+| **Database** | External PostgreSQL **or** the SQLite file on the data PVC | All state: users, teams, RBAC, MCP servers, virtual endpoints, **plugin credentials (encrypted)**, the **`app_keyring`** (KMS-wrapped DEKs), the hash-chained **audit log**, settings | Total loss of configuration & history |
 | **Bootstrap secret** (`KRAVN_SECRET`) | A Kubernetes Secret, or `secret.key` in `KRAVN_DATA_DIR` (`/data`) when auto-generated | The symmetric key that decrypts `enc:v1:` data and signs sessions | **Encrypted secrets become unrecoverable** even with a full DB |
 | **External KMS key** (only if KMS is enabled) | Your HashiCorp Vault / Azure Key Vault (the **KEK**) | Wraps the DEKs stored as `enc:v2:` in `app_keyring` | The KMS-wrapped secrets become unrecoverable |
 
@@ -35,17 +39,13 @@ existing backup infrastructure.
   ```sh
   pg_dump --format=custom --no-owner "$DATABASE_URL" > kravn-$(date +%F).dump
   ```
-- **MySQL / MariaDB:**
+- **Embedded SQLite:** the whole `KRAVN_DATA_DIR` (default `/data`): the DB file **and** `secret.key`.
+  The database runs in WAL mode, so copying only `kravn.sqlite` while Kravn is running can lose the latest
+  changes. Snapshot the PVC, use `.backup`, or stop Kravn and copy `kravn.sqlite*`. The Kravn image does **not**
+  include the `sqlite3` tool: run this from a job that mounts the PVC with an image that has it.
   ```sh
-  mysqldump --single-transaction --routines --triggers -h HOST -u USER -p DB > kravn-$(date +%F).sql
-  ```
-- **SQL Server:** `BACKUP DATABASE` to a `.bak`, or your managed instance's automated backups.
-- **Embedded SQLite:** the whole `KRAVN_DATA_DIR` (default `/data`) — the DB file **and** `secret.key`.
-  Snapshot the PVC, or copy with the DB quiesced:
-  ```sh
-  # From a shell in the pod (or a job mounting the PVC):
-  sqlite3 /data/kravn.sqlite ".backup '/data/backup/kravn-$(date +%F).sqlite'"
-  cp /data/secret.key /data/backup/secret.key   # keep the key with the snapshot
+  sqlite3 /data/kravn.sqlite ".backup '/backup/kravn-$(date +%F).sqlite'"
+  cp /data/secret.key /backup/secret.key   # keep the key with the snapshot
   ```
 
 An **optional backup CronJob is shipped in the Helm chart** (`backup.enabled`, §4) to automate this.
@@ -77,17 +77,21 @@ the audit trail.
 ## 3. Restore
 
 1. **Provision** a database (same engine/version range) and a cluster to run Kravn.
-2. **Restore the database** from the dump (`pg_restore` / `mysql <` / `RESTORE DATABASE` / copy the SQLite
-   file back into `KRAVN_DATA_DIR`).
+2. **Restore the database** from the dump (`pg_restore`, or copy the SQLite file back into
+   `KRAVN_DATA_DIR`).
 3. **Restore the key**: set `KRAVN_SECRET` to the **same** value the backup was written with (from your
    escrow / Secret store), or place the `secret.key` back on the PVC. If KMS was used, restore KMS access
    (unseal Vault / recover the Key Vault) so `enc:v2:` DEKs can be unwrapped.
 4. **Point Kravn at the restored DB** (`DATABASE_URL`) and deploy the **same or newer** app version.
-   Migrations are append-only and run automatically (a pre-upgrade Job for external DBs).
+   Migrations are append-only and run automatically at start (for an external DB, first in a pre-upgrade Job that
+   runs `kravn-gateway migrate`). To go back to a version from before the Rust gateway, restore the backup taken
+   before the upgrade: the TypeScript gateway cannot open a SQLite database created by the Rust one.
 5. **Verify**:
    - Log in; the dashboard loads and shows your servers/endpoints/teams.
    - Open a plugin with a stored credential and confirm it still connects (proves the key matched).
-   - Run `audit.verify()` (audit log integrity) — the hash chain should validate.
+   - Verify the audit log as an admin: `POST /api/audit/verify`, with `{"limit": 1000}`. It checks the last 1,000
+     events at most. If several replicas were writing, a reported break is expected and does not prove tampering
+     (see SECURITY.md §4.8).
 
 **RTO** is dominated by DB restore time + image pull. For a fast RTO, keep a warm standby DB and pre-pulled
 images. Kravn itself is stateless beyond the DB + key, so pods come up in seconds.
@@ -103,7 +107,7 @@ destination volume appropriate to your database:
 backup:
   enabled: true
   schedule: "0 2 * * *"          # nightly at 02:00
-  # An image that has your DB client (pg_dump / mysqldump / sqlite3). Defaults to the app image (SQLite).
+  # An image that has your DB client (pg_dump / sqlite3). Set it: the app image has neither.
   image: postgres:16-alpine
   # The backup command. $DATABASE_URL / the /data mount are available.
   command:
@@ -117,8 +121,8 @@ backup:
     mountPath: /backup
 ```
 
-For SQLite, leave `image` empty (uses the app image, which bundles `sqlite3`) and back up `/data`. For
-managed databases, prefer the provider's native automated backups and leave this disabled.
+For SQLite, set `image` to one with `sqlite3` and back up `/data` (the chart mounts it read-only, so test that the
+command works on your volume). The default app image has no database client. For managed databases, prefer the provider's native automated backups and leave this disabled.
 
 ---
 
@@ -129,8 +133,10 @@ managed databases, prefer the provider's native automated backups and leave this
   cross-pod. A stable `KRAVN_SECRET` (Secret, not the per-PVC auto key) is required so all pods share one key.
 - **Multi-zone / multi-region:** Kravn is stateless beyond the DB + key — spread replicas across zones and
   fail over the database with your DB's HA. For multi-region, replicate the DB and the key escrow.
-- **Health probes:** `/healthz` (liveness) and `/readyz` (readiness, gated on DB connectivity) drive
-  rollout and failover.
+- **Health probes:** `/healthz` (liveness) and `/readyz` (readiness) drive rollout. Kravn opens the
+  port only after it connected to the database and applied the migrations, so a new pod is not ready before that.
+  After the start both answer `ok` without checking the database: **they do not detect a database that goes down
+  later**. Monitor the database on its own.
 
 ---
 

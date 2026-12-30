@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "description": "Kravn — a seamless MCP gateway, registry and proxy + operator/client apps.",
   "type": "module",
-  "license": "BUSL-1.1",
+  "license": "Apache-2.0",
   "packageManager": "pnpm@9.15.0",
   "engines": {
     "node": ">=22"
@@ -14,11 +14,11 @@
     "typecheck": "nx run-many -t typecheck",
     "check:i18n": "node scripts/check-i18n.mjs",
     "build:pnpm": "pnpm -r build",
-    "dev": "pnpm --filter @kravn/gateway dev",
-    "dev:gateway": "pnpm --filter @kravn/gateway dev",
+    "dev": "pnpm dev:gateway",
+    "dev:gateway": "KRAVN_STATIC_DIR=apps/operator/dist KRAVN_PYTHON_DIR=crates/assets/python cargo run --manifest-path crates/Cargo.toml",
     "dev:operator": "pnpm --filter @kravn/operator dev",
     "dev:client": "pnpm --filter @kravn/client dev",
-    "start": "node apps/gateway/dist/main.js"
+    "start": "KRAVN_STATIC_DIR=apps/operator/dist KRAVN_PYTHON_DIR=crates/assets/python cargo run --manifest-path crates/Cargo.toml --release"
   },
   "devDependencies": {
     "nx": "^20.3.3"

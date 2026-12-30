@@ -38,8 +38,8 @@ The gateway's registry and configuration need a database, and Kubernetes gives y
 
 - **Embedded / in-cluster** — a small embedded database on a PersistentVolume is fine for evaluation or
   low-scale use, but ties durability to that volume.
-- **External managed database** — for production, point the gateway at PostgreSQL, MySQL/MariaDB or SQL
-  Server (often a managed instance). This decouples data durability and backups from the pods and is the
+- **External managed database** — for production, point the gateway at PostgreSQL
+  (often a managed instance). This decouples data durability and backups from the pods and is the
   right choice for HA.
 
 ## Secrets and configuration
@@ -62,7 +62,7 @@ pods.
 
 [Kravn](/) ships as a single container image with a Helm chart, so `helm install` brings up an MCP gateway
 that is **multi-replica ready** with a **shared store** for cross-pod state. It supports embedded SQLite or
-external PostgreSQL, MySQL/MariaDB and SQL Server, uses standard Kubernetes Secrets and ConfigMaps, and
+external PostgreSQL, uses standard Kubernetes Secrets and ConfigMaps, and
 comes with a documented [disaster-recovery / business-continuity runbook](/guide/dr-bcp). See the
 [installation guide](/guide/installation) and [configuration reference](/guide/configuration) to get started.
 

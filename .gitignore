@@ -11,7 +11,6 @@ data/
 coverage/
 .DS_Store
 .nx/
-apps/gateway/public/
 apps/operator/dist/
 apps/client/dist/
 

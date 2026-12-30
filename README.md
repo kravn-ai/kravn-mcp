@@ -36,12 +36,13 @@ integrates Kravn on its own terms, without restrictions.
 
 ## Architecture
 
-A TypeScript monorepo (**pnpm + Nx**):
+A Rust gateway (**Cargo**) and TypeScript apps (**pnpm + Nx**):
 
 | Package | What |
 |---|---|
-| `apps/gateway` | Fastify control-plane backend: MCP core (upstream client + downstream JSON-RPC), registry, settings, auth/RBAC, SSO, teams, plugins, LLM providers, chat runtime, SSRF-safe HTTP, metrics, logs. Portable store over **SQLite / PostgreSQL / MySQL · MariaDB / SQL Server** with versioned migrations (Knex). Serves the operator SPA. |
-| `apps/operator` | Vue 3 operator console (admin + gateway sections). Built into `apps/gateway/public` → one container serves API + operator UI. |
+| `crates/kravn-gateway` | Control-plane backend in **Rust** (axum): MCP core (upstream client + downstream JSON-RPC), registry, settings, auth/RBAC, SSO, teams, plugins, LLM providers, chat runtime, SSRF-safe HTTP, metrics, logs. Portable store over **SQLite / PostgreSQL / MySQL · MariaDB / SQL Server** with versioned migrations. Serves the operator SPA. |
+| [`kravn-connectors`](https://github.com/kravn-ai/kravn-core/tree/main/crates/kravn-connectors) | The built-in integrations (Jira, Azure, GCP, Outlook, …). They live in **kravn-core**, shared with Kravn Local and Kravn Code. |
+| `apps/operator` | Vue 3 operator console (admin + gateway sections). Built into `apps/operator/dist` → one container serves API + operator UI. |
 | `apps/client` | Vue 3 end-user app (chat + conversations) — a separate deployable (its own port/pod). |
 | `packages/contracts` | Shared zod schemas (settings, entities, DTOs, permissions). |
 | `packages/plugin-sdk` | The plugin contract (`definePlugin`, hook/mcp-server types). See [PLUGINS.md](PLUGINS.md). |
@@ -49,11 +50,12 @@ A TypeScript monorepo (**pnpm + Nx**):
 
 ## Run it locally
 
-Requires Node 22+ and pnpm 9 (`npm i -g pnpm@9`).
+Requires Node 22+ and pnpm 9 (`npm i -g pnpm@9`) for the apps, and Rust (stable) with a C compiler for the gateway.
 
 ```bash
 pnpm install
-pnpm build             # nx run-many -t build (operator builds into apps/gateway/public)
+pnpm build             # nx run-many -t build (operator builds into apps/operator/dist)
+sh crates/scripts/fetch-python.sh   # once: the Python of the code interpreter
 pnpm start             # gateway on http://localhost:8080  → operator + setup wizard
 ```
 
@@ -98,23 +100,18 @@ manual DDL. Pick the engine with `DATABASE_URL`; the same migrations run on all 
 |---|---|
 | SQLite (default) | *(unset)* → `<dataDir>/kravn.sqlite`, or `sqlite:///abs/path.sqlite` |
 | PostgreSQL | `postgres://user:pass@host:5432/kravn` |
-| MySQL / MariaDB | `mysql://user:pass@host:3306/kravn` |
-| SQL Server | `sqlserver://user:pass@host:1433/kravn?encrypt=true` |
 
-Migrations run automatically on boot; the platform creates/updates every table itself. Knex serializes
-concurrent runs with a lock, so multiple replicas booting at once won't corrupt the schema.
+Migrations run automatically on boot; the platform creates/updates every table itself. Concurrent runs
+are serialized with a lock, so multiple replicas booting at once won't corrupt the schema.
 
 On Kubernetes with an **external database**, the Helm chart goes one step further with **no configuration**:
 it runs a `pre-install`/`pre-upgrade` hook Job that applies the schema **once** before the pods roll (Helm
 waits for the Job to finish, then brings up the Deployment). The Job runs the same image with the `migrate`
-subcommand (`node apps/gateway/dist/main.js migrate` — apply schema and exit). With embedded SQLite there's
+subcommand (`kravn-gateway migrate` — apply schema and exit). With embedded SQLite there's
 no shared database, so each pod just migrates its own file on boot and no Job is rendered.
 
-Set `KRAVN_DB_SCHEMA` to build all tables inside a specific schema (**PostgreSQL + SQL Server**) — it's
-auto-created if missing. Empty means the default schema. On PostgreSQL it's applied via `searchPath`; on
-SQL Server Kravn repoints the connecting login's `DEFAULT_SCHEMA` to it, so **connect with a non-sysadmin
-login** (a sysadmin login like `sa` always maps to `dbo` and the schema is ignored with a warning).
-Not applicable to SQLite; on MySQL the schema is the database (set it in `DATABASE_URL`).
+Set `KRAVN_DB_SCHEMA` to build all tables inside a specific PostgreSQL schema. It is created if missing, and empty means
+the default one. It does not apply to SQLite.
 
 ### Roles (one image, separate pods)
 
@@ -168,11 +165,7 @@ See [BUILD_PROGRESS.md](BUILD_PROGRESS.md).
 
 ## License
 
-**Business Source License 1.1** (BUSL-1.1) — © 2026 AddLayer. See [LICENSE](LICENSE).
+**Apache License 2.0**, © 2026 AddLayer. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
-Kravn is **source-available**, not OSI "open source": you may use, run, modify and **self-host it in
-production for free**, for any purpose, within your own organization. The one restriction is that you may
-**not** offer Kravn to third parties as a hosted/managed commercial service that competes with the Licensor
-(an "MCP gateway as a service") — that requires a commercial license. Each version automatically converts to
-the **Apache License 2.0** on its Change Date (4 years after release). For commercial/hosted-service licensing,
-contact AddLayer.
+You may use, modify, self-host, redistribute and offer Kravn as a service, also commercially. The license does not cover
+the "Kravn" and "AddLayer" names and logos: a modified version needs its own.

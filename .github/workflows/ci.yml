@@ -37,3 +37,43 @@ jobs:
 
       - name: Helm lint
         run: helm lint charts/kravn
+
+  rust:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: kravn
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+    env:
+      KRAVN_TEST_POSTGRES: postgres://postgres:kravn@127.0.0.1:5432/postgres
+      KRAVN_TEST_REDIS: redis://127.0.0.1:6379
+      # Debug information makes linking the tests take several GB of memory and disk.
+      CARGO_PROFILE_DEV_DEBUG: 0
+    defaults:
+      run:
+        working-directory: crates
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: rustup toolchain install stable --profile minimal --component clippy --component rustfmt && rustup default stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: crates
+
+      - name: Python for the code interpreter
+        run: sh scripts/fetch-python.sh
+
+      - run: cargo fmt --check
+
+      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
+
+      - run: cargo test --locked --workspace

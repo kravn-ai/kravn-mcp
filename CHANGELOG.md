@@ -14,6 +14,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/). Versions
 
 ## [Unreleased]
 
+- 📣 **Kravn is now open source, under the Apache License 2.0.** Until now it was under the Business Source License 1.1,
+  which did not allow offering it as a hosted service.
+- ⚡ **The gateway is now a single Rust program.** It does what it did before, with the same console, API and settings,
+  and uses about 6 MB of memory while idle. The container image is 154 MB and no longer includes Node.js: a stdio
+  server that needs `node` or `npx` needs an image of your own. Supported databases are SQLite and PostgreSQL. An
+  existing database opens as it is; make a backup first, because going back to the earlier version is not always
+  possible. The differences are listed in [crates/DIFFERENCES.md](crates/DIFFERENCES.md).
+- 🔒 **Your own plugins run isolated.** A plugin runs in its own JavaScript engine with memory and time limits, and
+  cannot read files, environment variables or other plugins. A plugin that imports Node.js modules has to be adapted.
+- 🔒 **A saved credential stays with its address.** If someone changes the address of a server or an integration, Kravn
+  asks for the credential again instead of sending the old one to the new place.
+- 🔒 **Chat policies also cover attachments, memories and project documents**, not only the message.
+- 🔒 **You approve the tool change you saw.** Approvals show what changed in the tool's inputs, and are refused if the
+  definition changed again in the meantime.
+
 - 📣 **Automations — an agent, an instruction, and a trigger.** "Scheduled tasks" is now **Automations**, and the
   trigger is pluggable: **by time** (cron / one-off, exactly as before) or, new, **by event** — an inbound
   webhook. Every automation gets its own URL (`POST /api/hooks/<token>`); paste it into anything that can call

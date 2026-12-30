@@ -58,7 +58,7 @@ setup with on-prem control. Kubernetes users can go further — see
 
 [Kravn](/) is designed to run **entirely on your own infrastructure** — Docker or Helm — with **no data
 egress**. It boots in one command with a first-run setup wizard, uses embedded SQLite by default or connects
-to PostgreSQL, MySQL/MariaDB or SQL Server, and integrates with your identity stack. Prompts, context and
+to PostgreSQL, and integrates with your identity stack. Prompts, context and
 tool results stay inside your perimeter. See the [installation guide](/guide/installation) and
 [What is Kravn](/guide/what-is-kravn) for the full picture.
 

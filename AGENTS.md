@@ -3,89 +3,83 @@
 Operating guide for agents/developers working in this repo. Read this before adding features.
 
 ## What Kravn is
-A seamless, self-configuring **MCP gateway / registry / proxy** (Node + Vue), plus an operator console
-and an end-user chat client. Monorepo: pnpm + Nx. `apps/gateway` (Fastify backend), `apps/operator`
-(admin+gateway SPA), `apps/client` (end-user chat), `packages/{contracts,plugin-sdk,ui}`.
-DB layer = Knex migrations over SQLite/Postgres/MySQL/SQL Server.
+A seamless, self-configuring **MCP gateway / registry / proxy**, plus an operator console and an end-user chat client.
+
+| Where | What |
+|---|---|
+| `crates/kravn-gateway` | The gateway, in Rust (axum, tokio, sqlx over SQLite and PostgreSQL) |
+| [`kravn-connectors`](https://github.com/kravn-ai/kravn-core/tree/main/crates/kravn-connectors), in **kravn-core** | The built-in integrations, the plugin SDK, the guard on outgoing requests and the document reader, shared with Kravn Local and Kravn Code |
+| `apps/operator`, `apps/client` | The admin console and the end-user chat, in Vue. The gateway serves the console from `apps/operator/dist` |
+| `packages/{contracts,ui,plugin-sdk}` | Types and texts of the apps, their design system, and the types for people who write JavaScript plugins |
+| `apps/website` | The public site, in VitePress |
+
+Gateway comments are in Spanish. What an operator or a client reads, the docs and the commits are in English.
 
 ## Core principles (do not violate)
 
 ### 1. Tools are plugins — never hardcode a tool into app code
 **Every tool/capability must be a plugin, not a built-in baked into a service.** Kravn is an MCP gateway;
-the extension model is the plugin system (`@kravn/plugin-sdk`: `hook` and `mcp-server` plugins). A
+the extension model is the plugin system (`hook` and `mcp-server` plugins). A
 capability the platform ships itself is a **native plugin**: it lives as a seeded, pre-loaded plugin
 (like **Tool Guard**) so it appears in the Plugins screen, is enable/disable-able, is composable into
 virtual servers, and is reusable by any model and by external MCP clients — instead of being a
 hardcoded tool special-cased inside a service.
 
-- New capability for the chat/registry → ship it as a **native seeded plugin** (see `plugins/examples.ts`
-  + the native-plugin registry), not as a `const SOME_TOOL = {...}` wired straight into `ChatService`.
-- Native plugins that need privileged runtime (e.g. the code interpreter needs the Pyodide executor +
-  attachment files) get that via the plugin's native context — they are still managed as plugins.
+- New capability for the chat/registry → ship it as a **native plugin**, never as a tool wired straight into `chat/`.
+- An integration with an external service goes in **kravn-core**, in `crates/kravn-connectors` (its
+  `docs/connectors.md` says how), so the desktop app and the editor get it too. Then update the commit that
+  `crates/Cargo.toml` points to. What needs the gateway itself (the code interpreter, the approval gate) stays here, in
+  `plugins/`.
 - A native plugin that integrates an external service (e.g. **SharePoint** via Microsoft Graph) is just an
   `mcp-server` native plugin with a `configSchema`. Credential fields are marked `secret: true` in the schema:
-  the PluginManager encrypts them at rest (via `Encryptor`), masks them in the API/UI (write-only — blank
+  the plugin manager (`plugins/manager.rs`) encrypts them at rest (via `Encryptor`), masks them in the API/UI (write-only — blank
   preserves), and decrypts only when handing config to the plugin at runtime. A native plugin whose
   `configSchema.required` is non-empty is seeded **disabled** (it needs config first). This is the pattern for
   every credential-bearing catalog plugin.
 - **Native vs remote is just a badge — every MCP server is instanceable.** A native plugin is **not** a
   singleton: it can be added **N times**, each instance a distinct `servers` row with its own
-  `secret`-encrypted config in `servers.plugin_config` (migration 019, additive/nullable — a null column means
-  "use the plugin-type default config", so pre-existing single-instance natives keep working with no re-config).
-  Create an instance via `POST /api/servers/plugin-instance` (`registry.createPluginInstance(typeId, name,
-  config)`); read/edit its config via `GET`/`PATCH /api/servers/:id/plugin-config` — all behind the
-  `servers.write` console gate. `resolveConfig(record, instanceServerId?)` reads the instance's own config
-  (falling back to the type default), and `pluginShim(pluginId, instanceId)` threads the instance id through
-  `serverCallTool`, so two instances of the same plugin (two Azure subscriptions / two Outlook accounts, each
-  with different credentials and access) **never cross-read** and compose into different MCP endpoints.
-  `createPluginInstance` validates against the **known** plugin-type set (`mcpServerTypeIds()`), not just
-  *enabled* types (a credential-bearing native seeds disabled), and `syncPluginServers` GC only reaps
-  default/known-type rows — never a user-created instance. **Consequence for the UI:** the user sees one unified
+  `secret`-encrypted config in `servers.plugin_config` (a null column means "use the plugin-type default config").
+  Create an instance via `POST /api/servers/plugin-instance` (`Registry::create_instance`); read/edit its config via
+  `GET`/`PATCH /api/servers/:id/plugin-config`, all behind the `servers.write` console gate. Every call reads the
+  configuration of its own instance, so two instances of the same plugin (two Azure subscriptions / two Outlook
+  accounts, each with different credentials and access) **never cross-read** and compose into different MCP endpoints.
+  Creating one validates against the **known** plugin types, not just the *enabled* ones (a credential-bearing native
+  seeds disabled), and `Registry::plugins_changed` never removes a user-created instance. **Consequence for the UI:** the user sees one unified
   "MCP Servers" surface with a native/remote badge; do **not** re-introduce a separate screen or a
   "can only add once" gate for native plugins.
 - Provider tool-calling (OpenAI / Anthropic / Gemini function-calling) is a **separate layer**: making a
   tool "available to a model" means wiring that provider's tool-calling, regardless of where the tool
   lives. Don't conflate "is it a plugin" (tool source) with "can this model call it" (provider wiring).
-- A **hook** plugin that is stateless/dependency-free lives in `plugins/native-hooks.ts` (the redactor / DLP /
-  prompt-injection-guard family). One that needs a DB or a service (e.g. the **Human Approval Gate** needs
-  `ApprovalService`) goes in its **own file** with a `factory(deps)` and is wired through `nativePlugins(deps)`
-  in `plugins/native.ts` — never reach for repos inside `native-hooks.ts`. A **security-critical** `onToolCall`
-  pre-hook must **fail CLOSED**: `applyPre` treats a THROW as fail-**open** (skipped), so wrap the body and call
-  `ctx.deny(...)` on any error — only `ctx.deny` blocks; a thrown error does not.
+- A **hook** plugin that needs nothing from the gateway lives in `plugins/native_hooks/` (the redactor / DLP /
+  prompt-injection-guard family). One that needs the database or a service (e.g. the **Human Approval Gate**) goes in
+  its own file in `plugins/` and receives it when it is built. A **security-critical** hook must **fail CLOSED**: an
+  error from `Hook::run` skips the hook, so answer `Verdict::Deny` when it cannot decide. Only `Unchecked` errors
+  withhold the content by themselves.
 
 ### 2. Multi-tenant scoping on every per-user data path
 Chat conversations, projects, documents and attachments are per-user. Every repo query and route must be
 scoped by `user_id` (and conversation/project ownership). Never pair a stored secret with a
 caller-supplied URL; never derive a token-redirect origin from request headers.
 
-### 3. Cross-dialect SQL only (Knex), schema-aware
-Schema changes go through versioned migrations in `db/migrations.ts` (append, never edit a shipped one).
-PK/unique/indexed columns are `varchar(n)`; large/JSON columns are `text` (no DB default — MySQL forbids
-it); booleans are `integer` 0/1. Use `longtext` for big payloads so they fit on MySQL.
+### 3. One SQL for SQLite and PostgreSQL, schema-aware
+Repositories (`db/*.rs`) write a single SQL, with `?`, that runs on both. Schema changes go through versioned migrations
+in `crates/kravn-gateway/migrations/{sqlite,postgres}`, one file per engine with the same number. **Append, never edit a
+shipped one, not even a comment:** its checksum is stored in every database, and the gateway refuses to start if it
+changed. Booleans are `integer` 0/1.
 
-**Always reference tables UNQUALIFIED** (`users`, never `public.users` / `<schema>.users`). The DB schema is
-operator-configured via `KRAVN_DB_SCHEMA` (**PostgreSQL + SQL Server**) and applied centrally so any new
-migration / repo SQL is schema-correct automatically — never hardcode a schema name, never assume `public`,
-and don't qualify identifiers. How it's applied per dialect (all in db/knex.ts + `runMigrations` in db/migrations.ts):
-- **PostgreSQL**: Knex `searchPath` + `migrations.schemaName`; `runMigrations` creates the schema only if it
-  is genuinely missing (it looks it up in `information_schema.schemata` first — `CREATE SCHEMA IF NOT EXISTS`
-  checks the CREATE-on-database privilege *before* the existence check, so an unconditional create breaks a
-  least-privilege user that already owns its schema). On PG 15+/Azure `public` is not writable by a non-owner,
-  so operators give the app user its own schema (pre-created `AUTHORIZATION <user>`, or grant CREATE on the DB).
-- **SQL Server**: there is no per-session search_path — unqualified names resolve through the connecting
-  login's `DEFAULT_SCHEMA`. So `runMigrations` does `CREATE SCHEMA` + `ALTER USER ... WITH DEFAULT_SCHEMA`
-  (best-effort) and verifies via `SCHEMA_NAME()`. Verified live: a non-sysadmin login gets repointed in-session
-  and ALL tables (incl. `knex_migrations`) land in the schema; a **sysadmin login (e.g. `sa`) always maps to
-  `dbo`** and cannot be repointed — the schema is ignored *consistently* (everything in `dbo`) with a warning.
-  Do NOT set Knex `searchPath`/`migrations.schemaName` for mssql (it splits the migration table from the rest).
-- **MySQL**: schema == database, set it in `DATABASE_URL`. **SQLite**: N/A. Both warn if `KRAVN_DB_SCHEMA` is set.
+**Always reference tables UNQUALIFIED** (`users`, never `public.users`). The PostgreSQL schema is the operator's choice
+(`KRAVN_DB_SCHEMA`) and reaches every connection through `search_path`. The gateway creates it only if it is missing: it
+looks it up in `information_schema.schemata` first, because `CREATE SCHEMA IF NOT EXISTS` asks for the privilege to create
+even when the schema exists, and that breaks an account that only owns its schema. On SQLite it does not apply.
+
+MySQL and SQL Server are not supported: asking for them stops the boot with a clear error.
 
 ### 4. Config lives in the app, secrets are fail-closed
 Only true infra is env (DB, secret, port, public URL, role). Everything else is runtime DB-backed
 settings. Credentials are encrypted at rest and write-only (never read back to clients).
 
 ### 5. Validate + adversarially review substantial changes
-Typecheck + build + a smoke test for new surfaces; for anything security-sensitive run an adversarial
+Unit tests with every change, plus typecheck + build + a smoke test for new surfaces; for anything security-sensitive run an adversarial
 review and fix confirmed findings before declaring done.
 
 **Security is re-validated on EVERY change — see [`SECURITY.md`](./SECURITY.md) (mandatory).** It holds the
@@ -99,22 +93,21 @@ OAuth, SSO, plugins, DB or headers (§5), run the adversarial review and fix con
 row to the SECURITY.md change log for any release that touches security.
 
 Two invariants surfaced by the governance review, easy to reintroduce:
-- **Tamper / pinning fingerprints are full-width hashes, never a truncated `shortHash`.** A 48-bit digest of
+- **Tamper / pinning fingerprints are full-width hashes, never a truncated `short_hash`.** A 48-bit digest of
   attacker-controlled content (e.g. a tool description a malicious upstream fully controls) is
-  second-preimage-feasible in GPU-hours — defeating the detection. Use the full SHA-256; `shortHash(x, 64)`.
-- **A per-endpoint pipeline control must be enforced on BOTH planes.** Every `registry.invokeTool` caller must
-  pass `mcpEndpointId` — the MCP data plane (`mcp/downstream.ts`) **and** the built-in chat (`chat/chat.service.ts`) —
-  or a per-VS overlay (the approval gate, per-endpoint usage metering) silently no-ops on whichever path forgets it.
+  second-preimage-feasible in GPU-hours, which defeats the detection. Use the full SHA-256 (`mcp/definition.rs`).
+- **A per-endpoint pipeline control must be enforced on BOTH planes.** Every caller of `Registry::invoke` must say which
+  MCP endpoint the call comes through, the MCP data plane (`mcp/downstream.rs`) **and** the built-in chat (`chat/`), or a
+  per-endpoint overlay (the approval gate, usage metering) silently does nothing on whichever path forgets it.
 
 ### 6. Live updates via SSE, never front-end polling
 When the operator (or any UI) needs to reflect server-side changes, push them over **Server-Sent Events**,
-don't poll an API on a timer. The mechanism is already built: the gateway has an in-process `EventBus`
-(`events/bus.ts`) exposed on `Services.events`; fire a named event where state changes (e.g.
-`this.d.events.fire('registry')` on server status / catalog / plugin changes) and it streams to connected
-clients via `GET /api/events` (`routes/events.routes.ts`, auth-gated, hijacked SSE stream + heartbeat). The
+don't poll an API on a timer. The mechanism is already built: `Events` (`events.rs`). Call `events.fire(Change::Registry)`
+where state changes and it reaches the connected clients through `GET /api/events` (`routes/events.rs`, authenticated,
+SSE with a heartbeat). The
 operator subscribes with the `useEventStream(onEvent)` composable (`lib/events.ts`) — a fetch-based reader so
 the Bearer token rides the `Authorization` header (native `EventSource` can't), auto-reconnecting and
-auto-unsubscribing on unmount. To add a new live signal: add an event name to `KravnEvent`, `fire()` it at
+auto-unsubscribing on unmount. To add a new live signal: add it to `Change`, `fire()` it at
 the mutation site, and handle it in the view's `useEventStream` callback. Do NOT introduce `setInterval`
 polling of `/api/*` for freshness.
 
@@ -201,15 +194,18 @@ history + tags** (`git log`, `git tag`), the user-facing **CHANGELOG.md**, the *
 **BUILD_PROGRESS.md** — not in any chat session. Keep those current so the project is fully reconstructable
 from the repo alone.
 
-1. **Implement** the change (code + contracts + migration if schema changes — append-only in `db/migrations.ts`).
-2. **Build + typecheck**: `pnpm build` and `pnpm typecheck` (Nx over all 5 projects). The operator SPA builds
-   into `apps/gateway/public` and ships inside the gateway image, so a UI change needs a new image/chart bump.
-3. **Runtime-validate the actual behavior** (not just types): boot the gateway against a throwaway data dir
-   and exercise the new surface end-to-end — e.g.
-   `KRAVN_DATA_DIR=<tmp> PORT=<p> NODE_ENV=development node apps/gateway/dist/main.js`, then drive it with
-   `curl`/small Node scripts (setup → login → the new endpoints), asserting both the happy path AND the
-   negative/guard cases. These scratchpad scripts are throwaway — never commit them. Native plugins with
-   credentials can be unit-exercised by importing the built plugin and calling `server.callTool(...)`.
+1. **Implement** the change (code + contracts + migration if the schema changes) **with its unit tests**. The request
+   bodies are described twice, in `packages/contracts/src` for the apps and in `crates/kravn-gateway/src/contracts` for the
+   gateway: change both. `KRAVN_VERSION` is also in both.
+2. **Check**, from `crates/`: `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings` and
+   `cargo test --workspace`. With `KRAVN_TEST_POSTGRES=postgres://…` and `KRAVN_TEST_REDIS=redis://…` the tests also run
+   on those (CI does it). From the root: `pnpm build`, `pnpm typecheck`, `pnpm check:i18n`. The console ships inside the
+   gateway image, so a UI change needs a new image/chart bump.
+3. **Runtime-validate the actual behavior**: boot the gateway against a throwaway data dir and exercise the new surface
+   end-to-end, e.g. `KRAVN_DATA_DIR=<tmp> PORT=<p> pnpm dev:gateway` (`sh crates/scripts/fetch-python.sh` once before, for
+   the code interpreter), then drive it with `curl` (setup → login → the new endpoints), asserting both the happy path AND
+   the negative/guard cases. Never commit those scripts. What should not break again goes in `crates/kravn-gateway/tests/`,
+   which boots the gateway in the same process.
 4. **Security-review security-sensitive changes** (auth, tokens, routes, MCP, OAuth, SSO, SCIM, plugins, DB,
    headers) — the adversarial review from **SECURITY.md §5–§7**: fan out finder lenses → adversarially
    verify each candidate against the code (default to *refuted* unless a concrete exploit is traced; reject
@@ -220,7 +216,7 @@ from the repo alone.
 6. **Release**: commit (imperative subject + a body explaining what/why, no `Co-Authored-By` trailer), then
    `git tag v0.1.x` and push both `main` and the tag. Pushing the tag triggers the GitHub Actions release
    workflow, which builds the gateway + client images and publishes them + the Helm chart (OCI) to the owner's
-   GHCR (image `:latest`, cosign-signed, SBOM). `ci.yml` runs build + typecheck + `helm lint` on every push/PR.
+   GHCR (image `:latest`, cosign-signed, SBOM). `ci.yml` runs the checks of step 2 + `helm lint` on every push/PR.
    **Testing WITHOUT a release:** don't cut a `vX.Y.Z` for every server test. `dev-image.yml` (manual dispatch
    or push to the `beta` branch) builds **unofficial** `ghcr.io/<owner>/kravn:dev-<sha>` + `kravn-client:dev-<sha>`
    images — no `:latest`, no chart publish, no release, no version bump. Deploy from a local checkout to test the

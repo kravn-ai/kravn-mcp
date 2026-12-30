@@ -14,11 +14,11 @@ That means you configure Kravn the way you operate it: infra as code, policy in 
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `DATABASE_URL` | *(empty → SQLite)* | Database DSN. `postgres://`, `mysql://`/`mariadb://`, `sqlserver://`/`mssql://`, or a SQLite file path. Empty → embedded SQLite at `<data dir>/kravn.sqlite`. |
+| `DATABASE_URL` | *(empty → SQLite)* | Database DSN. `postgres://` or a SQLite file path. Empty → embedded SQLite at `<data dir>/kravn.sqlite`. |
 | `KRAVN_SECRET` | *(auto-generated)* | Signing key for tokens. **Pin this in production** so tokens survive restarts and are shared across replicas. |
 | `KRAVN_DATA_DIR` | `./data` | Where the embedded SQLite DB and uploads live. Back this with a volume/PVC. |
 | `KRAVN_PUBLIC_URL` | *(derived)* | Public base URL (e.g. `https://kravn.example.com`). Derived from the request if unset; set it explicitly behind some proxies. |
-| `KRAVN_DB_SCHEMA` | *(default schema)* | Build all tables inside this schema (PostgreSQL + SQL Server). |
+| `KRAVN_DB_SCHEMA` | *(default schema)* | Build all tables inside this schema (PostgreSQL). |
 | `KRAVN_TRUST_PROXY` | `false` | Trust `X-Forwarded-*` headers (enable when behind a load balancer/ingress). |
 | `KRAVN_ADMIN_EMAIL` / `KRAVN_ADMIN_PASSWORD` | — | Optionally seed the first admin non-interactively (otherwise use the setup wizard). |
 | `KRAVN_CLIENT_URL` | — | Base URL of the separate end-user chat app, used as an SSO return target. |

@@ -1,0 +1,1180 @@
+{
+ "load": [
+  {
+   "source": "// Kravn example plugin — an Apigee-style request/response hook.\n// Manipulate tool-call arguments/results and filter the advertised tool list.\nexport default {\n  manifest: {\n    id: 'tool-guard',\n    name: 'Tool Guard',\n    version: '0.1.0',\n    type: 'hook',\n    description: 'Blocks configured tools and logs every tool call.',\n    author: 'Kravn',\n    priority: 50,\n    configSchema: {\n      type: 'object',\n      properties: {\n        // 'x-kravn-source' makes the admin render a live picker of the actual tools.\n        deny: { type: 'array', items: { type: 'string' }, title: 'Tools to block', 'x-kravn-source': 'tools' },\n      },\n    },\n  },\n  hooks: {\n    // Hide blocked tools from what downstream clients can list.\n    onListTools(ctx) {\n      const deny = (ctx.config && ctx.config.deny) || [];\n      ctx.tools = ctx.tools.filter((t) => !deny.includes(t.name));\n    },\n    // Inspect / mutate / block a call before it is forwarded upstream.\n    onToolCall(ctx) {\n      const deny = (ctx.config && ctx.config.deny) || [];\n      ctx.log('tool call ' + ctx.server + '/' + ctx.tool);\n      if (deny.includes(ctx.tool)) ctx.deny('Tool \"' + ctx.tool + '\" is blocked by policy.');\n    },\n    // Inspect / mutate the result before it is returned to the client.\n    onToolResult(ctx) {\n      // Example (disabled): annotate text results.\n      // ctx.result.content.push({ type: 'text', text: '[checked by tool-guard]' });\n    },\n  },\n};\n",
+   "value": {
+    "manifest": {
+     "id": "tool-guard",
+     "name": "Tool Guard",
+     "version": "0.1.0",
+     "type": "hook",
+     "description": "Blocks configured tools and logs every tool call.",
+     "author": "Kravn",
+     "priority": 50,
+     "configSchema": {
+      "type": "object",
+      "properties": {
+       "deny": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "title": "Tools to block",
+        "x-kravn-source": "tools"
+       }
+      }
+     }
+    },
+    "points": [
+     "onListTools",
+     "onToolCall",
+     "onToolResult"
+    ]
+   }
+  },
+  {
+   "source": "export const x = 1;",
+   "error": "module does not default-export a plugin object with a manifest"
+  },
+  {
+   "source": "export default 5;",
+   "error": "module does not default-export a plugin object with a manifest"
+  },
+  {
+   "source": "export default null;",
+   "error": "module does not default-export a plugin object with a manifest"
+  },
+  {
+   "source": "export default {};",
+   "error": "module does not default-export a plugin object with a manifest"
+  },
+  {
+   "source": "export default { manifest: undefined };",
+   "error": "[\n  {\n    \"code\": \"invalid_type\",\n    \"expected\": \"object\",\n    \"received\": \"undefined\",\n    \"path\": [],\n    \"message\": \"Required\"\n  }\n]"
+  },
+  {
+   "source": "export default { manifest: 'x' };",
+   "error": "[\n  {\n    \"code\": \"invalid_type\",\n    \"expected\": \"object\",\n    \"received\": \"string\",\n    \"path\": [],\n    \"message\": \"Expected object, received string\"\n  }\n]"
+  },
+  {
+   "source": "throw new Error(\"se rompió al cargar\");",
+   "error": "se rompió al cargar"
+  },
+  {
+   "source": "throw 'un texto';",
+   "error": "un texto"
+  },
+  {
+   "source": "await Promise.reject(new TypeError(\"tarde\"));",
+   "error": "tarde"
+  },
+  {
+   "source": "export const plugin = { manifest: { id: 'con-nombre', name: 'N', type: 'hook' }, hooks: {} };",
+   "value": {
+    "manifest": {
+     "id": "con-nombre",
+     "name": "N",
+     "version": "0.1.0",
+     "type": "hook",
+     "description": "",
+     "author": "",
+     "priority": 100
+    },
+    "points": []
+   }
+  },
+  {
+   "source": "export default { manifest: {\"id\":\"aa\",\"name\":\"N\",\"type\":\"hook\"}, x: 1 };",
+   "error": "hook plugin must export a 'hooks' object"
+  },
+  {
+   "source": "export default { manifest: {\"id\":\"aa\",\"name\":\"N\",\"type\":\"hook\"}, hooks: 5 };",
+   "error": "hook plugin must export a 'hooks' object"
+  },
+  {
+   "source": "export default { manifest: {\"id\":\"aa\",\"name\":\"N\",\"type\":\"hook\"}, hooks: null };",
+   "value": {
+    "manifest": {
+     "id": "aa",
+     "name": "N",
+     "version": "0.1.0",
+     "type": "hook",
+     "description": "",
+     "author": "",
+     "priority": 100
+    },
+    "points": []
+   }
+  },
+  {
+   "source": "export default { manifest: {\"id\":\"gancho\",\"name\":\"G\",\"type\":\"hook\"}, hooks: { onToolCall() {}, onNada() {}, onToolResult: 5, onListTools: async () => {} } };",
+   "value": {
+    "manifest": {
+     "id": "gancho",
+     "name": "G",
+     "version": "0.1.0",
+     "type": "hook",
+     "description": "",
+     "author": "",
+     "priority": 100
+    },
+    "points": [
+     "onToolCall",
+     "onListTools"
+    ]
+   }
+  },
+  {
+   "source": "export default { manifest: {\"id\":\"aa\",\"name\":\"N\",\"type\":\"mcp-server\"}, x: 1 };",
+   "error": "mcp-server plugin must export 'server' with listTools() and callTool()"
+  },
+  {
+   "source": "export default { manifest: {\"id\":\"servidor\",\"name\":\"S\",\"type\":\"mcp-server\"}, server: { listTools() {} } };",
+   "error": "mcp-server plugin must export 'server' with listTools() and callTool()"
+  },
+  {
+   "source": "export default { manifest: {\"id\":\"servidor\",\"name\":\"S\",\"type\":\"mcp-server\"}, server: { listTools: () => [], callTool: () => ({ content: [] }) } };",
+   "value": {
+    "manifest": {
+     "id": "servidor",
+     "name": "S",
+     "version": "0.1.0",
+     "type": "mcp-server",
+     "description": "",
+     "author": "",
+     "priority": 100
+    },
+    "points": []
+   }
+  },
+  {
+   "source": "export default { manifest: {}, hooks: {} };",
+   "error": "[\n  {\n    \"code\": \"invalid_type\",\n    \"expected\": \"string\",\n    \"received\": \"undefined\",\n    \"path\": [\n      \"id\"\n    ],\n    \"message\": \"Required\"\n  },\n  {\n    \"code\": \"invalid_type\",\n    \"expected\": \"string\",\n    \"received\": \"undefined\",\n    \"path\": [\n      \"name\"\n    ],\n    \"message\": \"Required\"\n  },\n  {\n    \"expected\": \"'hook' | 'mcp-server'\",\n    \"received\": \"undefined\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"type\"\n    ],\n    \"message\": \"Required\"\n  }\n]"
+  },
+  {
+   "source": "export default { manifest: {\"id\":\"A b\",\"name\":\"\",\"type\":\"otro\",\"version\":1,\"priority\":1.5,\"seedDisabled\":\"no\",\"setup\":3}, hooks: {} };",
+   "error": "[\n  {\n    \"validation\": \"regex\",\n    \"code\": \"invalid_string\",\n    \"message\": \"id must be lowercase letters, numbers and dashes\",\n    \"path\": [\n      \"id\"\n    ]\n  },\n  {\n    \"code\": \"too_small\",\n    \"minimum\": 1,\n    \"type\": \"string\",\n    \"inclusive\": true,\n    \"exact\": false,\n    \"message\": \"String must contain at least 1 character(s)\",\n    \"path\": [\n      \"name\"\n    ]\n  },\n  {\n    \"code\": \"invalid_type\",\n    \"expected\": \"string\",\n    \"received\": \"number\",\n    \"path\": [\n      \"version\"\n    ],\n    \"message\": \"Expected string, received number\"\n  },\n  {\n    \"received\": \"otro\",\n    \"code\": \"invalid_enum_value\",\n    \"options\": [\n      \"hook\",\n      \"mcp-server\"\n    ],\n    \"path\": [\n      \"type\"\n    ],\n    \"message\": \"Invalid enum value. Expected 'hook' | 'mcp-server', received 'otro'\"\n  },\n  {\n    \"code\": \"invalid_type\",\n    \"expected\": \"integer\",\n    \"received\": \"float\",\n    \"message\": \"Expected integer, received float\",\n    \"path\": [\n      \"priority\"\n    ]\n  },\n  {\n    \"code\": \"invalid_type\",\n    \"expected\": \"boolean\",\n    \"received\": \"string\",\n    \"path\": [\n      \"seedDisabled\"\n    ],\n    \"message\": \"Expected boolean, received string\"\n  },\n  {\n    \"code\": \"invalid_type\",\n    \"expected\": \"string\",\n    \"received\": \"number\",\n    \"path\": [\n      \"setup\"\n    ],\n    \"message\": \"Expected string, received number\"\n  }\n]"
+  },
+  {
+   "source": "export default { manifest: {\"id\":\"a\",\"name\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"type\":\"hook\"}, hooks: {} };",
+   "error": "[\n  {\n    \"code\": \"too_small\",\n    \"minimum\": 2,\n    \"type\": \"string\",\n    \"inclusive\": true,\n    \"exact\": false,\n    \"message\": \"String must contain at least 2 character(s)\",\n    \"path\": [\n      \"id\"\n    ]\n  },\n  {\n    \"code\": \"too_big\",\n    \"maximum\": 80,\n    \"type\": \"string\",\n    \"inclusive\": true,\n    \"exact\": false,\n    \"message\": \"String must contain at most 80 character(s)\",\n    \"path\": [\n      \"name\"\n    ]\n  }\n]"
+  },
+  {
+   "source": "export default { manifest: {\"id\":\"todo\",\"name\":\"T\",\"type\":\"mcp-server\",\"version\":\"2.0\",\"description\":\"D\",\"author\":\"Yo\",\"priority\":3,\"seedDisabled\":true,\"setup\":\"S\",\"configSchema\":{\"type\":\"object\",\"required\":[\"k\"],\"properties\":{\"k\":{\"type\":\"string\",\"secret\":true}}},\"otra\":1}, server: { listTools: () => [], callTool: () => ({ content: [] }) } };",
+   "value": {
+    "manifest": {
+     "id": "todo",
+     "name": "T",
+     "version": "2.0",
+     "type": "mcp-server",
+     "description": "D",
+     "author": "Yo",
+     "priority": 3,
+     "configSchema": {
+      "type": "object",
+      "required": [
+       "k"
+      ],
+      "properties": {
+       "k": {
+        "type": "string",
+        "secret": true
+       }
+      }
+     },
+     "seedDisabled": true,
+     "setup": "S"
+    },
+    "points": []
+   }
+  }
+ ],
+ "hooks": [
+  {
+   "source": "export default { manifest: {\"id\":\"gancho\",\"name\":\"G\",\"type\":\"hook\"}, hooks: { onListTools: (ctx) => { const seen = Object.keys(ctx).filter((k) => ctx[k] !== undefined).sort(); ctx.tools = { seen, was: ctx.tools, server: ctx.server, tool: ctx.tool, uri: ctx.uri, prompt: ctx.prompt, actor: ctx.actor, vs: ctx.mcpEndpointId, config: ctx.config }; } } };",
+   "turn": 0,
+   "point": "onListTools",
+   "content": [
+    {
+     "name": "a",
+     "server": "s1"
+    },
+    {
+     "name": "b",
+     "description": "B",
+     "server": "s2"
+    }
+   ],
+   "config": {
+    "k": "v"
+   },
+   "value": {
+    "seen": [
+     "actor",
+     "config",
+     "log",
+     "mcpEndpointId",
+     "tools"
+    ],
+    "was": [
+     {
+      "name": "a",
+      "server": "s1"
+     },
+     {
+      "name": "b",
+      "description": "B",
+      "server": "s2"
+     }
+    ],
+    "actor": {
+     "id": "u1",
+     "email": "ana@ejemplo.com",
+     "role": "member"
+    },
+    "vs": "e1",
+    "config": {
+     "k": "v"
+    }
+   },
+   "logs": []
+  },
+  {
+   "source": "export default { manifest: {\"id\":\"gancho\",\"name\":\"G\",\"type\":\"hook\"}, hooks: { onToolCall: (ctx) => { const seen = Object.keys(ctx).filter((k) => ctx[k] !== undefined).sort(); ctx.arguments = { seen, was: ctx.arguments, server: ctx.server, tool: ctx.tool, uri: ctx.uri, prompt: ctx.prompt, actor: ctx.actor, vs: ctx.mcpEndpointId, config: ctx.config }; } } };",
+   "turn": 0,
+   "point": "onToolCall",
+   "content": {
+    "a": 1
+   },
+   "config": {
+    "k": "v"
+   },
+   "value": {
+    "seen": [
+     "actor",
+     "arguments",
+     "config",
+     "deny",
+     "log",
+     "mcpEndpointId",
+     "server",
+     "tool"
+    ],
+    "was": {
+     "a": 1
+    },
+    "server": "s1",
+    "tool": "cosa",
+    "actor": {
+     "id": "u1",
+     "email": "ana@ejemplo.com",
+     "role": "member"
+    },
+    "vs": "e1",
+    "config": {
+     "k": "v"
+    }
+   },
+   "logs": []
+  },
+  {
+   "source": "export default { manifest: {\"id\":\"gancho\",\"name\":\"G\",\"type\":\"hook\"}, hooks: { onToolResult: (ctx) => { const seen = Object.keys(ctx).filter((k) => ctx[k] !== undefined).sort(); ctx.result = { seen, was: ctx.result, server: ctx.server, tool: ctx.tool, uri: ctx.uri, prompt: ctx.prompt, actor: ctx.actor, vs: ctx.mcpEndpointId, config: ctx.config }; } } };",
+   "turn": 0,
+   "point": "onToolResult",
+   "content": {
+    "a": 1
+   },
+   "config": {
+    "k": "v"
+   },
+   "value": {
+    "seen": [
+     "actor",
+     "config",
+     "log",
+     "mcpEndpointId",
+     "result",
+     "server",
+     "tool"
+    ],
+    "was": {
+     "a": 1
+    },
+    "server": "s1",
+    "tool": "cosa",
+    "actor": {
+     "id": "u1",
+     "email": "ana@ejemplo.com",
+     "role": "member"
+    },
+    "vs": "e1",
+    "config": {
+     "k": "v"
+    }
+   },
+   "logs": []
+  },
+  {
+   "source": "export default { manifest: {\"id\":\"gancho\",\"name\":\"G\",\"type\":\"hook\"}, hooks: { onListResources: (ctx) => { const seen = Object.keys(ctx).filter((k) => ctx[k] !== undefined).sort(); ctx.resources = { seen, was: ctx.resources, server: ctx.server, tool: ctx.tool, uri: ctx.uri, prompt: ctx.prompt, actor: ctx.actor, vs: ctx.mcpEndpointId, config: ctx.config }; } } };",
+   "turn": 0,
+   "point": "onListResources",
+   "content": [
+    {
+     "name": "a",
+     "server": "s1"
+    },
+    {
+     "name": "b",
+     "description": "B",
+     "server": "s2"
+    }
+   ],
+   "config": {
+    "k": "v"
+   },
+   "value": {
+    "seen": [
+     "actor",
+     "config",
+     "log",
+     "mcpEndpointId",
+     "resources"
+    ],
+    "was": [
+     {
+      "name": "a",
+      "server": "s1"
+     },
+     {
+      "name": "b",
+      "description": "B",
+      "server": "s2"
+     }
+    ],
+    "actor": {
+     "id": "u1",
+     "email": "ana@ejemplo.com",
+     "role": "member"
+    },
+    "vs": "e1",
+    "config": {
+     "k": "v"
+    }
+   },
+   "logs": []
+  },
+  {
+   "source": "export default { manifest: {\"id\":\"gancho\",\"name\":\"G\",\"type\":\"hook\"}, hooks: { onResourceRead: (ctx) => { const seen = Object.keys(ctx).filter((k) => ctx[k] !== undefined).sort(); ctx.uri = { seen, was: ctx.uri, server: ctx.server, tool: ctx.tool, uri: ctx.uri, prompt: ctx.prompt, actor: ctx.actor, vs: ctx.mcpEndpointId, config: ctx.config }; } } };",
+   "turn": 0,
+   "point": "onResourceRead",
+   "content": "texto",
+   "config": {
+    "k": "v"
+   },
+   "value": {
+    "seen": [
+     "actor",
+     "config",
+     "deny",
+     "log",
+     "mcpEndpointId",
+     "server",
+     "uri"
+    ],
+    "was": "texto",
+    "server": "s1",
+    "uri": "texto",
+    "actor": {
+     "id": "u1",
+     "email": "ana@ejemplo.com",
+     "role": "member"
+    },
+    "vs": "e1",
+    "config": {
+     "k": "v"
+    }
+   },
+   "logs": []
+  },
+  {
+   "source": "export default { manifest: {\"id\":\"gancho\",\"name\":\"G\",\"type\":\"hook\"}, hooks: { onResourceResult: (ctx) => { const seen = Object.keys(ctx).filter((k) => ctx[k] !== undefined).sort(); ctx.result = { seen, was: ctx.result, server: ctx.server, tool: ctx.tool, uri: ctx.uri, prompt: ctx.prompt, actor: ctx.actor, vs: ctx.mcpEndpointId, config: ctx.config }; } } };",
+   "turn": 0,
+   "point": "onResourceResult",
+   "content": {
+    "a": 1
+   },
+   "config": {
+    "k": "v"
+   },
+   "value": {
+    "seen": [
+     "actor",
+     "config",
+     "log",
+     "mcpEndpointId",
+     "result",
+     "server",
+     "uri"
+    ],
+    "was": {
+     "a": 1
+    },
+    "server": "s1",
+    "uri": "cosa",
+    "actor": {
+     "id": "u1",
+     "email": "ana@ejemplo.com",
+     "role": "member"
+    },
+    "vs": "e1",
+    "config": {
+     "k": "v"
+    }
+   },
+   "logs": []
+  },
+  {
+   "source": "export default { manifest: {\"id\":\"gancho\",\"name\":\"G\",\"type\":\"hook\"}, hooks: { onListPrompts: (ctx) => { const seen = Object.keys(ctx).filter((k) => ctx[k] !== undefined).sort(); ctx.prompts = { seen, was: ctx.prompts, server: ctx.server, tool: ctx.tool, uri: ctx.uri, prompt: ctx.prompt, actor: ctx.actor, vs: ctx.mcpEndpointId, config: ctx.config }; } } };",
+   "turn": 0,
+   "point": "onListPrompts",
+   "content": [
+    {
+     "name": "a",
+     "server": "s1"
+    },
+    {
+     "name": "b",
+     "description": "B",
+     "server": "s2"
+    }
+   ],
+   "config": {
+    "k": "v"
+   },
+   "value": {
+    "seen": [
+     "actor",
+     "config",
+     "log",
+     "mcpEndpointId",
+     "prompts"
+    ],
+    "was": [
+     {
+      "name": "a",
+      "server": "s1"
+     },
+     {
+      "name": "b",
+      "description": "B",
+      "server": "s2"
+     }
+    ],
+    "actor": {
+     "id": "u1",
+     "email": "ana@ejemplo.com",
+     "role": "member"
+    },
+    "vs": "e1",
+    "config": {
+     "k": "v"
+    }
+   },
+   "logs": []
+  },
+  {
+   "source": "export default { manifest: {\"id\":\"gancho\",\"name\":\"G\",\"type\":\"hook\"}, hooks: { onPromptGet: (ctx) => { const seen = Object.keys(ctx).filter((k) => ctx[k] !== undefined).sort(); ctx.arguments = { seen, was: ctx.arguments, server: ctx.server, tool: ctx.tool, uri: ctx.uri, prompt: ctx.prompt, actor: ctx.actor, vs: ctx.mcpEndpointId, config: ctx.config }; } } };",
+   "turn": 0,
+   "point": "onPromptGet",
+   "content": {
+    "a": 1
+   },
+   "config": {
+    "k": "v"
+   },
+   "value": {
+    "seen": [
+     "actor",
+     "arguments",
+     "config",
+     "deny",
+     "log",
+     "mcpEndpointId",
+     "prompt",
+     "server"
+    ],
+    "was": {
+     "a": 1
+    },
+    "server": "s1",
+    "prompt": "cosa",
+    "actor": {
+     "id": "u1",
+     "email": "ana@ejemplo.com",
+     "role": "member"
+    },
+    "vs": "e1",
+    "config": {
+     "k": "v"
+    }
+   },
+   "logs": []
+  },
+  {
+   "source": "export default { manifest: {\"id\":\"gancho\",\"name\":\"G\",\"type\":\"hook\"}, hooks: { onPromptResult: (ctx) => { const seen = Object.keys(ctx).filter((k) => ctx[k] !== undefined).sort(); ctx.result = { seen, was: ctx.result, server: ctx.server, tool: ctx.tool, uri: ctx.uri, prompt: ctx.prompt, actor: ctx.actor, vs: ctx.mcpEndpointId, config: ctx.config }; } } };",
+   "turn": 0,
+   "point": "onPromptResult",
+   "content": {
+    "a": 1
+   },
+   "config": {
+    "k": "v"
+   },
+   "value": {
+    "seen": [
+     "actor",
+     "config",
+     "log",
+     "mcpEndpointId",
+     "prompt",
+     "result",
+     "server"
+    ],
+    "was": {
+     "a": 1
+    },
+    "server": "s1",
+    "prompt": "cosa",
+    "actor": {
+     "id": "u1",
+     "email": "ana@ejemplo.com",
+     "role": "member"
+    },
+    "vs": "e1",
+    "config": {
+     "k": "v"
+    }
+   },
+   "logs": []
+  },
+  {
+   "source": "export default { manifest: {\"id\":\"gancho\",\"name\":\"G\",\"type\":\"hook\"}, hooks: { onChatInput: (ctx) => { const seen = Object.keys(ctx).filter((k) => ctx[k] !== undefined).sort(); ctx.content = { seen, was: ctx.content, server: ctx.server, tool: ctx.tool, uri: ctx.uri, prompt: ctx.prompt, actor: ctx.actor, vs: ctx.mcpEndpointId, config: ctx.config }; } } };",
+   "turn": 0,
+   "point": "onChatInput",
+   "content": "texto",
+   "config": {
+    "k": "v"
+   },
+   "value": {
+    "seen": [
+     "actor",
+     "config",
+     "content",
+     "deny",
+     "log",
+     "mcpEndpointId"
+    ],
+    "was": "texto",
+    "actor": {
+     "id": "u1",
+     "email": "ana@ejemplo.com",
+     "role": "member"
+    },
+    "vs": "e1",
+    "config": {
+     "k": "v"
+    }
+   },
+   "logs": []
+  },
+  {
+   "source": "export default { manifest: {\"id\":\"gancho\",\"name\":\"G\",\"type\":\"hook\"}, hooks: { onResolveUser: (ctx) => { const seen = Object.keys(ctx).filter((k) => ctx[k] !== undefined).sort(); ctx.user = { seen, was: ctx.user, server: ctx.server, tool: ctx.tool, uri: ctx.uri, prompt: ctx.prompt, actor: ctx.actor, vs: ctx.mcpEndpointId, config: ctx.config }; } } };",
+   "turn": 0,
+   "point": "onResolveUser",
+   "content": {
+    "id": "u1",
+    "email": "ana@ejemplo.com",
+    "role": "member",
+    "name": "Ana",
+    "permissions": []
+   },
+   "config": {
+    "k": "v"
+   },
+   "value": {
+    "seen": [
+     "actor",
+     "config",
+     "deny",
+     "log",
+     "user"
+    ],
+    "was": {
+     "id": "u1",
+     "email": "ana@ejemplo.com",
+     "role": "member",
+     "name": "Ana",
+     "permissions": []
+    },
+    "actor": {
+     "id": "u1",
+     "email": "ana@ejemplo.com",
+     "role": "member",
+     "name": "Ana",
+     "permissions": []
+    },
+    "config": {
+     "k": "v"
+    }
+   },
+   "logs": []
+  },
+  {
+   "source": "// Kravn example plugin — an Apigee-style request/response hook.\n// Manipulate tool-call arguments/results and filter the advertised tool list.\nexport default {\n  manifest: {\n    id: 'tool-guard',\n    name: 'Tool Guard',\n    version: '0.1.0',\n    type: 'hook',\n    description: 'Blocks configured tools and logs every tool call.',\n    author: 'Kravn',\n    priority: 50,\n    configSchema: {\n      type: 'object',\n      properties: {\n        // 'x-kravn-source' makes the admin render a live picker of the actual tools.\n        deny: { type: 'array', items: { type: 'string' }, title: 'Tools to block', 'x-kravn-source': 'tools' },\n      },\n    },\n  },\n  hooks: {\n    // Hide blocked tools from what downstream clients can list.\n    onListTools(ctx) {\n      const deny = (ctx.config && ctx.config.deny) || [];\n      ctx.tools = ctx.tools.filter((t) => !deny.includes(t.name));\n    },\n    // Inspect / mutate / block a call before it is forwarded upstream.\n    onToolCall(ctx) {\n      const deny = (ctx.config && ctx.config.deny) || [];\n      ctx.log('tool call ' + ctx.server + '/' + ctx.tool);\n      if (deny.includes(ctx.tool)) ctx.deny('Tool \"' + ctx.tool + '\" is blocked by policy.');\n    },\n    // Inspect / mutate the result before it is returned to the client.\n    onToolResult(ctx) {\n      // Example (disabled): annotate text results.\n      // ctx.result.content.push({ type: 'text', text: '[checked by tool-guard]' });\n    },\n  },\n};\n",
+   "turn": 0,
+   "point": "onListTools",
+   "content": [
+    {
+     "name": "a",
+     "server": "s1"
+    },
+    {
+     "name": "b",
+     "description": "B",
+     "server": "s2"
+    }
+   ],
+   "config": {
+    "deny": [
+     "a"
+    ]
+   },
+   "value": [
+    {
+     "name": "b",
+     "description": "B",
+     "server": "s2"
+    }
+   ],
+   "logs": []
+  },
+  {
+   "source": "// Kravn example plugin — an Apigee-style request/response hook.\n// Manipulate tool-call arguments/results and filter the advertised tool list.\nexport default {\n  manifest: {\n    id: 'tool-guard',\n    name: 'Tool Guard',\n    version: '0.1.0',\n    type: 'hook',\n    description: 'Blocks configured tools and logs every tool call.',\n    author: 'Kravn',\n    priority: 50,\n    configSchema: {\n      type: 'object',\n      properties: {\n        // 'x-kravn-source' makes the admin render a live picker of the actual tools.\n        deny: { type: 'array', items: { type: 'string' }, title: 'Tools to block', 'x-kravn-source': 'tools' },\n      },\n    },\n  },\n  hooks: {\n    // Hide blocked tools from what downstream clients can list.\n    onListTools(ctx) {\n      const deny = (ctx.config && ctx.config.deny) || [];\n      ctx.tools = ctx.tools.filter((t) => !deny.includes(t.name));\n    },\n    // Inspect / mutate / block a call before it is forwarded upstream.\n    onToolCall(ctx) {\n      const deny = (ctx.config && ctx.config.deny) || [];\n      ctx.log('tool call ' + ctx.server + '/' + ctx.tool);\n      if (deny.includes(ctx.tool)) ctx.deny('Tool \"' + ctx.tool + '\" is blocked by policy.');\n    },\n    // Inspect / mutate the result before it is returned to the client.\n    onToolResult(ctx) {\n      // Example (disabled): annotate text results.\n      // ctx.result.content.push({ type: 'text', text: '[checked by tool-guard]' });\n    },\n  },\n};\n",
+   "turn": 0,
+   "point": "onListTools",
+   "content": [
+    {
+     "name": "a",
+     "server": "s1"
+    },
+    {
+     "name": "b",
+     "description": "B",
+     "server": "s2"
+    }
+   ],
+   "config": {},
+   "value": [
+    {
+     "name": "a",
+     "server": "s1"
+    },
+    {
+     "name": "b",
+     "description": "B",
+     "server": "s2"
+    }
+   ],
+   "logs": []
+  },
+  {
+   "source": "// Kravn example plugin — an Apigee-style request/response hook.\n// Manipulate tool-call arguments/results and filter the advertised tool list.\nexport default {\n  manifest: {\n    id: 'tool-guard',\n    name: 'Tool Guard',\n    version: '0.1.0',\n    type: 'hook',\n    description: 'Blocks configured tools and logs every tool call.',\n    author: 'Kravn',\n    priority: 50,\n    configSchema: {\n      type: 'object',\n      properties: {\n        // 'x-kravn-source' makes the admin render a live picker of the actual tools.\n        deny: { type: 'array', items: { type: 'string' }, title: 'Tools to block', 'x-kravn-source': 'tools' },\n      },\n    },\n  },\n  hooks: {\n    // Hide blocked tools from what downstream clients can list.\n    onListTools(ctx) {\n      const deny = (ctx.config && ctx.config.deny) || [];\n      ctx.tools = ctx.tools.filter((t) => !deny.includes(t.name));\n    },\n    // Inspect / mutate / block a call before it is forwarded upstream.\n    onToolCall(ctx) {\n      const deny = (ctx.config && ctx.config.deny) || [];\n      ctx.log('tool call ' + ctx.server + '/' + ctx.tool);\n      if (deny.includes(ctx.tool)) ctx.deny('Tool \"' + ctx.tool + '\" is blocked by policy.');\n    },\n    // Inspect / mutate the result before it is returned to the client.\n    onToolResult(ctx) {\n      // Example (disabled): annotate text results.\n      // ctx.result.content.push({ type: 'text', text: '[checked by tool-guard]' });\n    },\n  },\n};\n",
+   "turn": 0,
+   "point": "onToolCall",
+   "content": {
+    "q": 1
+   },
+   "config": {
+    "deny": [
+     "cosa"
+    ]
+   },
+   "denied": "Tool \"cosa\" is blocked by policy.",
+   "logs": [
+    "[plugin:tool-guard] tool call s1/cosa"
+   ]
+  },
+  {
+   "source": "// Kravn example plugin — an Apigee-style request/response hook.\n// Manipulate tool-call arguments/results and filter the advertised tool list.\nexport default {\n  manifest: {\n    id: 'tool-guard',\n    name: 'Tool Guard',\n    version: '0.1.0',\n    type: 'hook',\n    description: 'Blocks configured tools and logs every tool call.',\n    author: 'Kravn',\n    priority: 50,\n    configSchema: {\n      type: 'object',\n      properties: {\n        // 'x-kravn-source' makes the admin render a live picker of the actual tools.\n        deny: { type: 'array', items: { type: 'string' }, title: 'Tools to block', 'x-kravn-source': 'tools' },\n      },\n    },\n  },\n  hooks: {\n    // Hide blocked tools from what downstream clients can list.\n    onListTools(ctx) {\n      const deny = (ctx.config && ctx.config.deny) || [];\n      ctx.tools = ctx.tools.filter((t) => !deny.includes(t.name));\n    },\n    // Inspect / mutate / block a call before it is forwarded upstream.\n    onToolCall(ctx) {\n      const deny = (ctx.config && ctx.config.deny) || [];\n      ctx.log('tool call ' + ctx.server + '/' + ctx.tool);\n      if (deny.includes(ctx.tool)) ctx.deny('Tool \"' + ctx.tool + '\" is blocked by policy.');\n    },\n    // Inspect / mutate the result before it is returned to the client.\n    onToolResult(ctx) {\n      // Example (disabled): annotate text results.\n      // ctx.result.content.push({ type: 'text', text: '[checked by tool-guard]' });\n    },\n  },\n};\n",
+   "turn": 0,
+   "point": "onToolCall",
+   "content": {
+    "q": 1
+   },
+   "config": {},
+   "value": {
+    "q": 1
+   },
+   "logs": [
+    "[plugin:tool-guard] tool call s1/cosa"
+   ]
+  },
+  {
+   "source": "// Kravn example plugin — an Apigee-style request/response hook.\n// Manipulate tool-call arguments/results and filter the advertised tool list.\nexport default {\n  manifest: {\n    id: 'tool-guard',\n    name: 'Tool Guard',\n    version: '0.1.0',\n    type: 'hook',\n    description: 'Blocks configured tools and logs every tool call.',\n    author: 'Kravn',\n    priority: 50,\n    configSchema: {\n      type: 'object',\n      properties: {\n        // 'x-kravn-source' makes the admin render a live picker of the actual tools.\n        deny: { type: 'array', items: { type: 'string' }, title: 'Tools to block', 'x-kravn-source': 'tools' },\n      },\n    },\n  },\n  hooks: {\n    // Hide blocked tools from what downstream clients can list.\n    onListTools(ctx) {\n      const deny = (ctx.config && ctx.config.deny) || [];\n      ctx.tools = ctx.tools.filter((t) => !deny.includes(t.name));\n    },\n    // Inspect / mutate / block a call before it is forwarded upstream.\n    onToolCall(ctx) {\n      const deny = (ctx.config && ctx.config.deny) || [];\n      ctx.log('tool call ' + ctx.server + '/' + ctx.tool);\n      if (deny.includes(ctx.tool)) ctx.deny('Tool \"' + ctx.tool + '\" is blocked by policy.');\n    },\n    // Inspect / mutate the result before it is returned to the client.\n    onToolResult(ctx) {\n      // Example (disabled): annotate text results.\n      // ctx.result.content.push({ type: 'text', text: '[checked by tool-guard]' });\n    },\n  },\n};\n",
+   "turn": 0,
+   "point": "onToolResult",
+   "content": {
+    "content": [
+     {
+      "type": "text",
+      "text": "hola sk-abc123"
+     }
+    ]
+   },
+   "config": {},
+   "value": {
+    "content": [
+     {
+      "type": "text",
+      "text": "hola sk-abc123"
+     }
+    ]
+   },
+   "logs": []
+  },
+  {
+   "source": "export default { manifest: {\"id\":\"gancho\",\"name\":\"G\",\"type\":\"hook\"}, hooks: { onToolResult(ctx) { for (const part of ctx.result.content) if (part.type === 'text') part.text = part.text.replace(/sk-[a-z0-9]+/gi, '[redacted]'); } } };",
+   "turn": 0,
+   "point": "onToolResult",
+   "content": {
+    "content": [
+     {
+      "type": "text",
+      "text": "hola sk-abc123"
+     }
+    ]
+   },
+   "config": {},
+   "value": {
+    "content": [
+     {
+      "type": "text",
+      "text": "hola [redacted]"
+     }
+    ]
+   },
+   "logs": []
+  },
+  {
+   "source": "export default { manifest: {\"id\":\"gancho\",\"name\":\"G\",\"type\":\"hook\"}, hooks: { async onToolCall(ctx) { await Promise.resolve(); ctx.arguments.max = Math.min(ctx.arguments.max ?? 10, 50); ctx.log('máx ' + ctx.arguments.max); } } };",
+   "turn": 0,
+   "point": "onToolCall",
+   "content": {
+    "max": 99,
+    "x": [
+     1.5,
+     null,
+     "😀"
+    ]
+   },
+   "config": {},
+   "value": {
+    "max": 50,
+    "x": [
+     1.5,
+     null,
+     "😀"
+    ]
+   },
+   "logs": [
+    "[plugin:gancho] máx 50"
+   ]
+  },
+  {
+   "source": "export default { manifest: {\"id\":\"gancho\",\"name\":\"G\",\"type\":\"hook\"}, hooks: { onToolCall(ctx) { ctx.arguments = { nuevo: true }; } } };",
+   "turn": 0,
+   "point": "onToolCall",
+   "content": {
+    "viejo": 1
+   },
+   "config": {},
+   "value": {
+    "nuevo": true
+   },
+   "logs": []
+  },
+  {
+   "source": "export default { manifest: {\"id\":\"gancho\",\"name\":\"G\",\"type\":\"hook\"}, hooks: { async onToolCall(ctx) { await null; ctx.deny('Admins only.'); } } };",
+   "turn": 0,
+   "point": "onToolCall",
+   "content": {},
+   "config": {},
+   "denied": "Admins only.",
+   "logs": []
+  },
+  {
+   "source": "export default { manifest: {\"id\":\"gancho\",\"name\":\"G\",\"type\":\"hook\"}, hooks: { onToolCall(ctx) { throw new Error('se rompió'); } } };",
+   "turn": 0,
+   "point": "onToolCall",
+   "content": {
+    "a": 1
+   },
+   "config": {},
+   "error": "se rompió",
+   "logs": []
+  },
+  {
+   "source": "export default { manifest: {\"id\":\"gancho\",\"name\":\"G\",\"type\":\"hook\"}, hooks: { onToolResult(ctx) { ctx.deny('no se puede'); } } };",
+   "turn": 0,
+   "point": "onToolResult",
+   "content": {
+    "content": [
+     {
+      "type": "text",
+      "text": "hola sk-abc123"
+     }
+    ]
+   },
+   "config": {},
+   "error": "ctx.deny is not a function",
+   "logs": []
+  },
+  {
+   "source": "export default { manifest: {\"id\":\"gancho\",\"name\":\"G\",\"type\":\"hook\"}, hooks: { onListTools(ctx) { ctx.tools[0].name = 'cambiada'; } } };",
+   "turn": 0,
+   "point": "onListTools",
+   "content": [
+    {
+     "name": "a",
+     "server": "s1"
+    },
+    {
+     "name": "b",
+     "description": "B",
+     "server": "s2"
+    }
+   ],
+   "config": {},
+   "value": [
+    {
+     "name": "cambiada",
+     "server": "s1"
+    },
+    {
+     "name": "b",
+     "description": "B",
+     "server": "s2"
+    }
+   ],
+   "logs": []
+  },
+  {
+   "source": "export default { manifest: {\"id\":\"gancho\",\"name\":\"G\",\"type\":\"hook\"}, hooks: { limite: 3, onToolCall(ctx) { ctx.arguments.this = this.limite; } } };",
+   "turn": 0,
+   "point": "onToolCall",
+   "content": {},
+   "config": {},
+   "value": {
+    "this": 3
+   },
+   "logs": []
+  },
+  {
+   "source": "let n = 0; export default { manifest: {\"id\":\"gancho\",\"name\":\"G\",\"type\":\"hook\"}, hooks: { onToolCall(ctx) { ctx.arguments.n = ++n; } } };",
+   "turn": 0,
+   "point": "onToolCall",
+   "content": {},
+   "config": {},
+   "value": {
+    "n": 1
+   },
+   "logs": []
+  },
+  {
+   "source": "let n = 0; export default { manifest: {\"id\":\"gancho\",\"name\":\"G\",\"type\":\"hook\"}, hooks: { onToolCall(ctx) { ctx.arguments.n = ++n; } } };",
+   "turn": 1,
+   "point": "onToolCall",
+   "content": {},
+   "config": {},
+   "value": {
+    "n": 2
+   },
+   "logs": []
+  },
+  {
+   "source": "let n = 0; export default { manifest: {\"id\":\"gancho\",\"name\":\"G\",\"type\":\"hook\"}, hooks: { onToolCall(ctx) { ctx.arguments.n = ++n; } } };",
+   "turn": 2,
+   "point": "onToolCall",
+   "content": {},
+   "config": {},
+   "value": {
+    "n": 3
+   },
+   "logs": []
+  },
+  {
+   "source": "export default { manifest: {\"id\":\"gancho\",\"name\":\"G\",\"type\":\"hook\"}, hooks: { onToolCall(ctx) { ctx.arguments = { b: 1, a: 2, 10: 3, f: undefined, d: new Date(0), n: NaN }; } } };",
+   "turn": 0,
+   "point": "onToolCall",
+   "content": {},
+   "config": {},
+   "value": {
+    "10": 3,
+    "b": 1,
+    "a": 2,
+    "d": "1970-01-01T00:00:00.000Z",
+    "n": null
+   },
+   "logs": []
+  }
+ ],
+ "servers": [
+  {
+   "source": "const wait = (v) => new Promise((done) => setTimeout(done, 5, v));\nexport default { manifest: { id: 'servidor', name: 'S', type: 'mcp-server' }, server: {\n  nombre: 'yo',\n  listTools(config) { return [{ name: 'eco', description: config.d, inputSchema: { type: 'object' } }]; },\n  async callTool(name, args, config, ctx) {\n    if (name === 'falla') throw new Error('falló ' + args.x);\n    if (name === 'lanza') throw 'un texto';\n    if (name === 'error') return { content: [{ type: 'text', text: 'mal' }], isError: true };\n    if (name === 'archivo') return { content: [], files: [{ name: 'a.txt', b64: 'aG9sYQ==', mime: 'text/plain' }], structuredContent: { x: 1 }, _meta: { y: 2 } };\n    return { content: [{ type: 'text', text: JSON.stringify([this.nombre, name, await wait(args), config, ctx]) }] };\n  },\n  async listResources() { return [{ uri: 'a:b' }]; }, readResource: (uri, config) => ({ contents: [{ uri, text: config.d }] }),\n  listPrompts: () => [{ name: 'p' }], getPrompt: async (name, args) => ({ messages: [{ role: 'user', content: { type: 'text', text: name + args.x } }] }),\n} };",
+   "method": "serverListTools",
+   "args": [],
+   "config": {
+    "d": "D"
+   },
+   "value": {
+    "tools": [
+     {
+      "name": "eco",
+      "description": "D",
+      "inputSchema": {
+       "type": "object"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "source": "const wait = (v) => new Promise((done) => setTimeout(done, 5, v));\nexport default { manifest: { id: 'servidor', name: 'S', type: 'mcp-server' }, server: {\n  nombre: 'yo',\n  listTools(config) { return [{ name: 'eco', description: config.d, inputSchema: { type: 'object' } }]; },\n  async callTool(name, args, config, ctx) {\n    if (name === 'falla') throw new Error('falló ' + args.x);\n    if (name === 'lanza') throw 'un texto';\n    if (name === 'error') return { content: [{ type: 'text', text: 'mal' }], isError: true };\n    if (name === 'archivo') return { content: [], files: [{ name: 'a.txt', b64: 'aG9sYQ==', mime: 'text/plain' }], structuredContent: { x: 1 }, _meta: { y: 2 } };\n    return { content: [{ type: 'text', text: JSON.stringify([this.nombre, name, await wait(args), config, ctx]) }] };\n  },\n  async listResources() { return [{ uri: 'a:b' }]; }, readResource: (uri, config) => ({ contents: [{ uri, text: config.d }] }),\n  listPrompts: () => [{ name: 'p' }], getPrompt: async (name, args) => ({ messages: [{ role: 'user', content: { type: 'text', text: name + args.x } }] }),\n} };",
+   "method": "serverCallTool",
+   "args": [
+    "eco",
+    {
+     "a": [
+      1,
+      {
+       "b": "ñ"
+      }
+     ]
+    },
+    {
+     "files": [
+      {
+       "name": "f",
+       "b64": "AA=="
+      }
+     ],
+     "actor": {
+      "id": "u1",
+      "email": "ana@ejemplo.com",
+      "role": "member"
+     },
+     "mcpEndpointId": "e1",
+     "model": "m",
+     "clientLabel": "chat"
+    }
+   ],
+   "config": {
+    "d": "D"
+   },
+   "value": {
+    "content": [
+     {
+      "type": "text",
+      "text": "[\"yo\",\"eco\",{\"a\":[1,{\"b\":\"ñ\"}]},{\"d\":\"D\"},{\"files\":[{\"name\":\"f\",\"b64\":\"AA==\"}],\"actor\":{\"id\":\"u1\",\"email\":\"ana@ejemplo.com\",\"role\":\"member\"},\"mcpEndpointId\":\"e1\",\"model\":\"m\",\"clientLabel\":\"chat\"}]"
+     }
+    ]
+   }
+  },
+  {
+   "source": "const wait = (v) => new Promise((done) => setTimeout(done, 5, v));\nexport default { manifest: { id: 'servidor', name: 'S', type: 'mcp-server' }, server: {\n  nombre: 'yo',\n  listTools(config) { return [{ name: 'eco', description: config.d, inputSchema: { type: 'object' } }]; },\n  async callTool(name, args, config, ctx) {\n    if (name === 'falla') throw new Error('falló ' + args.x);\n    if (name === 'lanza') throw 'un texto';\n    if (name === 'error') return { content: [{ type: 'text', text: 'mal' }], isError: true };\n    if (name === 'archivo') return { content: [], files: [{ name: 'a.txt', b64: 'aG9sYQ==', mime: 'text/plain' }], structuredContent: { x: 1 }, _meta: { y: 2 } };\n    return { content: [{ type: 'text', text: JSON.stringify([this.nombre, name, await wait(args), config, ctx]) }] };\n  },\n  async listResources() { return [{ uri: 'a:b' }]; }, readResource: (uri, config) => ({ contents: [{ uri, text: config.d }] }),\n  listPrompts: () => [{ name: 'p' }], getPrompt: async (name, args) => ({ messages: [{ role: 'user', content: { type: 'text', text: name + args.x } }] }),\n} };",
+   "method": "serverCallTool",
+   "args": [
+    "falla",
+    {
+     "x": 7
+    },
+    {
+     "files": []
+    }
+   ],
+   "config": {},
+   "error": "falló 7"
+  },
+  {
+   "source": "const wait = (v) => new Promise((done) => setTimeout(done, 5, v));\nexport default { manifest: { id: 'servidor', name: 'S', type: 'mcp-server' }, server: {\n  nombre: 'yo',\n  listTools(config) { return [{ name: 'eco', description: config.d, inputSchema: { type: 'object' } }]; },\n  async callTool(name, args, config, ctx) {\n    if (name === 'falla') throw new Error('falló ' + args.x);\n    if (name === 'lanza') throw 'un texto';\n    if (name === 'error') return { content: [{ type: 'text', text: 'mal' }], isError: true };\n    if (name === 'archivo') return { content: [], files: [{ name: 'a.txt', b64: 'aG9sYQ==', mime: 'text/plain' }], structuredContent: { x: 1 }, _meta: { y: 2 } };\n    return { content: [{ type: 'text', text: JSON.stringify([this.nombre, name, await wait(args), config, ctx]) }] };\n  },\n  async listResources() { return [{ uri: 'a:b' }]; }, readResource: (uri, config) => ({ contents: [{ uri, text: config.d }] }),\n  listPrompts: () => [{ name: 'p' }], getPrompt: async (name, args) => ({ messages: [{ role: 'user', content: { type: 'text', text: name + args.x } }] }),\n} };",
+   "method": "serverCallTool",
+   "args": [
+    "lanza",
+    {
+     "x": 7
+    },
+    {
+     "files": []
+    }
+   ],
+   "config": {},
+   "error": "un texto"
+  },
+  {
+   "source": "const wait = (v) => new Promise((done) => setTimeout(done, 5, v));\nexport default { manifest: { id: 'servidor', name: 'S', type: 'mcp-server' }, server: {\n  nombre: 'yo',\n  listTools(config) { return [{ name: 'eco', description: config.d, inputSchema: { type: 'object' } }]; },\n  async callTool(name, args, config, ctx) {\n    if (name === 'falla') throw new Error('falló ' + args.x);\n    if (name === 'lanza') throw 'un texto';\n    if (name === 'error') return { content: [{ type: 'text', text: 'mal' }], isError: true };\n    if (name === 'archivo') return { content: [], files: [{ name: 'a.txt', b64: 'aG9sYQ==', mime: 'text/plain' }], structuredContent: { x: 1 }, _meta: { y: 2 } };\n    return { content: [{ type: 'text', text: JSON.stringify([this.nombre, name, await wait(args), config, ctx]) }] };\n  },\n  async listResources() { return [{ uri: 'a:b' }]; }, readResource: (uri, config) => ({ contents: [{ uri, text: config.d }] }),\n  listPrompts: () => [{ name: 'p' }], getPrompt: async (name, args) => ({ messages: [{ role: 'user', content: { type: 'text', text: name + args.x } }] }),\n} };",
+   "method": "serverCallTool",
+   "args": [
+    "error",
+    {
+     "x": 7
+    },
+    {
+     "files": []
+    }
+   ],
+   "config": {},
+   "value": {
+    "content": [
+     {
+      "type": "text",
+      "text": "mal"
+     }
+    ],
+    "isError": true
+   }
+  },
+  {
+   "source": "const wait = (v) => new Promise((done) => setTimeout(done, 5, v));\nexport default { manifest: { id: 'servidor', name: 'S', type: 'mcp-server' }, server: {\n  nombre: 'yo',\n  listTools(config) { return [{ name: 'eco', description: config.d, inputSchema: { type: 'object' } }]; },\n  async callTool(name, args, config, ctx) {\n    if (name === 'falla') throw new Error('falló ' + args.x);\n    if (name === 'lanza') throw 'un texto';\n    if (name === 'error') return { content: [{ type: 'text', text: 'mal' }], isError: true };\n    if (name === 'archivo') return { content: [], files: [{ name: 'a.txt', b64: 'aG9sYQ==', mime: 'text/plain' }], structuredContent: { x: 1 }, _meta: { y: 2 } };\n    return { content: [{ type: 'text', text: JSON.stringify([this.nombre, name, await wait(args), config, ctx]) }] };\n  },\n  async listResources() { return [{ uri: 'a:b' }]; }, readResource: (uri, config) => ({ contents: [{ uri, text: config.d }] }),\n  listPrompts: () => [{ name: 'p' }], getPrompt: async (name, args) => ({ messages: [{ role: 'user', content: { type: 'text', text: name + args.x } }] }),\n} };",
+   "method": "serverCallTool",
+   "args": [
+    "archivo",
+    {
+     "x": 7
+    },
+    {
+     "files": []
+    }
+   ],
+   "config": {},
+   "value": {
+    "content": [],
+    "files": [
+     {
+      "name": "a.txt",
+      "b64": "aG9sYQ==",
+      "mime": "text/plain"
+     }
+    ],
+    "structuredContent": {
+     "x": 1
+    },
+    "_meta": {
+     "y": 2
+    }
+   }
+  },
+  {
+   "source": "const wait = (v) => new Promise((done) => setTimeout(done, 5, v));\nexport default { manifest: { id: 'servidor', name: 'S', type: 'mcp-server' }, server: {\n  nombre: 'yo',\n  listTools(config) { return [{ name: 'eco', description: config.d, inputSchema: { type: 'object' } }]; },\n  async callTool(name, args, config, ctx) {\n    if (name === 'falla') throw new Error('falló ' + args.x);\n    if (name === 'lanza') throw 'un texto';\n    if (name === 'error') return { content: [{ type: 'text', text: 'mal' }], isError: true };\n    if (name === 'archivo') return { content: [], files: [{ name: 'a.txt', b64: 'aG9sYQ==', mime: 'text/plain' }], structuredContent: { x: 1 }, _meta: { y: 2 } };\n    return { content: [{ type: 'text', text: JSON.stringify([this.nombre, name, await wait(args), config, ctx]) }] };\n  },\n  async listResources() { return [{ uri: 'a:b' }]; }, readResource: (uri, config) => ({ contents: [{ uri, text: config.d }] }),\n  listPrompts: () => [{ name: 'p' }], getPrompt: async (name, args) => ({ messages: [{ role: 'user', content: { type: 'text', text: name + args.x } }] }),\n} };",
+   "method": "serverListResources",
+   "args": [],
+   "config": {},
+   "value": {
+    "resources": [
+     {
+      "uri": "a:b"
+     }
+    ]
+   }
+  },
+  {
+   "source": "const wait = (v) => new Promise((done) => setTimeout(done, 5, v));\nexport default { manifest: { id: 'servidor', name: 'S', type: 'mcp-server' }, server: {\n  nombre: 'yo',\n  listTools(config) { return [{ name: 'eco', description: config.d, inputSchema: { type: 'object' } }]; },\n  async callTool(name, args, config, ctx) {\n    if (name === 'falla') throw new Error('falló ' + args.x);\n    if (name === 'lanza') throw 'un texto';\n    if (name === 'error') return { content: [{ type: 'text', text: 'mal' }], isError: true };\n    if (name === 'archivo') return { content: [], files: [{ name: 'a.txt', b64: 'aG9sYQ==', mime: 'text/plain' }], structuredContent: { x: 1 }, _meta: { y: 2 } };\n    return { content: [{ type: 'text', text: JSON.stringify([this.nombre, name, await wait(args), config, ctx]) }] };\n  },\n  async listResources() { return [{ uri: 'a:b' }]; }, readResource: (uri, config) => ({ contents: [{ uri, text: config.d }] }),\n  listPrompts: () => [{ name: 'p' }], getPrompt: async (name, args) => ({ messages: [{ role: 'user', content: { type: 'text', text: name + args.x } }] }),\n} };",
+   "method": "serverReadResource",
+   "args": [
+    "a:b"
+   ],
+   "config": {
+    "d": "D"
+   },
+   "value": {
+    "contents": [
+     {
+      "uri": "a:b",
+      "text": "D"
+     }
+    ]
+   }
+  },
+  {
+   "source": "const wait = (v) => new Promise((done) => setTimeout(done, 5, v));\nexport default { manifest: { id: 'servidor', name: 'S', type: 'mcp-server' }, server: {\n  nombre: 'yo',\n  listTools(config) { return [{ name: 'eco', description: config.d, inputSchema: { type: 'object' } }]; },\n  async callTool(name, args, config, ctx) {\n    if (name === 'falla') throw new Error('falló ' + args.x);\n    if (name === 'lanza') throw 'un texto';\n    if (name === 'error') return { content: [{ type: 'text', text: 'mal' }], isError: true };\n    if (name === 'archivo') return { content: [], files: [{ name: 'a.txt', b64: 'aG9sYQ==', mime: 'text/plain' }], structuredContent: { x: 1 }, _meta: { y: 2 } };\n    return { content: [{ type: 'text', text: JSON.stringify([this.nombre, name, await wait(args), config, ctx]) }] };\n  },\n  async listResources() { return [{ uri: 'a:b' }]; }, readResource: (uri, config) => ({ contents: [{ uri, text: config.d }] }),\n  listPrompts: () => [{ name: 'p' }], getPrompt: async (name, args) => ({ messages: [{ role: 'user', content: { type: 'text', text: name + args.x } }] }),\n} };",
+   "method": "serverListPrompts",
+   "args": [],
+   "config": {},
+   "value": {
+    "prompts": [
+     {
+      "name": "p"
+     }
+    ]
+   }
+  },
+  {
+   "source": "const wait = (v) => new Promise((done) => setTimeout(done, 5, v));\nexport default { manifest: { id: 'servidor', name: 'S', type: 'mcp-server' }, server: {\n  nombre: 'yo',\n  listTools(config) { return [{ name: 'eco', description: config.d, inputSchema: { type: 'object' } }]; },\n  async callTool(name, args, config, ctx) {\n    if (name === 'falla') throw new Error('falló ' + args.x);\n    if (name === 'lanza') throw 'un texto';\n    if (name === 'error') return { content: [{ type: 'text', text: 'mal' }], isError: true };\n    if (name === 'archivo') return { content: [], files: [{ name: 'a.txt', b64: 'aG9sYQ==', mime: 'text/plain' }], structuredContent: { x: 1 }, _meta: { y: 2 } };\n    return { content: [{ type: 'text', text: JSON.stringify([this.nombre, name, await wait(args), config, ctx]) }] };\n  },\n  async listResources() { return [{ uri: 'a:b' }]; }, readResource: (uri, config) => ({ contents: [{ uri, text: config.d }] }),\n  listPrompts: () => [{ name: 'p' }], getPrompt: async (name, args) => ({ messages: [{ role: 'user', content: { type: 'text', text: name + args.x } }] }),\n} };",
+   "method": "serverGetPrompt",
+   "args": [
+    "p",
+    {
+     "x": 1
+    }
+   ],
+   "config": {},
+   "value": {
+    "messages": [
+     {
+      "role": "user",
+      "content": {
+       "type": "text",
+       "text": "p1"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "source": "export default { manifest: {\"id\":\"servidor\",\"name\":\"S\",\"type\":\"mcp-server\"}, server: { listTools: () => [], callTool: () => ({ content: [] }) } };",
+   "method": "serverListResources",
+   "args": [],
+   "config": {},
+   "value": {
+    "resources": []
+   }
+  },
+  {
+   "source": "export default { manifest: {\"id\":\"servidor\",\"name\":\"S\",\"type\":\"mcp-server\"}, server: { listTools: () => [], callTool: () => ({ content: [] }) } };",
+   "method": "serverReadResource",
+   "args": [
+    "x"
+   ],
+   "config": {},
+   "error": "plugin does not support resources"
+  },
+  {
+   "source": "export default { manifest: {\"id\":\"servidor\",\"name\":\"S\",\"type\":\"mcp-server\"}, server: { listTools: () => [], callTool: () => ({ content: [] }) } };",
+   "method": "serverListPrompts",
+   "args": [],
+   "config": {},
+   "value": {
+    "prompts": []
+   }
+  },
+  {
+   "source": "export default { manifest: {\"id\":\"servidor\",\"name\":\"S\",\"type\":\"mcp-server\"}, server: { listTools: () => [], callTool: () => ({ content: [] }) } };",
+   "method": "serverGetPrompt",
+   "args": [
+    "p",
+    {}
+   ],
+   "config": {},
+   "error": "plugin does not support prompts"
+  }
+ ]
+}

@@ -1,8 +1,8 @@
 # Kravn
 
-> Kravn is a self-hostable, source-available enterprise MCP gateway, registry and proxy. It brings the Model Context Protocol (MCP) to your organization on your own infrastructure — integrated with your identity stack (SAML, OIDC, SCIM, RBAC), governed by your own policies, with no data ever leaving your perimeter.
+> Kravn is a self-hostable, open-source enterprise MCP gateway, registry and proxy. It brings the Model Context Protocol (MCP) to your organization on your own infrastructure — integrated with your identity stack (SAML, OIDC, SCIM, RBAC), governed by your own policies, with no data ever leaving your perimeter.
 
-Kravn sits between AI clients (Claude, ChatGPT, Gemini, your own agents) and the MCP servers and corporate systems they need. It connects to upstream MCP servers over streamable-HTTP, SSE or stdio, imports their tools/resources/prompts into one registry, and re-exposes them behind a single governed endpoint. It ships enterprise identity out of the box, governance pipelines (redact secrets/PII, prompt-injection guard, tamper-evident audit), and boots in one command. Built by AddLayer in TypeScript (Fastify + Vue 3). Licensed under BSL 1.1 (converts to Apache 2.0), free to self-host.
+Kravn sits between AI clients (Claude, ChatGPT, Gemini, your own agents) and the MCP servers and corporate systems they need. It connects to upstream MCP servers over streamable-HTTP, SSE or stdio, imports their tools/resources/prompts into one registry, and re-exposes them behind a single governed endpoint. It ships enterprise identity out of the box, governance pipelines (redact secrets/PII, prompt-injection guard, tamper-evident audit), and boots in one command. built by AddLayer in Rust, with a Vue 3 console. Open source under the Apache License 2.0, free to self-host.
 
 ## Docs
 
@@ -20,4 +20,4 @@ Kravn sits between AI clients (Claude, ChatGPT, Gemini, your own agents) and the
 ## Optional
 
 - [Source on GitHub](https://github.com/kravn-ai/kravn-mcp): The Kravn source repository.
-- [License (BSL 1.1)](https://github.com/kravn-ai/kravn-mcp/blob/main/LICENSE): Business Source License 1.1, converting to Apache 2.0.
+- [License (Apache 2.0)](https://github.com/kravn-ai/kravn-mcp/blob/main/LICENSE): Apache License 2.0.

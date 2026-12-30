@@ -27,6 +27,7 @@ interface ToolChange {
   approvedAt: string;
   approvedDesc: string;
   pendingDesc: string | null;
+  pendingHash: string | null;
   updatedAt: string;
 }
 interface UsageRow {
@@ -96,10 +97,13 @@ async function approveChange(c: ToolChange) {
   if (!window.confirm(t('governanceView.reapproveConfirm', { tool: c.toolName }))) return;
   busy.value = c.id;
   try {
-    await api.post(`/api/tool-changes/${encodeURIComponent(c.id)}/approve`);
+    await api.post(`/api/tool-changes/${encodeURIComponent(c.id)}/approve`, {
+      pendingHash: c.pendingHash ?? undefined, // approve what was shown, not what arrived later
+    });
     await loadChanges();
   } catch (e) {
     error.value = e instanceof ApiError ? e.message : t('governanceView.errApproveChange');
+    await loadChanges();
   } finally {
     busy.value = '';
   }

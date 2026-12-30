@@ -5,6 +5,9 @@ Kravn encrypts secrets at rest (plugin credentials, SSO/LLM configuration, upstr
 **KMS/HSM** via envelope encryption — for regulated deployments that must keep key custody in their own
 key manager.
 
+In the code (`crates/kravn-gateway/src/`): `crypto.rs` encrypts and decrypts (`Encryptor`), `crypto/kms.rs` talks to
+Vault and Azure, `config/kms.rs` reads `KRAVN_KMS_*`, and `config/secret.rs` resolves the bootstrap secret.
+
 ## Modes
 
 Selected by `KRAVN_KMS_PROVIDER`:
@@ -15,13 +18,17 @@ Selected by `KRAVN_KMS_PROVIDER`:
 | `vault` | HashiCorp Vault **Transit** wraps/unwraps the Data Encryption Key (DEK) | `enc:v2:…` | Vault-based orgs; HSM-backed with a Vault HSM seal / Managed Keys |
 | `azure` | **Azure Key Vault** `wrapKey`/`unwrapKey` (RSA-OAEP-256) | `enc:v2:…` | Azure/Entra orgs; HSM-backed with Managed HSM |
 
+`KRAVN_SECRET` needs **at least 16 characters**. A shorter one is ignored without a warning and `secret.key` in
+`KRAVN_DATA_DIR` is used instead (created if missing, readable only by its owner). Any other value of
+`KRAVN_KMS_PROVIDER` stops the start.
+
 ## How it works (envelope encryption)
 
 Kravn never holds your master key. In KMS mode:
 
 1. On first boot Kravn generates a random 256-bit **DEK**, asks the KMS to **wrap** (encrypt) it with your
    **KEK** (which never leaves the KMS/HSM), and stores **only the wrapped DEK** in the `app_keyring` table.
-2. On every boot it **unwraps** the DEK once (a single KMS call), holds it in memory, and uses it to
+2. On every boot it **unwraps** the DEK once (one unwrap call; Azure needs a token request first), holds it in memory, and uses it to
    encrypt/decrypt secrets locally (fast AES-GCM — no KMS call per secret).
 3. Your KMS logs every unwrap (key-usage audit), you hold custody of the KEK, and you can rotate or revoke
    it in the KMS.
@@ -67,7 +74,8 @@ Crypto User* role, or an access policy granting wrapKey/unwrapKey). Use an **RSA
 
 - **The KMS endpoint is trusted infrastructure config** (like `DATABASE_URL`): it comes only from the
   environment, never from a user/request, so it is not subject to the SSRF allowlist (an internal Vault
-  address is legitimate). Calls are still bounded (no redirects, 10s timeout, capped response).
+  address is legitimate). Cloud metadata addresses stay blocked. Calls are still bounded (no redirects, 10s
+  timeout, response capped at 100 KB).
 - **Fail-closed:** if a KMS is configured but unreachable/misconfigured at boot, the gateway **fails to
   start** rather than silently falling back to unencrypted or a different key.
 - **Do not change providers in place.** The keyring records which KMS wrapped the DEK; pointing
@@ -75,7 +83,8 @@ Crypto User* role, or an access policy granting wrapKey/unwrapKey). Use an **RSA
   Switching KMS requires a deliberate re-key migration.
 - **Do not remove a KMS after adopting it.** Once secrets are written as `enc:v2:`, decryption needs the
   DEK. If you set `KRAVN_KMS_PROVIDER=none` again, those secrets can't be read: decryption **fails loudly**
-  (it never returns the ciphertext as if it were the value). Re-point the KMS to recover.
+  (it never returns the ciphertext as if it were the value). A plugin whose secret cannot be read gets it empty,
+  and the cause is in the log. Re-point the KMS to recover.
 - **Multi-replica:** the first replica to boot provisions the keyring; the others read and unwrap the same
   DEK, so all replicas converge on one key.
 
@@ -84,4 +93,5 @@ Crypto User* role, or an access policy granting wrapKey/unwrapKey). Use an **RSA
 - **KEK rotation** in the KMS is supported by the KMS itself; a Kravn-side **re-key/re-encrypt** command
   (bulk upgrade `enc:v1:` → `enc:v2:`, and DEK rotation) is planned.
 - **JWT signing** still uses the bootstrap secret; splitting the signing key out to the KMS is planned.
-- **AWS KMS / GCP KMS** are not yet shipped but slot into the same `KmsProvider` interface.
+- **AWS KMS / GCP KMS** are not yet shipped but would be new variants of `Kms` (`config/kms.rs`) handled in
+  `crypto/kms.rs`.

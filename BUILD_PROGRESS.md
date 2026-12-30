@@ -1163,3 +1163,32 @@ attachment image/vision · object-storage for attachment bytes (currently base64
 Outlook send attachments >3 MB via draft + upload-session (Gmail already ≤25 MB inline) ·
 multi-instance phase 3: migrate seeded singleton natives to normal instances + clear the redundant
 `plugins.config` fallback + same-endpoint tool-name collision handling.
+
+## Port a Rust
+
+El gateway pasó de TypeScript (`apps/gateway`) a Rust (`crates/kravn-gateway`), con las 164 rutas. El TypeScript y las
+comparaciones (`parity/`) se borraron cuando los dos contestaron igual a 2.668 pedidos sobre SQLite y PostgreSQL. Están en
+el historial de git, hasta el commit anterior al que los borra.
+
+Los 17 conectores están en `kravn-connectors`, un paquete de [kravn-core](https://github.com/kravn-ai/kravn-core) que
+también pueden usar Kravn Local y Kravn Code. `crates/Cargo.toml` dice qué commit usa el gateway.
+
+| Parte | Estado |
+|---|---|
+| Sondas, headers de seguridad, CORS, lectura de cuerpos, errores, panel del operador | hecho |
+| Entorno, secreto, contraseñas, cifrado de credenciales, tokens de sesión | hecho |
+| Base: esquema completo (42 tablas) en SQLite y PostgreSQL | hecho |
+| Contratos: validador con los mismos resultados y mensajes que zod | hecho; cada parte suma los suyos |
+| Alta inicial, ingreso, registro, sesiones, límite de intentos, `/api/bootstrap`, `/api/settings` | hecho |
+| Usuarios, equipos y su acceso a endpoints, auditoría automática de cambios y su envío a un SIEM, registros de actividad | hecho |
+| Conexiones salientes protegidas (`outbound.rs`) | hecho |
+| Métricas (`/metrics`) | hecho |
+| SSO: OIDC, SAML y SCIM | hecho |
+| Servidores MCP, registro de herramientas, endpoints MCP, OAuth de MCP | hecho |
+| Integraciones (plugins), pipeline e intérprete de código | hecho |
+| Modelos, chat, agentes, automatizaciones, A2A | hecho |
+| Estado compartido en Redis, clave en un KMS, OpenTelemetry | hecho |
+| Imagen, chart, CI, documentación | hecho |
+| MySQL/MariaDB y SQL Server | sin decidir; pedirlos corta el arranque |
+
+**Distinto del TS a propósito:** la lista completa está en [`crates/DIFFERENCES.md`](crates/DIFFERENCES.md).
