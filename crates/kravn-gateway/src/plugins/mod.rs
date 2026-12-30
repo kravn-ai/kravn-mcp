@@ -3,6 +3,7 @@
 pub mod api;
 pub mod cache;
 mod config;
+pub mod engine;
 pub mod hooks;
 pub mod js;
 pub mod manager;
