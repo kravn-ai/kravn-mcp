@@ -1181,36 +1181,12 @@ hasta el corte, que es cuando una instalación nueva pueda hacer exactamente lo 
 | Alta inicial, ingreso, registro, sesiones, límite de intentos, `/api/bootstrap`, `/api/settings` | hecho |
 | Usuarios, equipos y su acceso a endpoints, auditoría automática de cambios y su envío a un SIEM, registros de actividad | hecho |
 | Conexiones salientes protegidas (`outbound.rs`) | hecho |
-| Métricas (`/metrics`) | falta |
-| SSO: OIDC, SAML y SCIM | falta |
-| Servidores MCP, registro de herramientas, endpoints MCP, OAuth de MCP | falta |
-| Integraciones (plugins) y pipeline | falta |
+| Métricas (`/metrics`) | hecho |
+| SSO: OIDC, SAML y SCIM | hecho |
+| Servidores MCP, registro de herramientas, endpoints MCP, OAuth de MCP | hecho |
+| Integraciones (plugins) y pipeline | hecho, menos el intérprete de código |
 | Modelos, chat, agentes, automatizaciones, A2A | falta |
 | Estado compartido en Redis, clave en un KMS, OpenTelemetry | falta; pedirlos corta el arranque |
 | MySQL/MariaDB y SQL Server | sin decidir; pedirlos corta el arranque |
 
-**Distinto del TS a propósito**
-
-- El esquema se crea de una vez, en su estado final. No repite las migraciones Knex, pero abre una base que dejó el TS.
-- Dos altas iniciales a la vez crean un solo dueño. En el TS podían crear dos.
-- Si la base falla al anotar o cerrar una sesión, el pedido falla. El TS seguía como si hubiera salido bien.
-- Las contraseñas se calculan de a una por núcleo, y el límite de intentos se vuelve a mirar al llegar el turno.
-- Una configuración de SSO guardada que no se entiende es un error. El TS seguía con una vacía, y perdía la lista de
-  correos reservados para los administradores.
-- Un administrador deshabilitado no cuenta como "otro administrador": no se puede degradar ni borrar al último que puede
-  entrar. El TS lo permitía.
-- Si las herramientas elegidas para un equipo no son del endpoint, es un error. El TS le daba acceso a todas.
-- Borrar una cuenta también la saca de sus equipos, y una cuenta deshabilitada no abre los registros en vivo.
-- Una contraseña nueva cierra las sesiones abiertas y los permisos dados por OAuth. En el TS seguían valiendo.
-- El acceso de un equipo a un endpoint y su límite de herramientas cambian juntos o no cambian, y dos cambios a la vez
-  no se pisan. En el TS una falla o una carrera podían devolverle acceso a quien se lo quitaban.
-- La auditoría no guarda el cuerpo de un pedido que no sea un objeto JSON (podía llevar contraseñas en claro) ni el de
-  uno sin permiso. Si el detalle no entra, saca los campos más grandes y lo marca con `truncated`, en vez de cortar los
-  últimos. Las direcciones se anotan decodificadas.
-- Quien mira los registros en vivo los pierde a los 30 segundos de perder el permiso.
-- Al conectar se prueban todas las direcciones permitidas de un nombre, no solo la primera, y cada redirección se
-  revisa también si apunta a una IP escrita.
-- Al apagar, los registros en vivo se cortan enseguida.
-- Cada pedido deja una línea de log, no dos, y las sondas ninguna.
-- `favicon.ico` sale como `image/x-icon`, y los archivos del panel no llevan `ETag` (sí `Last-Modified`).
-
+**Distinto del TS a propósito:** la lista completa está en [`crates/DIFFERENCES.md`](crates/DIFFERENCES.md).
