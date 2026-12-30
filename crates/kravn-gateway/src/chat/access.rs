@@ -5,10 +5,11 @@
 
 use crate::auth::AuthUser;
 use crate::db::agents::Agent;
-use crate::db::{catalog, endpoints, Store};
+use crate::db::{catalog, endpoints, servers, Store};
 use crate::mcp::access;
 use anyhow::Result;
-use std::collections::HashSet;
+use serde::Serialize;
+use std::collections::{HashMap, HashSet};
 
 pub fn can_use_agent(agent: &Agent, user: &AuthUser) -> bool {
     agent.enabled
@@ -17,26 +18,60 @@ pub fn can_use_agent(agent: &Agent, user: &AuthUser) -> bool {
             || agent.allowed_teams.iter().any(|t| user.teams.contains(t)))
 }
 
-/// Las herramientas a las que alguien llega hoy por algún endpoint. Todo lo que se elija para un proyecto, un agente o
-/// una automatización se filtra con esto: elegir una herramienta nunca da permiso para usarla.
-pub async fn usable_tools(db: &Store, user: &AuthUser) -> Result<HashSet<String>> {
+/// Una herramienta a la que alguien llega, y el primer endpoint por el que llega.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Available {
+    pub id: String,
+    pub name: String,
+    pub description: String,
+    pub server_id: String,
+    pub server_name: String,
+    pub endpoint_slug: String,
+    pub endpoint_name: String,
+}
+
+/// Las herramientas a las que alguien llega hoy por algún endpoint, para elegir entre ellas.
+pub async fn available_tools(db: &Store, user: &AuthUser) -> Result<Vec<Available>> {
     let tools = catalog::tools(db).await?;
-    let enabled: HashSet<String> = tools
+    let tools: HashMap<_, _> = tools
         .into_iter()
         .filter(|t| t.enabled)
-        .map(|t| t.id)
+        .map(|t| (t.id.clone(), t))
         .collect();
-    let mut out = HashSet::new();
+    let servers = servers::list(db).await?;
+    let servers: HashMap<_, _> = servers.into_iter().map(|s| (s.id, s.name)).collect();
+    let mut seen = HashSet::new();
+    let mut out = Vec::new();
     for endpoint in endpoints::list(db).await? {
         if !endpoint.enabled || !access::can_use(&endpoint, user) {
             continue;
         }
         let limit = access::allowed_tools(db, &endpoint, user).await?;
-        out.extend(endpoint.tool_ids.into_iter().filter(|id| {
-            enabled.contains(id) && limit.as_ref().is_none_or(|limit| limit.contains(id))
-        }));
+        for id in &endpoint.tool_ids {
+            let Some(tool) = tools.get(id) else { continue };
+            if limit.as_ref().is_some_and(|limit| !limit.contains(id)) || !seen.insert(id.clone()) {
+                continue;
+            }
+            out.push(Available {
+                id: id.clone(),
+                name: tool.name.clone(),
+                description: tool.description.clone(),
+                server_id: tool.server_id.clone(),
+                server_name: servers.get(&tool.server_id).cloned().unwrap_or_default(),
+                endpoint_slug: endpoint.slug.clone(),
+                endpoint_name: endpoint.name.clone(),
+            });
+        }
     }
     Ok(out)
+}
+
+/// Sus identificadores. Todo lo que se elija para un proyecto, un agente o una automatización se filtra con esto:
+/// elegir una herramienta nunca da permiso para usarla.
+pub async fn usable_tools(db: &Store, user: &AuthUser) -> Result<HashSet<String>> {
+    let tools = available_tools(db, user).await?;
+    Ok(tools.into_iter().map(|t| t.id).collect())
 }
 
 #[cfg(test)]

@@ -1,6 +1,8 @@
 //! Las automatizaciones: cuándo le toca correr a cada una. Espejo de `computeNextRun`.
 
 mod cron;
+pub mod rules;
+pub mod runner;
 
 use jiff::civil::DateTime;
 use jiff::tz::{TimeZone, TimeZoneDatabase};

@@ -24,6 +24,19 @@ pub enum Kind {
     Other,
 }
 
+impl Kind {
+    /// Como se guarda.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Pdf => "pdf",
+            Self::Document => "document",
+            Self::Spreadsheet => "spreadsheet",
+            Self::Text => "text",
+            Self::Other => "other",
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Extracted {
     pub kind: Kind,
@@ -60,7 +73,8 @@ pub fn read(name: &str, mime: &str, file: &[u8]) -> Result<Extracted> {
     })
 }
 
-fn kind_of(name: &str, mime: &str) -> Kind {
+/// Qué es un archivo, por su nombre y su tipo.
+pub fn kind_of(name: &str, mime: &str) -> Kind {
     let mime = mime.to_lowercase();
     let extension = name.rsplit_once('.').map(|(_, e)| e.to_lowercase());
     let extension = extension.unwrap_or_default();
