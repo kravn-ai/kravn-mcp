@@ -6,9 +6,10 @@
 use super::tools::{gather, Toolbox};
 use super::{context, tools::Entry};
 use crate::auth::AuthUser;
+use crate::contracts::chat::UpdateConversation;
 use crate::contracts::llm::ProviderType;
 use crate::db::attachments::{self, NewAttachment};
-use crate::db::conversations::{self, Changes, Conversation, Message as Stored};
+use crate::db::conversations::{self, Conversation, Message as Stored};
 use crate::db::llm::{self as providers, Provider};
 use crate::llm::{Message, Prompt, Said, Tool};
 use crate::mcp::registry::describe;
@@ -181,9 +182,9 @@ async fn keep_question(
     }
     // La primera pregunta le da nombre al chat. Las automatizaciones ya le pusieron el suyo.
     if first && !turn.automated {
-        let changes = Changes {
+        let changes = UpdateConversation {
             title: Some(turn.content.chars().take(60).collect()),
-            ..Changes::default()
+            ..UpdateConversation::default()
         };
         return conversations::update(db, &user.id, &chat.id, changes).await;
     }
@@ -353,7 +354,7 @@ impl Talk<'_> {
                 name: &file.name,
                 mime: mime.unwrap_or("application/octet-stream"),
                 size: bytes.len() as i64,
-                kind: kind_of(&file.name, "").name(),
+                kind: kind_of(&file.name, "").as_str(),
                 text: "",
                 b64: &file.b64,
             };

@@ -79,6 +79,7 @@ pub fn app(services: App) -> Router {
     }
     if role.serves_chat() {
         routes = routes
+            .merge(routes::chat::routes())
             .merge(routes::turns::routes())
             .merge(routes::hooks::routes());
     }

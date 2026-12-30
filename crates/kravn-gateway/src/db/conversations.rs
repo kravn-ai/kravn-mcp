@@ -3,6 +3,7 @@
 //! Cada consulta lleva al dueño: una conversación nunca se comparte.
 
 use super::{now, Change, Param, Row, Store};
+use crate::contracts::chat::UpdateConversation;
 use crate::crypto::new_id;
 use crate::params;
 use anyhow::{Context, Result};
@@ -56,17 +57,6 @@ pub struct NewConversation {
     pub automation_id: Option<String>,
     /// Las herramientas a las que se limita. Se copian de la automatización que la abre.
     pub tool_ids: Vec<String>,
-}
-
-#[derive(Default)]
-pub struct Changes {
-    pub title: Option<String>,
-    pub tags: Option<Vec<String>>,
-    /// `Some(None)` la saca de su proyecto.
-    pub project_id: Option<Option<String>>,
-    pub pinned: Option<bool>,
-    pub archived: Option<bool>,
-    pub web_search: Option<bool>,
 }
 
 fn from_row(row: &Row) -> Result<Conversation> {
@@ -172,7 +162,12 @@ pub async fn adopt(db: &Store, user_id: &str, id: &str) -> Result<()> {
     Ok(())
 }
 
-pub async fn update(db: &Store, user_id: &str, id: &str, changes: Changes) -> Result<()> {
+pub async fn update(
+    db: &Store,
+    user_id: &str,
+    id: &str,
+    changes: UpdateConversation,
+) -> Result<()> {
     let mut columns: Vec<(&'static str, Param)> = Vec::new();
     if let Some(title) = changes.title {
         columns.push(("title", title.into()));
@@ -364,10 +359,10 @@ mod tests {
                 .await
                 .unwrap()
                 .is_empty());
-            let changes = Changes {
+            let changes = UpdateConversation {
                 title: Some("Robado".into()),
                 archived: Some(true),
-                ..Changes::default()
+                ..UpdateConversation::default()
             };
             update(&db, "beto", &id, changes).await.unwrap();
             touch(&db, "beto", &id).await.unwrap();
@@ -398,10 +393,10 @@ mod tests {
                 titled(&db, "ana", "3").await,
             ];
             let before = by_id(&db, "ana", &one).await.unwrap().unwrap().updated_at;
-            let flags = |pinned, archived| Changes {
+            let flags = |pinned, archived| UpdateConversation {
                 pinned,
                 archived,
-                ..Changes::default()
+                ..UpdateConversation::default()
             };
             update(&db, "ana", &one, flags(Some(true), None))
                 .await
@@ -443,9 +438,9 @@ mod tests {
         for db in stores().await {
             let id = titled(&db, "ana", "1").await;
             let tags = ["Ventas", "ventas", "Ñu", "ñu"].map(str::to_owned);
-            let changes = Changes {
+            let changes = UpdateConversation {
                 tags: Some(tags.into()),
-                ..Changes::default()
+                ..UpdateConversation::default()
             };
             update(&db, "ana", &id, changes).await.unwrap();
             let read = |db: Store, id: String| async move {
