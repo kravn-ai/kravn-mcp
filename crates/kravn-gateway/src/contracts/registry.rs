@@ -248,7 +248,7 @@ pub static UPDATE_CHAIN: LazyLock<Schema> = LazyLock::new(|| {
 
 pub static TRACE: LazyLock<Schema> = LazyLock::new(|| {
     object([
-        ("payload", unknown()),
+        ("payload", unknown().optional()),
         ("server", string().max(128).optional()),
         ("tool", string().max(128).optional()),
     ])

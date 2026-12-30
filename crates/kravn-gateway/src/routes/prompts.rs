@@ -41,7 +41,7 @@ async fn check(db: &Store, new: &Fields, own: Option<&str>) -> Result<(), ApiErr
         }
     }
     if let Some(template) = &new.template {
-        let compiled = render(template, &Map::new());
+        let compiled = render(template, &Map::new()).await;
         compiled.map_err(|e| ApiError::bad_request("invalid_template", e.to_string()))?;
     }
     Ok(())
@@ -56,7 +56,7 @@ async fn list(State(app): State<App>, session: Session) -> Result<Json<Value>, A
 async fn preview(session: Session, body: Payload) -> Result<Json<Value>, ApiError> {
     session.require("registry.read")?;
     let request: Preview = body.parse(&PREVIEW)?;
-    let rendered = render(&request.template, &request.values);
+    let rendered = render(&request.template, &request.values).await;
     let rendered = rendered.map_err(|e| ApiError::bad_request("render_error", e.to_string()))?;
     Ok(Json(json!({ "rendered": rendered })))
 }

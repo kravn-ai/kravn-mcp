@@ -71,12 +71,46 @@ const cases = {
     { adminEmails: Array(51).fill('a@b.co') }, { adminEmails: 'a@b.co' },
   ],
   importSamlMetadata: [...bad, {}, { url: 1, xml: null }, { url: 'x', otro: 1 }, { xml: '<a/>' }],
+  createServer: [
+    ...bad, {}, { name: 'a', transport: 'stdio' }, { name: 'a', transport: 'stdio', command: 'x', otro: 1 },
+    { name: 'a', transport: 'sse' }, { name: 'a', transport: 'streamable-http', url: 'no-es-url' },
+    { name: 'a', transport: 'plugin' }, { name: 'a', transport: 'a2a', url: 'http://x', authType: 'oauth' },
+    { name: '', transport: 'http', url: 5, command: null, args: 'x', env: [], headers: { a: 1 }, authType: 'x', enabled: 1 },
+    { name: long(121), transport: 'sse', url: long(2049), description: long(2001), command: long(2001), authValue: long(8193) },
+    { name: 'a', transport: 'sse', url: 'x', args: [long(2001), 1], env: { A: long(8193), B: 'b' }, tlsCa: long(65537), tlsClientCert: 1, tlsClientKey: null },
+    { name: 'a', transport: 'stdio', command: 'x', args: Array(101).fill('a') },
+  ],
+  updateServer: [
+    ...bad, {}, { name: '' }, { transport: 'x', authType: 'y' }, { url: '', command: '', args: [], env: {}, headers: {}, enabled: false },
+    { env: { B: '1', A: '2' }, headers: { a: null }, tlsCa: '', tlsClientKey: 3 },
+  ],
+  createEndpoint: [
+    ...bad, {}, { name: 'a' }, { name: '', access: 'todos', allowedRoles: ['root', 'admin'], toolIds: [1], enabled: 'x' },
+    { name: 'a', description: 'd', toolIds: ['t'], resourceIds: ['r'], promptIds: ['p'], access: 'restricted', allowedRoles: ['admin'], allowedTeams: ['x'], enabled: false },
+    { name: long(121), description: long(2001), promptIds: 'x', allowedTeams: null },
+  ],
+  updateEndpoint: [...bad, {}, { name: '' }, { access: 'public', toolIds: [] }, { access: null, allowedRoles: ['x'] }],
+  createPrompt: [
+    ...bad, {}, { name: 'a', template: '' }, { name: 'a', template: 't' },
+    { name: 'a', template: 't', arguments: [{ name: 'x' }, { name: '', required: 'si', description: 3 }, 'y'], role: 'robot' },
+    { name: 'a', template: 't', arguments: [{ name: long(61) }, { name: 'x', extra: 1, required: true }], role: 'system', enabled: false },
+  ],
+  updatePrompt: [...bad, {}, { template: '' }, { arguments: [{ name: 'x' }], role: 'assistant' }, { arguments: null }],
+  previewPrompt: [...bad, {}, { template: 't', values: { a: 1, b: null } }, { template: 1, values: [] }],
+  updatePlugin: [...bad, {}, { enabled: 'si', config: [] }, { enabled: true, config: { b: 1, a: { c: null } } }],
+  importPlugin: [...bad, {}, { id: 'a', source: '' }, { id: 'Con Espacio', source: 'x' }, { id: 'mi-plugin', source: 'x', otro: 1 }, { id: long(65), source: 1 }, { id: '-a', source: 'x' }],
+  updateChain: [...bad, {}, { steps: [] }, { steps: [{ pluginId: 'a', enabled: true, x: 1 }] }, { steps: [{ pluginId: '', enabled: 1 }, {}] }],
+  trace: [...bad, {}, { payload: null }, { payload: { a: 1 }, server: 'a', tool: 'b' }, { server: long(129), tool: 3 }],
 };
 const schemas = {
   setup: c.setupRequestSchema, login: c.loginRequestSchema, register: c.registerRequestSchema, settings: c.appSettingsSchema,
   createUser: c.createUserSchema, updateUser: c.updateUserSchema, createTeam: c.createTeamSchema,
   updateTeam: c.updateTeamSchema, addMember: c.addTeamMemberSchema, teamAccess: c.setTeamServerAccessSchema,
   updateAuthConfig: c.updateAuthConfigSchema, importSamlMetadata: c.importSamlMetadataSchema,
+  createServer: c.createServerSchema, updateServer: c.updateServerSchema, createEndpoint: c.upsertMcpEndpointSchema,
+  updateEndpoint: c.upsertMcpEndpointSchema.partial(), createPrompt: c.upsertLocalPromptSchema,
+  updatePrompt: c.upsertLocalPromptSchema.partial(), previewPrompt: c.previewLocalPromptSchema,
+  updatePlugin: c.updatePluginSchema, importPlugin: c.importPluginSchema, updateChain: c.updatePipelineSchema, trace: c.pipelineTraceSchema,
   merge: { safeParse: (patch) => {
     try { return { success: true, data: c.mergeSettings(c.defaultSettings(), patch) }; }
     catch (error) { return { success: false, error }; }

@@ -34,8 +34,6 @@ jpeg-encoder = "0.7"
 jsonwebtoken = "9"
 memory-stats = "1"
 mime_guess = "2"
-minijinja = { version = "2", default-features = false, features = ["adjacent_loop_items", "builtins", "debug", "fuel", "macros", "multi_template", "serde", "std_collections"] }
-minijinja-contrib = { version = "2", default-features = false, features = ["wordcount", "wordwrap"] }
 percent-encoding = "2"
 quick-xml = "0.42"
 rand = "0.9"
