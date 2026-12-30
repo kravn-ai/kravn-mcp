@@ -1,0 +1,4238 @@
+{
+ "now": 1767225600,
+ "cases": [
+  {
+   "name": "sin configurar",
+   "config": {
+    "baseUrl": "https://a.com"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "testmo_list_projects",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Testmo is not configured. Set the Site URL (e.g. https://your-team.testmo.net) and an API token (Testmo → your profile → API tokens)."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "sitio http://a.com",
+   "config": {
+    "baseUrl": "http://a.com",
+    "apiToken": " ficha "
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "testmo_list_projects",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Site URL must use https."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "sitio https://localhost",
+   "config": {
+    "baseUrl": "https://localhost",
+    "apiToken": " ficha "
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "testmo_list_projects",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Site URL host is not allowed."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "sitio https://127.0.0.1",
+   "config": {
+    "baseUrl": "https://127.0.0.1",
+    "apiToken": " ficha "
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "testmo_list_projects",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Site URL host is not allowed."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "sitio https://[::1]",
+   "config": {
+    "baseUrl": "https://[::1]",
+    "apiToken": " ficha "
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "testmo_list_projects",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Site URL host is not allowed (use a hostname, not an IPv6 literal)."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "sitio nada",
+   "config": {
+    "baseUrl": "nada",
+    "apiToken": " ficha "
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "testmo_list_projects",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Invalid site URL. Use your Testmo site, e.g. https://your-team.testmo.net"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "herramienta desconocida",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha "
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "nada",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Unknown tool: nada"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "proyectos",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://equipo.testmo.net/api/v1/projects?page=1&per_page=50",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJwYWdlIjoxLCJwcmV2X3BhZ2UiOm51bGwsIm5leHRfcGFnZSI6MiwibGFzdF9wYWdlIjo0LCJwZXJfcGFnZSI6NTAsInRvdGFsIjo0MSwicmVzdWx0IjpbeyJpZCI6NSwibmFtZSI6IlVubyIsImtleSI6IksiLCJtaWxlc3RvbmVfaWQiOjMsImlzX2NvbXBsZXRlZCI6ZmFsc2UsImNyZWF0ZWRfYXQiOiIyMDI2LTAxLTAxIiwiY2xvc2VkX2F0IjpudWxsLCJzdGFydGVkX2F0IjoiIiwiZHVlX2F0IjoiMjAyNi0wMi0wMSIsImZvbGRlcl9pZCI6MCwic3RhdGVfaWQiOjQsInN0YXR1c19pZCI6MSwidGVtcGxhdGVfaWQiOjIsImhhc19hdXRvbWF0aW9uIjp0cnVlLCJwYXJlbnRfaWQiOjksInNvdXJjZV9pZCI6OCwiZW1haWwiOiJhQGIuYyIsImlzX2FjdGl2ZSI6dHJ1ZSwiaXNfYWRtaW4iOmZhbHNlfSx7ImlkIjo2LCJ0aXRsZSI6InR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHQiLCJrZXkiOiJra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2trIn0seyJzdWJqZWN0IjoiVGVtYSJ9LHt9XX0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_list_projects",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Projects  (page 1/4 · 41 total):\n\n• 5  Uno  [key=K is_completed=false created_at=2026-01-01]\n• 6  tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt…  [key=kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk…]\n• ?  Tema\n• ?  (unnamed)"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "proyectos, otra página",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://equipo.testmo.net/api/v1/projects?page=3&per_page=100",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJwYWdlIjozLCJwcmV2X3BhZ2UiOm51bGwsIm5leHRfcGFnZSI6MiwibGFzdF9wYWdlIjpudWxsLCJwZXJfcGFnZSI6NTAsInRvdGFsIjpudWxsLCJyZXN1bHQiOlt7ImlkIjo1LCJuYW1lIjoiVW5vIiwia2V5IjoiSyIsIm1pbGVzdG9uZV9pZCI6MywiaXNfY29tcGxldGVkIjpmYWxzZSwiY3JlYXRlZF9hdCI6IjIwMjYtMDEtMDEiLCJjbG9zZWRfYXQiOm51bGwsInN0YXJ0ZWRfYXQiOiIiLCJkdWVfYXQiOiIyMDI2LTAyLTAxIiwiZm9sZGVyX2lkIjowLCJzdGF0ZV9pZCI6NCwic3RhdHVzX2lkIjoxLCJ0ZW1wbGF0ZV9pZCI6MiwiaGFzX2F1dG9tYXRpb24iOnRydWUsInBhcmVudF9pZCI6OSwic291cmNlX2lkIjo4LCJlbWFpbCI6ImFAYi5jIiwiaXNfYWN0aXZlIjp0cnVlLCJpc19hZG1pbiI6ZmFsc2V9XX0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_list_projects",
+     "args": {
+      "page": "3.7",
+      "perPage": 1000
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Projects  (page 3):\n\n• 5  Uno  [key=K is_completed=false created_at=2026-01-01]"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "proyectos, página mal escrita",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://equipo.testmo.net/api/v1/projects?page=1&per_page=50",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "W3siaWQiOjUsIm5hbWUiOiJVbm8iLCJrZXkiOiJLIiwibWlsZXN0b25lX2lkIjozLCJpc19jb21wbGV0ZWQiOmZhbHNlLCJjcmVhdGVkX2F0IjoiMjAyNi0wMS0wMSIsImNsb3NlZF9hdCI6bnVsbCwic3RhcnRlZF9hdCI6IiIsImR1ZV9hdCI6IjIwMjYtMDItMDEiLCJmb2xkZXJfaWQiOjAsInN0YXRlX2lkIjo0LCJzdGF0dXNfaWQiOjEsInRlbXBsYXRlX2lkIjoyLCJoYXNfYXV0b21hdGlvbiI6dHJ1ZSwicGFyZW50X2lkIjo5LCJzb3VyY2VfaWQiOjgsImVtYWlsIjoiYUBiLmMiLCJpc19hY3RpdmUiOnRydWUsImlzX2FkbWluIjpmYWxzZX1d"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_list_projects",
+     "args": {
+      "page": 0,
+      "perPage": "x"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Projects:\n\n• 5  Uno  [key=K is_completed=false created_at=2026-01-01]"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "proyectos, muchos",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://equipo.testmo.net/api/v1/projects?page=1&per_page=50",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJ0b3RhbCI6MjUwLCJyZXN1bHQiOlt7ImlkIjowLCJuYW1lIjoiUDAifSx7ImlkIjoxLCJuYW1lIjoiUDEifSx7ImlkIjoyLCJuYW1lIjoiUDIifSx7ImlkIjozLCJuYW1lIjoiUDMifSx7ImlkIjo0LCJuYW1lIjoiUDQifSx7ImlkIjo1LCJuYW1lIjoiUDUifSx7ImlkIjo2LCJuYW1lIjoiUDYifSx7ImlkIjo3LCJuYW1lIjoiUDcifSx7ImlkIjo4LCJuYW1lIjoiUDgifSx7ImlkIjo5LCJuYW1lIjoiUDkifSx7ImlkIjoxMCwibmFtZSI6IlAxMCJ9LHsiaWQiOjExLCJuYW1lIjoiUDExIn0seyJpZCI6MTIsIm5hbWUiOiJQMTIifSx7ImlkIjoxMywibmFtZSI6IlAxMyJ9LHsiaWQiOjE0LCJuYW1lIjoiUDE0In0seyJpZCI6MTUsIm5hbWUiOiJQMTUifSx7ImlkIjoxNiwibmFtZSI6IlAxNiJ9LHsiaWQiOjE3LCJuYW1lIjoiUDE3In0seyJpZCI6MTgsIm5hbWUiOiJQMTgifSx7ImlkIjoxOSwibmFtZSI6IlAxOSJ9LHsiaWQiOjIwLCJuYW1lIjoiUDIwIn0seyJpZCI6MjEsIm5hbWUiOiJQMjEifSx7ImlkIjoyMiwibmFtZSI6IlAyMiJ9LHsiaWQiOjIzLCJuYW1lIjoiUDIzIn0seyJpZCI6MjQsIm5hbWUiOiJQMjQifSx7ImlkIjoyNSwibmFtZSI6IlAyNSJ9LHsiaWQiOjI2LCJuYW1lIjoiUDI2In0seyJpZCI6MjcsIm5hbWUiOiJQMjcifSx7ImlkIjoyOCwibmFtZSI6IlAyOCJ9LHsiaWQiOjI5LCJuYW1lIjoiUDI5In0seyJpZCI6MzAsIm5hbWUiOiJQMzAifSx7ImlkIjozMSwibmFtZSI6IlAzMSJ9LHsiaWQiOjMyLCJuYW1lIjoiUDMyIn0seyJpZCI6MzMsIm5hbWUiOiJQMzMifSx7ImlkIjozNCwibmFtZSI6IlAzNCJ9LHsiaWQiOjM1LCJuYW1lIjoiUDM1In0seyJpZCI6MzYsIm5hbWUiOiJQMzYifSx7ImlkIjozNywibmFtZSI6IlAzNyJ9LHsiaWQiOjM4LCJuYW1lIjoiUDM4In0seyJpZCI6MzksIm5hbWUiOiJQMzkifSx7ImlkIjo0MCwibmFtZSI6IlA0MCJ9LHsiaWQiOjQxLCJuYW1lIjoiUDQxIn0seyJpZCI6NDIsIm5hbWUiOiJQNDIifSx7ImlkIjo0MywibmFtZSI6IlA0MyJ9LHsiaWQiOjQ0LCJuYW1lIjoiUDQ0In0seyJpZCI6NDUsIm5hbWUiOiJQNDUifSx7ImlkIjo0NiwibmFtZSI6IlA0NiJ9LHsiaWQiOjQ3LCJuYW1lIjoiUDQ3In0seyJpZCI6NDgsIm5hbWUiOiJQNDgifSx7ImlkIjo0OSwibmFtZSI6IlA0OSJ9LHsiaWQiOjUwLCJuYW1lIjoiUDUwIn0seyJpZCI6NTEsIm5hbWUiOiJQNTEifSx7ImlkIjo1MiwibmFtZSI6IlA1MiJ9LHsiaWQiOjUzLCJuYW1lIjoiUDUzIn0seyJpZCI6NTQsIm5hbWUiOiJQNTQifSx7ImlkIjo1NSwibmFtZSI6IlA1NSJ9LHsiaWQiOjU2LCJuYW1lIjoiUDU2In0seyJpZCI6NTcsIm5hbWUiOiJQNTcifSx7ImlkIjo1OCwibmFtZSI6IlA1OCJ9LHsiaWQiOjU5LCJuYW1lIjoiUDU5In0seyJpZCI6NjAsIm5hbWUiOiJQNjAifSx7ImlkIjo2MSwibmFtZSI6IlA2MSJ9LHsiaWQiOjYyLCJuYW1lIjoiUDYyIn0seyJpZCI6NjMsIm5hbWUiOiJQNjMifSx7ImlkIjo2NCwibmFtZSI6IlA2NCJ9LHsiaWQiOjY1LCJuYW1lIjoiUDY1In0seyJpZCI6NjYsIm5hbWUiOiJQNjYifSx7ImlkIjo2NywibmFtZSI6IlA2NyJ9LHsiaWQiOjY4LCJuYW1lIjoiUDY4In0seyJpZCI6NjksIm5hbWUiOiJQNjkifSx7ImlkIjo3MCwibmFtZSI6IlA3MCJ9LHsiaWQiOjcxLCJuYW1lIjoiUDcxIn0seyJpZCI6NzIsIm5hbWUiOiJQNzIifSx7ImlkIjo3MywibmFtZSI6IlA3MyJ9LHsiaWQiOjc0LCJuYW1lIjoiUDc0In0seyJpZCI6NzUsIm5hbWUiOiJQNzUifSx7ImlkIjo3NiwibmFtZSI6IlA3NiJ9LHsiaWQiOjc3LCJuYW1lIjoiUDc3In0seyJpZCI6NzgsIm5hbWUiOiJQNzgifSx7ImlkIjo3OSwibmFtZSI6IlA3OSJ9LHsiaWQiOjgwLCJuYW1lIjoiUDgwIn0seyJpZCI6ODEsIm5hbWUiOiJQODEifSx7ImlkIjo4MiwibmFtZSI6IlA4MiJ9LHsiaWQiOjgzLCJuYW1lIjoiUDgzIn0seyJpZCI6ODQsIm5hbWUiOiJQODQifSx7ImlkIjo4NSwibmFtZSI6IlA4NSJ9LHsiaWQiOjg2LCJuYW1lIjoiUDg2In0seyJpZCI6ODcsIm5hbWUiOiJQODcifSx7ImlkIjo4OCwibmFtZSI6IlA4OCJ9LHsiaWQiOjg5LCJuYW1lIjoiUDg5In0seyJpZCI6OTAsIm5hbWUiOiJQOTAifSx7ImlkIjo5MSwibmFtZSI6IlA5MSJ9LHsiaWQiOjkyLCJuYW1lIjoiUDkyIn0seyJpZCI6OTMsIm5hbWUiOiJQOTMifSx7ImlkIjo5NCwibmFtZSI6IlA5NCJ9LHsiaWQiOjk1LCJuYW1lIjoiUDk1In0seyJpZCI6OTYsIm5hbWUiOiJQOTYifSx7ImlkIjo5NywibmFtZSI6IlA5NyJ9LHsiaWQiOjk4LCJuYW1lIjoiUDk4In0seyJpZCI6OTksIm5hbWUiOiJQOTkifSx7ImlkIjoxMDAsIm5hbWUiOiJQMTAwIn0seyJpZCI6MTAxLCJuYW1lIjoiUDEwMSJ9LHsiaWQiOjEwMiwibmFtZSI6IlAxMDIifSx7ImlkIjoxMDMsIm5hbWUiOiJQMTAzIn0seyJpZCI6MTA0LCJuYW1lIjoiUDEwNCJ9LHsiaWQiOjEwNSwibmFtZSI6IlAxMDUifSx7ImlkIjoxMDYsIm5hbWUiOiJQMTA2In0seyJpZCI6MTA3LCJuYW1lIjoiUDEwNyJ9LHsiaWQiOjEwOCwibmFtZSI6IlAxMDgifSx7ImlkIjoxMDksIm5hbWUiOiJQMTA5In0seyJpZCI6MTEwLCJuYW1lIjoiUDExMCJ9LHsiaWQiOjExMSwibmFtZSI6IlAxMTEifSx7ImlkIjoxMTIsIm5hbWUiOiJQMTEyIn0seyJpZCI6MTEzLCJuYW1lIjoiUDExMyJ9LHsiaWQiOjExNCwibmFtZSI6IlAxMTQifSx7ImlkIjoxMTUsIm5hbWUiOiJQMTE1In0seyJpZCI6MTE2LCJuYW1lIjoiUDExNiJ9LHsiaWQiOjExNywibmFtZSI6IlAxMTcifSx7ImlkIjoxMTgsIm5hbWUiOiJQMTE4In0seyJpZCI6MTE5LCJuYW1lIjoiUDExOSJ9LHsiaWQiOjEyMCwibmFtZSI6IlAxMjAifSx7ImlkIjoxMjEsIm5hbWUiOiJQMTIxIn0seyJpZCI6MTIyLCJuYW1lIjoiUDEyMiJ9LHsiaWQiOjEyMywibmFtZSI6IlAxMjMifSx7ImlkIjoxMjQsIm5hbWUiOiJQMTI0In0seyJpZCI6MTI1LCJuYW1lIjoiUDEyNSJ9LHsiaWQiOjEyNiwibmFtZSI6IlAxMjYifSx7ImlkIjoxMjcsIm5hbWUiOiJQMTI3In0seyJpZCI6MTI4LCJuYW1lIjoiUDEyOCJ9LHsiaWQiOjEyOSwibmFtZSI6IlAxMjkifSx7ImlkIjoxMzAsIm5hbWUiOiJQMTMwIn0seyJpZCI6MTMxLCJuYW1lIjoiUDEzMSJ9LHsiaWQiOjEzMiwibmFtZSI6IlAxMzIifSx7ImlkIjoxMzMsIm5hbWUiOiJQMTMzIn0seyJpZCI6MTM0LCJuYW1lIjoiUDEzNCJ9LHsiaWQiOjEzNSwibmFtZSI6IlAxMzUifSx7ImlkIjoxMzYsIm5hbWUiOiJQMTM2In0seyJpZCI6MTM3LCJuYW1lIjoiUDEzNyJ9LHsiaWQiOjEzOCwibmFtZSI6IlAxMzgifSx7ImlkIjoxMzksIm5hbWUiOiJQMTM5In0seyJpZCI6MTQwLCJuYW1lIjoiUDE0MCJ9LHsiaWQiOjE0MSwibmFtZSI6IlAxNDEifSx7ImlkIjoxNDIsIm5hbWUiOiJQMTQyIn0seyJpZCI6MTQzLCJuYW1lIjoiUDE0MyJ9LHsiaWQiOjE0NCwibmFtZSI6IlAxNDQifSx7ImlkIjoxNDUsIm5hbWUiOiJQMTQ1In0seyJpZCI6MTQ2LCJuYW1lIjoiUDE0NiJ9LHsiaWQiOjE0NywibmFtZSI6IlAxNDcifSx7ImlkIjoxNDgsIm5hbWUiOiJQMTQ4In0seyJpZCI6MTQ5LCJuYW1lIjoiUDE0OSJ9LHsiaWQiOjE1MCwibmFtZSI6IlAxNTAifSx7ImlkIjoxNTEsIm5hbWUiOiJQMTUxIn0seyJpZCI6MTUyLCJuYW1lIjoiUDE1MiJ9LHsiaWQiOjE1MywibmFtZSI6IlAxNTMifSx7ImlkIjoxNTQsIm5hbWUiOiJQMTU0In0seyJpZCI6MTU1LCJuYW1lIjoiUDE1NSJ9LHsiaWQiOjE1NiwibmFtZSI6IlAxNTYifSx7ImlkIjoxNTcsIm5hbWUiOiJQMTU3In0seyJpZCI6MTU4LCJuYW1lIjoiUDE1OCJ9LHsiaWQiOjE1OSwibmFtZSI6IlAxNTkifSx7ImlkIjoxNjAsIm5hbWUiOiJQMTYwIn0seyJpZCI6MTYxLCJuYW1lIjoiUDE2MSJ9LHsiaWQiOjE2MiwibmFtZSI6IlAxNjIifSx7ImlkIjoxNjMsIm5hbWUiOiJQMTYzIn0seyJpZCI6MTY0LCJuYW1lIjoiUDE2NCJ9LHsiaWQiOjE2NSwibmFtZSI6IlAxNjUifSx7ImlkIjoxNjYsIm5hbWUiOiJQMTY2In0seyJpZCI6MTY3LCJuYW1lIjoiUDE2NyJ9LHsiaWQiOjE2OCwibmFtZSI6IlAxNjgifSx7ImlkIjoxNjksIm5hbWUiOiJQMTY5In0seyJpZCI6MTcwLCJuYW1lIjoiUDE3MCJ9LHsiaWQiOjE3MSwibmFtZSI6IlAxNzEifSx7ImlkIjoxNzIsIm5hbWUiOiJQMTcyIn0seyJpZCI6MTczLCJuYW1lIjoiUDE3MyJ9LHsiaWQiOjE3NCwibmFtZSI6IlAxNzQifSx7ImlkIjoxNzUsIm5hbWUiOiJQMTc1In0seyJpZCI6MTc2LCJuYW1lIjoiUDE3NiJ9LHsiaWQiOjE3NywibmFtZSI6IlAxNzcifSx7ImlkIjoxNzgsIm5hbWUiOiJQMTc4In0seyJpZCI6MTc5LCJuYW1lIjoiUDE3OSJ9LHsiaWQiOjE4MCwibmFtZSI6IlAxODAifSx7ImlkIjoxODEsIm5hbWUiOiJQMTgxIn0seyJpZCI6MTgyLCJuYW1lIjoiUDE4MiJ9LHsiaWQiOjE4MywibmFtZSI6IlAxODMifSx7ImlkIjoxODQsIm5hbWUiOiJQMTg0In0seyJpZCI6MTg1LCJuYW1lIjoiUDE4NSJ9LHsiaWQiOjE4NiwibmFtZSI6IlAxODYifSx7ImlkIjoxODcsIm5hbWUiOiJQMTg3In0seyJpZCI6MTg4LCJuYW1lIjoiUDE4OCJ9LHsiaWQiOjE4OSwibmFtZSI6IlAxODkifSx7ImlkIjoxOTAsIm5hbWUiOiJQMTkwIn0seyJpZCI6MTkxLCJuYW1lIjoiUDE5MSJ9LHsiaWQiOjE5MiwibmFtZSI6IlAxOTIifSx7ImlkIjoxOTMsIm5hbWUiOiJQMTkzIn0seyJpZCI6MTk0LCJuYW1lIjoiUDE5NCJ9LHsiaWQiOjE5NSwibmFtZSI6IlAxOTUifSx7ImlkIjoxOTYsIm5hbWUiOiJQMTk2In0seyJpZCI6MTk3LCJuYW1lIjoiUDE5NyJ9LHsiaWQiOjE5OCwibmFtZSI6IlAxOTgifSx7ImlkIjoxOTksIm5hbWUiOiJQMTk5In0seyJpZCI6MjAwLCJuYW1lIjoiUDIwMCJ9LHsiaWQiOjIwMSwibmFtZSI6IlAyMDEifSx7ImlkIjoyMDIsIm5hbWUiOiJQMjAyIn0seyJpZCI6MjAzLCJuYW1lIjoiUDIwMyJ9LHsiaWQiOjIwNCwibmFtZSI6IlAyMDQifSx7ImlkIjoyMDUsIm5hbWUiOiJQMjA1In0seyJpZCI6MjA2LCJuYW1lIjoiUDIwNiJ9LHsiaWQiOjIwNywibmFtZSI6IlAyMDcifSx7ImlkIjoyMDgsIm5hbWUiOiJQMjA4In0seyJpZCI6MjA5LCJuYW1lIjoiUDIwOSJ9LHsiaWQiOjIxMCwibmFtZSI6IlAyMTAifSx7ImlkIjoyMTEsIm5hbWUiOiJQMjExIn0seyJpZCI6MjEyLCJuYW1lIjoiUDIxMiJ9LHsiaWQiOjIxMywibmFtZSI6IlAyMTMifSx7ImlkIjoyMTQsIm5hbWUiOiJQMjE0In0seyJpZCI6MjE1LCJuYW1lIjoiUDIxNSJ9LHsiaWQiOjIxNiwibmFtZSI6IlAyMTYifSx7ImlkIjoyMTcsIm5hbWUiOiJQMjE3In0seyJpZCI6MjE4LCJuYW1lIjoiUDIxOCJ9LHsiaWQiOjIxOSwibmFtZSI6IlAyMTkifSx7ImlkIjoyMjAsIm5hbWUiOiJQMjIwIn0seyJpZCI6MjIxLCJuYW1lIjoiUDIyMSJ9LHsiaWQiOjIyMiwibmFtZSI6IlAyMjIifSx7ImlkIjoyMjMsIm5hbWUiOiJQMjIzIn0seyJpZCI6MjI0LCJuYW1lIjoiUDIyNCJ9LHsiaWQiOjIyNSwibmFtZSI6IlAyMjUifSx7ImlkIjoyMjYsIm5hbWUiOiJQMjI2In0seyJpZCI6MjI3LCJuYW1lIjoiUDIyNyJ9LHsiaWQiOjIyOCwibmFtZSI6IlAyMjgifSx7ImlkIjoyMjksIm5hbWUiOiJQMjI5In0seyJpZCI6MjMwLCJuYW1lIjoiUDIzMCJ9LHsiaWQiOjIzMSwibmFtZSI6IlAyMzEifSx7ImlkIjoyMzIsIm5hbWUiOiJQMjMyIn0seyJpZCI6MjMzLCJuYW1lIjoiUDIzMyJ9LHsiaWQiOjIzNCwibmFtZSI6IlAyMzQifSx7ImlkIjoyMzUsIm5hbWUiOiJQMjM1In0seyJpZCI6MjM2LCJuYW1lIjoiUDIzNiJ9LHsiaWQiOjIzNywibmFtZSI6IlAyMzcifSx7ImlkIjoyMzgsIm5hbWUiOiJQMjM4In0seyJpZCI6MjM5LCJuYW1lIjoiUDIzOSJ9LHsiaWQiOjI0MCwibmFtZSI6IlAyNDAifSx7ImlkIjoyNDEsIm5hbWUiOiJQMjQxIn0seyJpZCI6MjQyLCJuYW1lIjoiUDI0MiJ9LHsiaWQiOjI0MywibmFtZSI6IlAyNDMifSx7ImlkIjoyNDQsIm5hbWUiOiJQMjQ0In0seyJpZCI6MjQ1LCJuYW1lIjoiUDI0NSJ9LHsiaWQiOjI0NiwibmFtZSI6IlAyNDYifSx7ImlkIjoyNDcsIm5hbWUiOiJQMjQ3In0seyJpZCI6MjQ4LCJuYW1lIjoiUDI0OCJ9LHsiaWQiOjI0OSwibmFtZSI6IlAyNDkifV19"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_list_projects",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Projects  (250 total):\n\n• 0  P0\n• 1  P1\n• 2  P2\n• 3  P3\n• 4  P4\n• 5  P5\n• 6  P6\n• 7  P7\n• 8  P8\n• 9  P9\n• 10  P10\n• 11  P11\n• 12  P12\n• 13  P13\n• 14  P14\n• 15  P15\n• 16  P16\n• 17  P17\n• 18  P18\n• 19  P19\n• 20  P20\n• 21  P21\n• 22  P22\n• 23  P23\n• 24  P24\n• 25  P25\n• 26  P26\n• 27  P27\n• 28  P28\n• 29  P29\n• 30  P30\n• 31  P31\n• 32  P32\n• 33  P33\n• 34  P34\n• 35  P35\n• 36  P36\n• 37  P37\n• 38  P38\n• 39  P39\n• 40  P40\n• 41  P41\n• 42  P42\n• 43  P43\n• 44  P44\n• 45  P45\n• 46  P46\n• 47  P47\n• 48  P48\n• 49  P49\n• 50  P50\n• 51  P51\n• 52  P52\n• 53  P53\n• 54  P54\n• 55  P55\n• 56  P56\n• 57  P57\n• 58  P58\n• 59  P59\n• 60  P60\n• 61  P61\n• 62  P62\n• 63  P63\n• 64  P64\n• 65  P65\n• 66  P66\n• 67  P67\n• 68  P68\n• 69  P69\n• 70  P70\n• 71  P71\n• 72  P72\n• 73  P73\n• 74  P74\n• 75  P75\n• 76  P76\n• 77  P77\n• 78  P78\n• 79  P79\n• 80  P80\n• 81  P81\n• 82  P82\n• 83  P83\n• 84  P84\n• 85  P85\n• 86  P86\n• 87  P87\n• 88  P88\n• 89  P89\n• 90  P90\n• 91  P91\n• 92  P92\n• 93  P93\n• 94  P94\n• 95  P95\n• 96  P96\n• 97  P97\n• 98  P98\n• 99  P99\n• 100  P100\n• 101  P101\n• 102  P102\n• 103  P103\n• 104  P104\n• 105  P105\n• 106  P106\n• 107  P107\n• 108  P108\n• 109  P109\n• 110  P110\n• 111  P111\n• 112  P112\n• 113  P113\n• 114  P114\n• 115  P115\n• 116  P116\n• 117  P117\n• 118  P118\n• 119  P119\n• 120  P120\n• 121  P121\n• 122  P122\n• 123  P123\n• 124  P124\n• 125  P125\n• 126  P126\n• 127  P127\n• 128  P128\n• 129  P129\n• 130  P130\n• 131  P131\n• 132  P132\n• 133  P133\n• 134  P134\n• 135  P135\n• 136  P136\n• 137  P137\n• 138  P138\n• 139  P139\n• 140  P140\n• 141  P141\n• 142  P142\n• 143  P143\n• 144  P144\n• 145  P145\n• 146  P146\n• 147  P147\n• 148  P148\n• 149  P149\n• 150  P150\n• 151  P151\n• 152  P152\n• 153  P153\n• 154  P154\n• 155  P155\n• 156  P156\n• 157  P157\n• 158  P158\n• 159  P159\n• 160  P160\n• 161  P161\n• 162  P162\n• 163  P163\n• 164  P164\n• 165  P165\n• 166  P166\n• 167  P167\n• 168  P168\n• 169  P169\n• 170  P170\n• 171  P171\n• 172  P172\n• 173  P173\n• 174  P174\n• 175  P175\n• 176  P176\n• 177  P177\n• 178  P178\n• 179  P179\n• 180  P180\n• 181  P181\n• 182  P182\n• 183  P183\n• 184  P184\n• 185  P185\n• 186  P186\n• 187  P187\n• 188  P188\n• 189  P189\n• 190  P190\n• 191  P191\n• 192  P192\n• 193  P193\n• 194  P194\n• 195  P195\n• 196  P196\n• 197  P197\n• 198  P198\n• 199  P199\n\n(showing 200 of 250 on this page — narrow with filters or page through)"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "proyectos, ninguno",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://equipo.testmo.net/api/v1/projects?page=1&per_page=50",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_list_projects",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No projects visible to this token."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "milestones",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://equipo.testmo.net/api/v1/projects/12/milestones?page=1&per_page=50",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJwYWdlIjoxLCJwcmV2X3BhZ2UiOm51bGwsIm5leHRfcGFnZSI6MiwibGFzdF9wYWdlIjo0LCJwZXJfcGFnZSI6NTAsInRvdGFsIjo0MSwicmVzdWx0IjpbeyJpZCI6NSwibmFtZSI6IlVubyIsImtleSI6IksiLCJtaWxlc3RvbmVfaWQiOjMsImlzX2NvbXBsZXRlZCI6ZmFsc2UsImNyZWF0ZWRfYXQiOiIyMDI2LTAxLTAxIiwiY2xvc2VkX2F0IjpudWxsLCJzdGFydGVkX2F0IjoiIiwiZHVlX2F0IjoiMjAyNi0wMi0wMSIsImZvbGRlcl9pZCI6MCwic3RhdGVfaWQiOjQsInN0YXR1c19pZCI6MSwidGVtcGxhdGVfaWQiOjIsImhhc19hdXRvbWF0aW9uIjp0cnVlLCJwYXJlbnRfaWQiOjksInNvdXJjZV9pZCI6OCwiZW1haWwiOiJhQGIuYyIsImlzX2FjdGl2ZSI6dHJ1ZSwiaXNfYWRtaW4iOmZhbHNlfSx7ImlkIjo2LCJ0aXRsZSI6InR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHQiLCJrZXkiOiJra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2trIn0seyJzdWJqZWN0IjoiVGVtYSJ9LHt9XX0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_list_milestones",
+     "args": {
+      "projectId": " 12 "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Milestones in project 12  (page 1/4 · 41 total):\n\n• 5  Uno  [is_completed=false due_at=2026-02-01]\n• 6  tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt…\n• ?  Tema\n• ?  (unnamed)"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "milestones, ninguno",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://equipo.testmo.net/api/v1/projects/12/milestones?page=1&per_page=50",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHQiOltdfQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_list_milestones",
+     "args": {
+      "projectId": " 12 "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No milestones in project 12."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "milestones sin proyecto",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha "
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "testmo_list_milestones",
+     "args": {
+      "projectId": "a/../1"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "projectId must be a numeric id."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "runs",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://equipo.testmo.net/api/v1/projects/12/runs?page=1&per_page=50",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJwYWdlIjoxLCJwcmV2X3BhZ2UiOm51bGwsIm5leHRfcGFnZSI6MiwibGFzdF9wYWdlIjo0LCJwZXJfcGFnZSI6NTAsInRvdGFsIjo0MSwicmVzdWx0IjpbeyJpZCI6NSwibmFtZSI6IlVubyIsImtleSI6IksiLCJtaWxlc3RvbmVfaWQiOjMsImlzX2NvbXBsZXRlZCI6ZmFsc2UsImNyZWF0ZWRfYXQiOiIyMDI2LTAxLTAxIiwiY2xvc2VkX2F0IjpudWxsLCJzdGFydGVkX2F0IjoiIiwiZHVlX2F0IjoiMjAyNi0wMi0wMSIsImZvbGRlcl9pZCI6MCwic3RhdGVfaWQiOjQsInN0YXR1c19pZCI6MSwidGVtcGxhdGVfaWQiOjIsImhhc19hdXRvbWF0aW9uIjp0cnVlLCJwYXJlbnRfaWQiOjksInNvdXJjZV9pZCI6OCwiZW1haWwiOiJhQGIuYyIsImlzX2FjdGl2ZSI6dHJ1ZSwiaXNfYWRtaW4iOmZhbHNlfSx7ImlkIjo2LCJ0aXRsZSI6InR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHQiLCJrZXkiOiJra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2trIn0seyJzdWJqZWN0IjoiVGVtYSJ9LHt9XX0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_list_runs",
+     "args": {
+      "projectId": " 12 "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Test runs in project 12  (page 1/4 · 41 total):\n\n• 5  Uno  [milestone_id=3 is_completed=false created_at=2026-01-01]\n• 6  tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt…\n• ?  Tema\n• ?  (unnamed)"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "runs, ninguno",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://equipo.testmo.net/api/v1/projects/12/runs?page=1&per_page=50",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHQiOltdfQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_list_runs",
+     "args": {
+      "projectId": " 12 "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No test runs in project 12."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "runs sin proyecto",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha "
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "testmo_list_runs",
+     "args": {
+      "projectId": "a/../1"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "projectId must be a numeric id."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "cases",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://equipo.testmo.net/api/v1/projects/12/cases?page=1&per_page=50",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJwYWdlIjoxLCJwcmV2X3BhZ2UiOm51bGwsIm5leHRfcGFnZSI6MiwibGFzdF9wYWdlIjo0LCJwZXJfcGFnZSI6NTAsInRvdGFsIjo0MSwicmVzdWx0IjpbeyJpZCI6NSwibmFtZSI6IlVubyIsImtleSI6IksiLCJtaWxlc3RvbmVfaWQiOjMsImlzX2NvbXBsZXRlZCI6ZmFsc2UsImNyZWF0ZWRfYXQiOiIyMDI2LTAxLTAxIiwiY2xvc2VkX2F0IjpudWxsLCJzdGFydGVkX2F0IjoiIiwiZHVlX2F0IjoiMjAyNi0wMi0wMSIsImZvbGRlcl9pZCI6MCwic3RhdGVfaWQiOjQsInN0YXR1c19pZCI6MSwidGVtcGxhdGVfaWQiOjIsImhhc19hdXRvbWF0aW9uIjp0cnVlLCJwYXJlbnRfaWQiOjksInNvdXJjZV9pZCI6OCwiZW1haWwiOiJhQGIuYyIsImlzX2FjdGl2ZSI6dHJ1ZSwiaXNfYWRtaW4iOmZhbHNlfSx7ImlkIjo2LCJ0aXRsZSI6InR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHQiLCJrZXkiOiJra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2trIn0seyJzdWJqZWN0IjoiVGVtYSJ9LHt9XX0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_list_cases",
+     "args": {
+      "projectId": " 12 "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Test cases in project 12  (page 1/4 · 41 total):\n\n• 5  Uno  [key=K folder_id=0 state_id=4 status_id=1 template_id=2 has_automation=true]\n• 6  tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt…  [key=kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk…]\n• ?  Tema\n• ?  (unnamed)"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "cases, ninguno",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://equipo.testmo.net/api/v1/projects/12/cases?page=1&per_page=50",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHQiOltdfQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_list_cases",
+     "args": {
+      "projectId": " 12 "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No test cases in project 12 matching that filter."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "cases sin proyecto",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha "
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "testmo_list_cases",
+     "args": {
+      "projectId": "a/../1"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "projectId must be a numeric id."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "folders",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://equipo.testmo.net/api/v1/projects/12/folders?page=1&per_page=50",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJwYWdlIjoxLCJwcmV2X3BhZ2UiOm51bGwsIm5leHRfcGFnZSI6MiwibGFzdF9wYWdlIjo0LCJwZXJfcGFnZSI6NTAsInRvdGFsIjo0MSwicmVzdWx0IjpbeyJpZCI6NSwibmFtZSI6IlVubyIsImtleSI6IksiLCJtaWxlc3RvbmVfaWQiOjMsImlzX2NvbXBsZXRlZCI6ZmFsc2UsImNyZWF0ZWRfYXQiOiIyMDI2LTAxLTAxIiwiY2xvc2VkX2F0IjpudWxsLCJzdGFydGVkX2F0IjoiIiwiZHVlX2F0IjoiMjAyNi0wMi0wMSIsImZvbGRlcl9pZCI6MCwic3RhdGVfaWQiOjQsInN0YXR1c19pZCI6MSwidGVtcGxhdGVfaWQiOjIsImhhc19hdXRvbWF0aW9uIjp0cnVlLCJwYXJlbnRfaWQiOjksInNvdXJjZV9pZCI6OCwiZW1haWwiOiJhQGIuYyIsImlzX2FjdGl2ZSI6dHJ1ZSwiaXNfYWRtaW4iOmZhbHNlfSx7ImlkIjo2LCJ0aXRsZSI6InR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHQiLCJrZXkiOiJra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2trIn0seyJzdWJqZWN0IjoiVGVtYSJ9LHt9XX0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_list_folders",
+     "args": {
+      "projectId": " 12 "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Case folders in project 12  (page 1/4 · 41 total):\n\n• 5  Uno  [parent_id=9]\n• 6  tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt…\n• ?  Tema\n• ?  (unnamed)"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "folders, ninguno",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://equipo.testmo.net/api/v1/projects/12/folders?page=1&per_page=50",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHQiOltdfQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_list_folders",
+     "args": {
+      "projectId": " 12 "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No folders in project 12."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "folders sin proyecto",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha "
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "testmo_list_folders",
+     "args": {
+      "projectId": "a/../1"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "projectId must be a numeric id."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "automation_runs",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://equipo.testmo.net/api/v1/projects/12/automation/runs?page=1&per_page=50",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJwYWdlIjoxLCJwcmV2X3BhZ2UiOm51bGwsIm5leHRfcGFnZSI6MiwibGFzdF9wYWdlIjo0LCJwZXJfcGFnZSI6NTAsInRvdGFsIjo0MSwicmVzdWx0IjpbeyJpZCI6NSwibmFtZSI6IlVubyIsImtleSI6IksiLCJtaWxlc3RvbmVfaWQiOjMsImlzX2NvbXBsZXRlZCI6ZmFsc2UsImNyZWF0ZWRfYXQiOiIyMDI2LTAxLTAxIiwiY2xvc2VkX2F0IjpudWxsLCJzdGFydGVkX2F0IjoiIiwiZHVlX2F0IjoiMjAyNi0wMi0wMSIsImZvbGRlcl9pZCI6MCwic3RhdGVfaWQiOjQsInN0YXR1c19pZCI6MSwidGVtcGxhdGVfaWQiOjIsImhhc19hdXRvbWF0aW9uIjp0cnVlLCJwYXJlbnRfaWQiOjksInNvdXJjZV9pZCI6OCwiZW1haWwiOiJhQGIuYyIsImlzX2FjdGl2ZSI6dHJ1ZSwiaXNfYWRtaW4iOmZhbHNlfSx7ImlkIjo2LCJ0aXRsZSI6InR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHQiLCJrZXkiOiJra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2trIn0seyJzdWJqZWN0IjoiVGVtYSJ9LHt9XX0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_list_automation_runs",
+     "args": {
+      "projectId": " 12 "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Automation runs in project 12  (page 1/4 · 41 total):\n\n• 5  Uno  [source_id=8 milestone_id=3 is_completed=false created_at=2026-01-01]\n• 6  tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt…\n• ?  Tema\n• ?  (unnamed)"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "automation_runs, ninguno",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://equipo.testmo.net/api/v1/projects/12/automation/runs?page=1&per_page=50",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHQiOltdfQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_list_automation_runs",
+     "args": {
+      "projectId": " 12 "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No automation runs in project 12."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "automation_runs sin proyecto",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha "
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "testmo_list_automation_runs",
+     "args": {
+      "projectId": "a/../1"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "projectId must be a numeric id."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "automation_sources",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://equipo.testmo.net/api/v1/projects/12/automation/sources?page=1&per_page=50",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJwYWdlIjoxLCJwcmV2X3BhZ2UiOm51bGwsIm5leHRfcGFnZSI6MiwibGFzdF9wYWdlIjo0LCJwZXJfcGFnZSI6NTAsInRvdGFsIjo0MSwicmVzdWx0IjpbeyJpZCI6NSwibmFtZSI6IlVubyIsImtleSI6IksiLCJtaWxlc3RvbmVfaWQiOjMsImlzX2NvbXBsZXRlZCI6ZmFsc2UsImNyZWF0ZWRfYXQiOiIyMDI2LTAxLTAxIiwiY2xvc2VkX2F0IjpudWxsLCJzdGFydGVkX2F0IjoiIiwiZHVlX2F0IjoiMjAyNi0wMi0wMSIsImZvbGRlcl9pZCI6MCwic3RhdGVfaWQiOjQsInN0YXR1c19pZCI6MSwidGVtcGxhdGVfaWQiOjIsImhhc19hdXRvbWF0aW9uIjp0cnVlLCJwYXJlbnRfaWQiOjksInNvdXJjZV9pZCI6OCwiZW1haWwiOiJhQGIuYyIsImlzX2FjdGl2ZSI6dHJ1ZSwiaXNfYWRtaW4iOmZhbHNlfSx7ImlkIjo2LCJ0aXRsZSI6InR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHQiLCJrZXkiOiJra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2trIn0seyJzdWJqZWN0IjoiVGVtYSJ9LHt9XX0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_list_automation_sources",
+     "args": {
+      "projectId": " 12 "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Automation sources in project 12  (page 1/4 · 41 total):\n\n• 5  Uno  [created_at=2026-01-01]\n• 6  tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt…\n• ?  Tema\n• ?  (unnamed)"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "automation_sources, ninguno",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://equipo.testmo.net/api/v1/projects/12/automation/sources?page=1&per_page=50",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHQiOltdfQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_list_automation_sources",
+     "args": {
+      "projectId": " 12 "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No automation sources in project 12."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "automation_sources sin proyecto",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha "
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "testmo_list_automation_sources",
+     "args": {
+      "projectId": "a/../1"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "projectId must be a numeric id."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "sessions",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://equipo.testmo.net/api/v1/projects/12/sessions?page=1&per_page=50",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJwYWdlIjoxLCJwcmV2X3BhZ2UiOm51bGwsIm5leHRfcGFnZSI6MiwibGFzdF9wYWdlIjo0LCJwZXJfcGFnZSI6NTAsInRvdGFsIjo0MSwicmVzdWx0IjpbeyJpZCI6NSwibmFtZSI6IlVubyIsImtleSI6IksiLCJtaWxlc3RvbmVfaWQiOjMsImlzX2NvbXBsZXRlZCI6ZmFsc2UsImNyZWF0ZWRfYXQiOiIyMDI2LTAxLTAxIiwiY2xvc2VkX2F0IjpudWxsLCJzdGFydGVkX2F0IjoiIiwiZHVlX2F0IjoiMjAyNi0wMi0wMSIsImZvbGRlcl9pZCI6MCwic3RhdGVfaWQiOjQsInN0YXR1c19pZCI6MSwidGVtcGxhdGVfaWQiOjIsImhhc19hdXRvbWF0aW9uIjp0cnVlLCJwYXJlbnRfaWQiOjksInNvdXJjZV9pZCI6OCwiZW1haWwiOiJhQGIuYyIsImlzX2FjdGl2ZSI6dHJ1ZSwiaXNfYWRtaW4iOmZhbHNlfSx7ImlkIjo2LCJ0aXRsZSI6InR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHQiLCJrZXkiOiJra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2trIn0seyJzdWJqZWN0IjoiVGVtYSJ9LHt9XX0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_list_sessions",
+     "args": {
+      "projectId": " 12 "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Exploratory sessions in project 12  (page 1/4 · 41 total):\n\n• 5  Uno  [milestone_id=3 is_completed=false created_at=2026-01-01]\n• 6  tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt…\n• ?  Tema\n• ?  (unnamed)"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "sessions, ninguno",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://equipo.testmo.net/api/v1/projects/12/sessions?page=1&per_page=50",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHQiOltdfQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_list_sessions",
+     "args": {
+      "projectId": " 12 "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No sessions in project 12."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "sessions sin proyecto",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha "
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "testmo_list_sessions",
+     "args": {
+      "projectId": "a/../1"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "projectId must be a numeric id."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "casos con filtros",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://equipo.testmo.net/api/v1/projects/12/cases?page=2&per_page=50&folder_id=7&template_id=2&created_after=2026-01-01T00%3A00%3A00%2B03%3A00&created_before=b%26c",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJwYWdlIjoxLCJwcmV2X3BhZ2UiOm51bGwsIm5leHRfcGFnZSI6MiwibGFzdF9wYWdlIjo0LCJwZXJfcGFnZSI6NTAsInRvdGFsIjo0MSwicmVzdWx0IjpbeyJpZCI6NSwibmFtZSI6IlVubyIsImtleSI6IksiLCJtaWxlc3RvbmVfaWQiOjMsImlzX2NvbXBsZXRlZCI6ZmFsc2UsImNyZWF0ZWRfYXQiOiIyMDI2LTAxLTAxIiwiY2xvc2VkX2F0IjpudWxsLCJzdGFydGVkX2F0IjoiIiwiZHVlX2F0IjoiMjAyNi0wMi0wMSIsImZvbGRlcl9pZCI6MCwic3RhdGVfaWQiOjQsInN0YXR1c19pZCI6MSwidGVtcGxhdGVfaWQiOjIsImhhc19hdXRvbWF0aW9uIjp0cnVlLCJwYXJlbnRfaWQiOjksInNvdXJjZV9pZCI6OCwiZW1haWwiOiJhQGIuYyIsImlzX2FjdGl2ZSI6dHJ1ZSwiaXNfYWRtaW4iOmZhbHNlfV19"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_list_cases",
+     "args": {
+      "projectId": " 12 ",
+      "folderId": 7,
+      "templateId": "2",
+      "createdAfter": "2026-01-01T00:00:00+03:00",
+      "createdBefore": " b&c ",
+      "page": 2
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Test cases in project 12  (page 1/4 · 41 total):\n\n• 5  Uno  [key=K folder_id=0 state_id=4 status_id=1 template_id=2 has_automation=true]"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "personas",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://equipo.testmo.net/api/v1/users?page=1&per_page=50",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJwYWdlIjoxLCJwcmV2X3BhZ2UiOm51bGwsIm5leHRfcGFnZSI6MiwibGFzdF9wYWdlIjo0LCJwZXJfcGFnZSI6NTAsInRvdGFsIjo0MSwicmVzdWx0IjpbeyJpZCI6NSwibmFtZSI6IlVubyIsImtleSI6IksiLCJtaWxlc3RvbmVfaWQiOjMsImlzX2NvbXBsZXRlZCI6ZmFsc2UsImNyZWF0ZWRfYXQiOiIyMDI2LTAxLTAxIiwiY2xvc2VkX2F0IjpudWxsLCJzdGFydGVkX2F0IjoiIiwiZHVlX2F0IjoiMjAyNi0wMi0wMSIsImZvbGRlcl9pZCI6MCwic3RhdGVfaWQiOjQsInN0YXR1c19pZCI6MSwidGVtcGxhdGVfaWQiOjIsImhhc19hdXRvbWF0aW9uIjp0cnVlLCJwYXJlbnRfaWQiOjksInNvdXJjZV9pZCI6OCwiZW1haWwiOiJhQGIuYyIsImlzX2FjdGl2ZSI6dHJ1ZSwiaXNfYWRtaW4iOmZhbHNlfSx7ImlkIjo2LCJ0aXRsZSI6InR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHQiLCJrZXkiOiJra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2tra2trIn0seyJzdWJqZWN0IjoiVGVtYSJ9LHt9XX0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_list_users",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Users  (page 1/4 · 41 total):\n\n• 5  Uno  [email=a@b.c is_active=true is_admin=false]\n• 6  tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt…\n• ?  Tema\n• ?  (unnamed)"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "personas, ninguna",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://equipo.testmo.net/api/v1/users?page=1&per_page=50",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_list_users",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No users visible to this token (this endpoint may need a site admin)."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "personas sin permiso",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://equipo.testmo.net/api/v1/users?page=1&per_page=50",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 403,
+      "headers": {},
+      "body": ""
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_list_users",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Testmo rejected the request (403). Check the API token, and note that some endpoints (users, groups, roles) need an admin account — the token's own permissions are the ceiling."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "proyecto",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://equipo.testmo.net/api/v1/projects/12",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHQiOnsiaWQiOjEyLCJuYW1lIjoiw5EiLCJ2YWPDrW8iOnt9LCJsaXN0YSI6W10sIm4iOlsxLjUsbnVsbF19fQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_get_project",
+     "args": {
+      "projectId": 12
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "# Project 12\n\n{\n  \"id\": 12,\n  \"name\": \"Ñ\",\n  \"vacío\": {},\n  \"lista\": [],\n  \"n\": [\n    1.5,\n    null\n  ]\n}"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "proyecto sin número",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha "
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "testmo_get_project",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "projectId must be a numeric id."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "corrida",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://equipo.testmo.net/api/v1/runs/3",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJpZCI6Mywibm90YXMiOiJ4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4In0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_get_run",
+     "args": {
+      "runId": "3"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "# Run 3\n\n{\n  \"id\": 3,\n  \"notas\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "corrida en una lista",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://equipo.testmo.net/api/v1/runs/3",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHQiOlt7ImlkIjozfV19"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_get_run",
+     "args": {
+      "runId": "3"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "# Run 3\n\n{\n  \"id\": 3\n}"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "corrida en una lista vacía",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://equipo.testmo.net/api/v1/runs/3",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHQiOltdfQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_get_run",
+     "args": {
+      "runId": "3"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "# Run 3\n\n{}"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "corrida sin número",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha "
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "testmo_get_run",
+     "args": {
+      "runId": "-3"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "runId must be a numeric id."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "corrida automática",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://equipo.testmo.net/api/v1/automation/runs/3?expands=automation_sources,configs,users",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHQiOnsiaWQiOjN9fQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_get_automation_run",
+     "args": {
+      "runId": "3"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "# Automation run 3\n\n{\n  \"id\": 3\n}"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "corrida automática sin número",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha "
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "testmo_get_automation_run",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "runId must be a numeric id."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "resultados",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://equipo.testmo.net/api/v1/runs/3/results?page=1&per_page=50&status_id=5&created_by=2&created_after=a&created_before=b&expands=issues%2Cusers",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJwYWdlIjoxLCJwcmV2X3BhZ2UiOm51bGwsIm5leHRfcGFnZSI6MiwibGFzdF9wYWdlIjo0LCJwZXJfcGFnZSI6NTAsInRvdGFsIjo0MSwicmVzdWx0IjpbeyJpZCI6MSwidGVzdF9pZCI6Miwic3RhdHVzX2lkIjo1LCJlbGFwc2VkIjozMCwiY3JlYXRlZF9hdCI6ImQiLCJub3RlIjoibm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5ubm5uIn0se31dfQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_list_run_results",
+     "args": {
+      "runId": 3,
+      "statusId": 5,
+      "createdBy": 2,
+      "createdAfter": "a",
+      "createdBefore": "b",
+      "expands": "issues,users"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Results in run 3  (page 1/4 · 41 total):\n\n• result 1  test 2  status 5  30  d  “nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn…”\n• result ?  test ?  status ?  —  ?\n\nTestmo statuses are configurable per instance, so results carry a numeric `status_id` rather than a fixed name — correlate the ids across a run before drawing conclusions about pass/fail counts."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "resultados, muchos",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://equipo.testmo.net/api/v1/runs/3/results?page=1&per_page=50",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "W3siaWQiOjB9LHsiaWQiOjF9LHsiaWQiOjJ9LHsiaWQiOjN9LHsiaWQiOjR9LHsiaWQiOjV9LHsiaWQiOjZ9LHsiaWQiOjd9LHsiaWQiOjh9LHsiaWQiOjl9LHsiaWQiOjEwfSx7ImlkIjoxMX0seyJpZCI6MTJ9LHsiaWQiOjEzfSx7ImlkIjoxNH0seyJpZCI6MTV9LHsiaWQiOjE2fSx7ImlkIjoxN30seyJpZCI6MTh9LHsiaWQiOjE5fSx7ImlkIjoyMH0seyJpZCI6MjF9LHsiaWQiOjIyfSx7ImlkIjoyM30seyJpZCI6MjR9LHsiaWQiOjI1fSx7ImlkIjoyNn0seyJpZCI6Mjd9LHsiaWQiOjI4fSx7ImlkIjoyOX0seyJpZCI6MzB9LHsiaWQiOjMxfSx7ImlkIjozMn0seyJpZCI6MzN9LHsiaWQiOjM0fSx7ImlkIjozNX0seyJpZCI6MzZ9LHsiaWQiOjM3fSx7ImlkIjozOH0seyJpZCI6Mzl9LHsiaWQiOjQwfSx7ImlkIjo0MX0seyJpZCI6NDJ9LHsiaWQiOjQzfSx7ImlkIjo0NH0seyJpZCI6NDV9LHsiaWQiOjQ2fSx7ImlkIjo0N30seyJpZCI6NDh9LHsiaWQiOjQ5fSx7ImlkIjo1MH0seyJpZCI6NTF9LHsiaWQiOjUyfSx7ImlkIjo1M30seyJpZCI6NTR9LHsiaWQiOjU1fSx7ImlkIjo1Nn0seyJpZCI6NTd9LHsiaWQiOjU4fSx7ImlkIjo1OX0seyJpZCI6NjB9LHsiaWQiOjYxfSx7ImlkIjo2Mn0seyJpZCI6NjN9LHsiaWQiOjY0fSx7ImlkIjo2NX0seyJpZCI6NjZ9LHsiaWQiOjY3fSx7ImlkIjo2OH0seyJpZCI6Njl9LHsiaWQiOjcwfSx7ImlkIjo3MX0seyJpZCI6NzJ9LHsiaWQiOjczfSx7ImlkIjo3NH0seyJpZCI6NzV9LHsiaWQiOjc2fSx7ImlkIjo3N30seyJpZCI6Nzh9LHsiaWQiOjc5fSx7ImlkIjo4MH0seyJpZCI6ODF9LHsiaWQiOjgyfSx7ImlkIjo4M30seyJpZCI6ODR9LHsiaWQiOjg1fSx7ImlkIjo4Nn0seyJpZCI6ODd9LHsiaWQiOjg4fSx7ImlkIjo4OX0seyJpZCI6OTB9LHsiaWQiOjkxfSx7ImlkIjo5Mn0seyJpZCI6OTN9LHsiaWQiOjk0fSx7ImlkIjo5NX0seyJpZCI6OTZ9LHsiaWQiOjk3fSx7ImlkIjo5OH0seyJpZCI6OTl9LHsiaWQiOjEwMH0seyJpZCI6MTAxfSx7ImlkIjoxMDJ9LHsiaWQiOjEwM30seyJpZCI6MTA0fSx7ImlkIjoxMDV9LHsiaWQiOjEwNn0seyJpZCI6MTA3fSx7ImlkIjoxMDh9LHsiaWQiOjEwOX0seyJpZCI6MTEwfSx7ImlkIjoxMTF9LHsiaWQiOjExMn0seyJpZCI6MTEzfSx7ImlkIjoxMTR9LHsiaWQiOjExNX0seyJpZCI6MTE2fSx7ImlkIjoxMTd9LHsiaWQiOjExOH0seyJpZCI6MTE5fSx7ImlkIjoxMjB9LHsiaWQiOjEyMX0seyJpZCI6MTIyfSx7ImlkIjoxMjN9LHsiaWQiOjEyNH0seyJpZCI6MTI1fSx7ImlkIjoxMjZ9LHsiaWQiOjEyN30seyJpZCI6MTI4fSx7ImlkIjoxMjl9LHsiaWQiOjEzMH0seyJpZCI6MTMxfSx7ImlkIjoxMzJ9LHsiaWQiOjEzM30seyJpZCI6MTM0fSx7ImlkIjoxMzV9LHsiaWQiOjEzNn0seyJpZCI6MTM3fSx7ImlkIjoxMzh9LHsiaWQiOjEzOX0seyJpZCI6MTQwfSx7ImlkIjoxNDF9LHsiaWQiOjE0Mn0seyJpZCI6MTQzfSx7ImlkIjoxNDR9LHsiaWQiOjE0NX0seyJpZCI6MTQ2fSx7ImlkIjoxNDd9LHsiaWQiOjE0OH0seyJpZCI6MTQ5fSx7ImlkIjoxNTB9LHsiaWQiOjE1MX0seyJpZCI6MTUyfSx7ImlkIjoxNTN9LHsiaWQiOjE1NH0seyJpZCI6MTU1fSx7ImlkIjoxNTZ9LHsiaWQiOjE1N30seyJpZCI6MTU4fSx7ImlkIjoxNTl9LHsiaWQiOjE2MH0seyJpZCI6MTYxfSx7ImlkIjoxNjJ9LHsiaWQiOjE2M30seyJpZCI6MTY0fSx7ImlkIjoxNjV9LHsiaWQiOjE2Nn0seyJpZCI6MTY3fSx7ImlkIjoxNjh9LHsiaWQiOjE2OX0seyJpZCI6MTcwfSx7ImlkIjoxNzF9LHsiaWQiOjE3Mn0seyJpZCI6MTczfSx7ImlkIjoxNzR9LHsiaWQiOjE3NX0seyJpZCI6MTc2fSx7ImlkIjoxNzd9LHsiaWQiOjE3OH0seyJpZCI6MTc5fSx7ImlkIjoxODB9LHsiaWQiOjE4MX0seyJpZCI6MTgyfSx7ImlkIjoxODN9LHsiaWQiOjE4NH0seyJpZCI6MTg1fSx7ImlkIjoxODZ9LHsiaWQiOjE4N30seyJpZCI6MTg4fSx7ImlkIjoxODl9LHsiaWQiOjE5MH0seyJpZCI6MTkxfSx7ImlkIjoxOTJ9LHsiaWQiOjE5M30seyJpZCI6MTk0fSx7ImlkIjoxOTV9LHsiaWQiOjE5Nn0seyJpZCI6MTk3fSx7ImlkIjoxOTh9LHsiaWQiOjE5OX0seyJpZCI6MjAwfV0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_list_run_results",
+     "args": {
+      "runId": 3
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Results in run 3:\n\n• result 0  test ?  status ?  —  ?\n• result 1  test ?  status ?  —  ?\n• result 2  test ?  status ?  —  ?\n• result 3  test ?  status ?  —  ?\n• result 4  test ?  status ?  —  ?\n• result 5  test ?  status ?  —  ?\n• result 6  test ?  status ?  —  ?\n• result 7  test ?  status ?  —  ?\n• result 8  test ?  status ?  —  ?\n• result 9  test ?  status ?  —  ?\n• result 10  test ?  status ?  —  ?\n• result 11  test ?  status ?  —  ?\n• result 12  test ?  status ?  —  ?\n• result 13  test ?  status ?  —  ?\n• result 14  test ?  status ?  —  ?\n• result 15  test ?  status ?  —  ?\n• result 16  test ?  status ?  —  ?\n• result 17  test ?  status ?  —  ?\n• result 18  test ?  status ?  —  ?\n• result 19  test ?  status ?  —  ?\n• result 20  test ?  status ?  —  ?\n• result 21  test ?  status ?  —  ?\n• result 22  test ?  status ?  —  ?\n• result 23  test ?  status ?  —  ?\n• result 24  test ?  status ?  —  ?\n• result 25  test ?  status ?  —  ?\n• result 26  test ?  status ?  —  ?\n• result 27  test ?  status ?  —  ?\n• result 28  test ?  status ?  —  ?\n• result 29  test ?  status ?  —  ?\n• result 30  test ?  status ?  —  ?\n• result 31  test ?  status ?  —  ?\n• result 32  test ?  status ?  —  ?\n• result 33  test ?  status ?  —  ?\n• result 34  test ?  status ?  —  ?\n• result 35  test ?  status ?  —  ?\n• result 36  test ?  status ?  —  ?\n• result 37  test ?  status ?  —  ?\n• result 38  test ?  status ?  —  ?\n• result 39  test ?  status ?  —  ?\n• result 40  test ?  status ?  —  ?\n• result 41  test ?  status ?  —  ?\n• result 42  test ?  status ?  —  ?\n• result 43  test ?  status ?  —  ?\n• result 44  test ?  status ?  —  ?\n• result 45  test ?  status ?  —  ?\n• result 46  test ?  status ?  —  ?\n• result 47  test ?  status ?  —  ?\n• result 48  test ?  status ?  —  ?\n• result 49  test ?  status ?  —  ?\n• result 50  test ?  status ?  —  ?\n• result 51  test ?  status ?  —  ?\n• result 52  test ?  status ?  —  ?\n• result 53  test ?  status ?  —  ?\n• result 54  test ?  status ?  —  ?\n• result 55  test ?  status ?  —  ?\n• result 56  test ?  status ?  —  ?\n• result 57  test ?  status ?  —  ?\n• result 58  test ?  status ?  —  ?\n• result 59  test ?  status ?  —  ?\n• result 60  test ?  status ?  —  ?\n• result 61  test ?  status ?  —  ?\n• result 62  test ?  status ?  —  ?\n• result 63  test ?  status ?  —  ?\n• result 64  test ?  status ?  —  ?\n• result 65  test ?  status ?  —  ?\n• result 66  test ?  status ?  —  ?\n• result 67  test ?  status ?  —  ?\n• result 68  test ?  status ?  —  ?\n• result 69  test ?  status ?  —  ?\n• result 70  test ?  status ?  —  ?\n• result 71  test ?  status ?  —  ?\n• result 72  test ?  status ?  —  ?\n• result 73  test ?  status ?  —  ?\n• result 74  test ?  status ?  —  ?\n• result 75  test ?  status ?  —  ?\n• result 76  test ?  status ?  —  ?\n• result 77  test ?  status ?  —  ?\n• result 78  test ?  status ?  —  ?\n• result 79  test ?  status ?  —  ?\n• result 80  test ?  status ?  —  ?\n• result 81  test ?  status ?  —  ?\n• result 82  test ?  status ?  —  ?\n• result 83  test ?  status ?  —  ?\n• result 84  test ?  status ?  —  ?\n• result 85  test ?  status ?  —  ?\n• result 86  test ?  status ?  —  ?\n• result 87  test ?  status ?  —  ?\n• result 88  test ?  status ?  —  ?\n• result 89  test ?  status ?  —  ?\n• result 90  test ?  status ?  —  ?\n• result 91  test ?  status ?  —  ?\n• result 92  test ?  status ?  —  ?\n• result 93  test ?  status ?  —  ?\n• result 94  test ?  status ?  —  ?\n• result 95  test ?  status ?  —  ?\n• result 96  test ?  status ?  —  ?\n• result 97  test ?  status ?  —  ?\n• result 98  test ?  status ?  —  ?\n• result 99  test ?  status ?  —  ?\n• result 100  test ?  status ?  —  ?\n• result 101  test ?  status ?  —  ?\n• result 102  test ?  status ?  —  ?\n• result 103  test ?  status ?  —  ?\n• result 104  test ?  status ?  —  ?\n• result 105  test ?  status ?  —  ?\n• result 106  test ?  status ?  —  ?\n• result 107  test ?  status ?  —  ?\n• result 108  test ?  status ?  —  ?\n• result 109  test ?  status ?  —  ?\n• result 110  test ?  status ?  —  ?\n• result 111  test ?  status ?  —  ?\n• result 112  test ?  status ?  —  ?\n• result 113  test ?  status ?  —  ?\n• result 114  test ?  status ?  —  ?\n• result 115  test ?  status ?  —  ?\n• result 116  test ?  status ?  —  ?\n• result 117  test ?  status ?  —  ?\n• result 118  test ?  status ?  —  ?\n• result 119  test ?  status ?  —  ?\n• result 120  test ?  status ?  —  ?\n• result 121  test ?  status ?  —  ?\n• result 122  test ?  status ?  —  ?\n• result 123  test ?  status ?  —  ?\n• result 124  test ?  status ?  —  ?\n• result 125  test ?  status ?  —  ?\n• result 126  test ?  status ?  —  ?\n• result 127  test ?  status ?  —  ?\n• result 128  test ?  status ?  —  ?\n• result 129  test ?  status ?  —  ?\n• result 130  test ?  status ?  —  ?\n• result 131  test ?  status ?  —  ?\n• result 132  test ?  status ?  —  ?\n• result 133  test ?  status ?  —  ?\n• result 134  test ?  status ?  —  ?\n• result 135  test ?  status ?  —  ?\n• result 136  test ?  status ?  —  ?\n• result 137  test ?  status ?  —  ?\n• result 138  test ?  status ?  —  ?\n• result 139  test ?  status ?  —  ?\n• result 140  test ?  status ?  —  ?\n• result 141  test ?  status ?  —  ?\n• result 142  test ?  status ?  —  ?\n• result 143  test ?  status ?  —  ?\n• result 144  test ?  status ?  —  ?\n• result 145  test ?  status ?  —  ?\n• result 146  test ?  status ?  —  ?\n• result 147  test ?  status ?  —  ?\n• result 148  test ?  status ?  —  ?\n• result 149  test ?  status ?  —  ?\n• result 150  test ?  status ?  —  ?\n• result 151  test ?  status ?  —  ?\n• result 152  test ?  status ?  —  ?\n• result 153  test ?  status ?  —  ?\n• result 154  test ?  status ?  —  ?\n• result 155  test ?  status ?  —  ?\n• result 156  test ?  status ?  —  ?\n• result 157  test ?  status ?  —  ?\n• result 158  test ?  status ?  —  ?\n• result 159  test ?  status ?  —  ?\n• result 160  test ?  status ?  —  ?\n• result 161  test ?  status ?  —  ?\n• result 162  test ?  status ?  —  ?\n• result 163  test ?  status ?  —  ?\n• result 164  test ?  status ?  —  ?\n• result 165  test ?  status ?  —  ?\n• result 166  test ?  status ?  —  ?\n• result 167  test ?  status ?  —  ?\n• result 168  test ?  status ?  —  ?\n• result 169  test ?  status ?  —  ?\n• result 170  test ?  status ?  —  ?\n• result 171  test ?  status ?  —  ?\n• result 172  test ?  status ?  —  ?\n• result 173  test ?  status ?  —  ?\n• result 174  test ?  status ?  —  ?\n• result 175  test ?  status ?  —  ?\n• result 176  test ?  status ?  —  ?\n• result 177  test ?  status ?  —  ?\n• result 178  test ?  status ?  —  ?\n• result 179  test ?  status ?  —  ?\n• result 180  test ?  status ?  —  ?\n• result 181  test ?  status ?  —  ?\n• result 182  test ?  status ?  —  ?\n• result 183  test ?  status ?  —  ?\n• result 184  test ?  status ?  —  ?\n• result 185  test ?  status ?  —  ?\n• result 186  test ?  status ?  —  ?\n• result 187  test ?  status ?  —  ?\n• result 188  test ?  status ?  —  ?\n• result 189  test ?  status ?  —  ?\n• result 190  test ?  status ?  —  ?\n• result 191  test ?  status ?  —  ?\n• result 192  test ?  status ?  —  ?\n• result 193  test ?  status ?  —  ?\n• result 194  test ?  status ?  —  ?\n• result 195  test ?  status ?  —  ?\n• result 196  test ?  status ?  —  ?\n• result 197  test ?  status ?  —  ?\n• result 198  test ?  status ?  —  ?\n• result 199  test ?  status ?  —  ?\n\n(showing 200 of 201 on this page — narrow with filters or page through)\n\nTestmo statuses are configurable per instance, so results carry a numeric `status_id` rather than a fixed name — correlate the ids across a run before drawing conclusions about pass/fail counts."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "resultados, ninguno",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://equipo.testmo.net/api/v1/runs/3/results?page=1&per_page=50",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_list_run_results",
+     "args": {
+      "runId": 3
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No results in run 3 matching that filter."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "resultados sin corrida",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha "
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "testmo_list_run_results",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "runId must be a numeric id."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "create_cases sin permiso",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha ",
+    "allowWrites": "true"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "testmo_create_cases",
+     "args": {
+      "projectId": " 12 "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "testmo_create_cases is a write tool and writes are disabled for this Testmo instance. An admin can enable \"Allow writes\" in the plugin config."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "update_cases sin permiso",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha ",
+    "allowWrites": "true"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "testmo_update_cases",
+     "args": {
+      "projectId": " 12 "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "testmo_update_cases is a write tool and writes are disabled for this Testmo instance. An admin can enable \"Allow writes\" in the plugin config."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "delete_cases sin permiso",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha ",
+    "allowWrites": "true"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "testmo_delete_cases",
+     "args": {
+      "projectId": " 12 "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "testmo_delete_cases is a write tool and writes are disabled for this Testmo instance. An admin can enable \"Allow writes\" in the plugin config."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "create_folders sin permiso",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha ",
+    "allowWrites": "true"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "testmo_create_folders",
+     "args": {
+      "projectId": " 12 "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "testmo_create_folders is a write tool and writes are disabled for this Testmo instance. An admin can enable \"Allow writes\" in the plugin config."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "update_folders sin permiso",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha ",
+    "allowWrites": "true"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "testmo_update_folders",
+     "args": {
+      "projectId": " 12 "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "testmo_update_folders is a write tool and writes are disabled for this Testmo instance. An admin can enable \"Allow writes\" in the plugin config."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "delete_folders sin permiso",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha ",
+    "allowWrites": "true"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "testmo_delete_folders",
+     "args": {
+      "projectId": " 12 "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "testmo_delete_folders is a write tool and writes are disabled for this Testmo instance. An admin can enable \"Allow writes\" in the plugin config."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "crear casos",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha ",
+    "allowWrites": true
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://equipo.testmo.net/api/v1/projects/12/cases",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha",
+       "content-type": "application/json"
+      },
+      "body": {
+       "cases": [
+        {
+         "name": "Uno",
+         "folder_id": 7,
+         "template_id": 2,
+         "state_id": 1,
+         "estimate": 60,
+         "tags": [
+          "a",
+          "b"
+         ],
+         "issues": [
+          4,
+          5
+         ],
+         "automation_links": [
+          6
+         ]
+        },
+        {
+         "name": "Dos",
+         "tags": [
+          "c"
+         ],
+         "issues": [
+          7,
+          8
+         ]
+        }
+       ]
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHQiOlt7ImlkIjoxMDF9LHt9LHsiaWQiOjEwMn1dfQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_create_cases",
+     "args": {
+      "projectId": " 12 ",
+      "cases": [
+       {
+        "name": " Uno ",
+        "folderId": "7",
+        "templateId": 2,
+        "stateId": 1,
+        "estimate": 60,
+        "tags": "a, b,,",
+        "issues": [
+         "4",
+         "x",
+         5
+        ],
+        "automationLinks": [
+         6
+        ]
+       },
+       {
+        "name": "Dos",
+        "folderId": null,
+        "tags": [
+         " c ",
+         ""
+        ],
+        "issues": "7,8"
+       }
+      ]
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Created 2 case(s) in project 12. New ids: 101, 102."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "crear casos, respuesta vacía",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha ",
+    "allowWrites": true
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://equipo.testmo.net/api/v1/projects/12/cases",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha",
+       "content-type": "application/json"
+      },
+      "body": {
+       "cases": [
+        {
+         "name": "x"
+        }
+       ]
+      }
+     },
+     "reply": {
+      "status": 204,
+      "headers": {},
+      "body": ""
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_create_cases",
+     "args": {
+      "projectId": " 12 ",
+      "cases": [
+       {
+        "name": "x"
+       }
+      ]
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Created 1 case(s) in project 12."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "crear casos sin lista",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha ",
+    "allowWrites": true
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "testmo_create_cases",
+     "args": {
+      "projectId": " 12 ",
+      "cases": "x"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Error: `cases` must be a non-empty array."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "crear casos de más",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha ",
+    "allowWrites": true
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "testmo_create_cases",
+     "args": {
+      "projectId": " 12 ",
+      "cases": [
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       }
+      ]
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Error: at most 100 cases per call (got 101)."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "crear casos sin nombre",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha ",
+    "allowWrites": true
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "testmo_create_cases",
+     "args": {
+      "projectId": " 12 ",
+      "cases": [
+       {
+        "name": "x"
+       },
+       null
+      ]
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "cases[1].name is required."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "crear casos sin proyecto",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha ",
+    "allowWrites": true
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "testmo_create_cases",
+     "args": {
+      "cases": [
+       {
+        "name": "x"
+       }
+      ]
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "projectId must be a numeric id."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "cambiar casos",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha ",
+    "allowWrites": true
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "PATCH",
+      "url": "https://equipo.testmo.net/api/v1/projects/12/cases",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha",
+       "content-type": "application/json"
+      },
+      "body": {
+       "ids": [
+        1,
+        2
+       ],
+       "name": "N",
+       "folder_id": 3,
+       "state_id": 4,
+       "status_id": 5,
+       "tags": [],
+       "issues": [
+        1
+       ],
+       "automation_links": [
+        2
+       ]
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_update_cases",
+     "args": {
+      "projectId": " 12 ",
+      "ids": [
+       "1",
+       2,
+       "x",
+       -3,
+       4.5
+      ],
+      "name": "N",
+      "folderId": 3,
+      "stateId": 4,
+      "statusId": 5,
+      "estimate": "",
+      "tags": [],
+      "issues": [
+       1
+      ],
+      "automationLinks": "2"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Updated 2 case(s) in project 12 — set name, folder_id, state_id, status_id, tags, issues, automation_links on ids 1, 2."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "cambiar casos sin cambios",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha ",
+    "allowWrites": true
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "testmo_update_cases",
+     "args": {
+      "projectId": " 12 ",
+      "ids": 1
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Error: pass at least one field to change."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "cambiar casos sin números",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha ",
+    "allowWrites": true
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "testmo_update_cases",
+     "args": {
+      "projectId": " 12 ",
+      "name": "x"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "ids is required — pass one or more numeric ids."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "cambiar casos de más",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha ",
+    "allowWrites": true
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "testmo_update_cases",
+     "args": {
+      "projectId": " 12 ",
+      "name": "x",
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20,
+       21,
+       22,
+       23,
+       24,
+       25,
+       26,
+       27,
+       28,
+       29,
+       30,
+       31,
+       32,
+       33,
+       34,
+       35,
+       36,
+       37,
+       38,
+       39,
+       40,
+       41,
+       42,
+       43,
+       44,
+       45,
+       46,
+       47,
+       48,
+       49,
+       50,
+       51,
+       52,
+       53,
+       54,
+       55,
+       56,
+       57,
+       58,
+       59,
+       60,
+       61,
+       62,
+       63,
+       64,
+       65,
+       66,
+       67,
+       68,
+       69,
+       70,
+       71,
+       72,
+       73,
+       74,
+       75,
+       76,
+       77,
+       78,
+       79,
+       80,
+       81,
+       82,
+       83,
+       84,
+       85,
+       86,
+       87,
+       88,
+       89,
+       90,
+       91,
+       92,
+       93,
+       94,
+       95,
+       96,
+       97,
+       98,
+       99,
+       100,
+       101
+      ]
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "ids: Testmo accepts at most 100 ids per request (got 101)."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "borrar casos",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha ",
+    "allowWrites": true
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "DELETE",
+      "url": "https://equipo.testmo.net/api/v1/projects/12/cases",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha",
+       "content-type": "application/json"
+      },
+      "body": {
+       "ids": [
+        1,
+        2
+       ]
+      }
+     },
+     "reply": {
+      "status": 204,
+      "headers": {},
+      "body": ""
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_delete_cases",
+     "args": {
+      "projectId": " 12 ",
+      "ids": "1, 2"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Deleted 2 case(s) from project 12: 1, 2."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "borrar casos sin números",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha ",
+    "allowWrites": true
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "testmo_delete_cases",
+     "args": {
+      "projectId": " 12 ",
+      "ids": "todos"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "ids is required — pass one or more numeric ids."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "crear carpetas",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha ",
+    "allowWrites": true
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://equipo.testmo.net/api/v1/projects/12/folders",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha",
+       "content-type": "application/json"
+      },
+      "body": {
+       "folders": [
+        {
+         "name": "A",
+         "parent_id": 1,
+         "docs": "d",
+         "display_order": 2
+        },
+        {
+         "name": "B"
+        }
+       ]
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "W3siaWQiOjF9LHsiaWQiOjJ9XQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_create_folders",
+     "args": {
+      "projectId": " 12 ",
+      "folders": [
+       {
+        "name": "A",
+        "parentId": 1,
+        "docs": "d",
+        "displayOrder": "2"
+       },
+       {
+        "name": "B"
+       }
+      ]
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Created 2 folder(s) in project 12. New ids: 1, 2."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "crear carpetas sin lista",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha ",
+    "allowWrites": true
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "testmo_create_folders",
+     "args": {
+      "projectId": " 12 ",
+      "folders": []
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Error: `folders` must be a non-empty array."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "crear carpetas de más",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha ",
+    "allowWrites": true
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "testmo_create_folders",
+     "args": {
+      "projectId": " 12 ",
+      "folders": [
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       },
+       {
+        "name": "x"
+       }
+      ]
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Error: at most 100 folders per call (got 101)."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "crear carpetas sin nombre",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha ",
+    "allowWrites": true
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "testmo_create_folders",
+     "args": {
+      "projectId": " 12 ",
+      "folders": [
+       {
+        "name": " "
+       }
+      ]
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "folders[0].name is required."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "cambiar carpetas",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha ",
+    "allowWrites": true
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "PATCH",
+      "url": "https://equipo.testmo.net/api/v1/projects/12/folders",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha",
+       "content-type": "application/json"
+      },
+      "body": {
+       "ids": [
+        1
+       ],
+       "name": "N",
+       "parent_id": 2,
+       "docs": "d"
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_update_folders",
+     "args": {
+      "projectId": " 12 ",
+      "ids": [
+       1
+      ],
+      "name": "N",
+      "parentId": 2,
+      "docs": "d"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Updated 1 folder(s) in project 12 — set name, parent_id, docs on ids 1."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "cambiar carpetas sin cambios",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha ",
+    "allowWrites": true
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "testmo_update_folders",
+     "args": {
+      "projectId": " 12 ",
+      "ids": [
+       1
+      ]
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Error: pass at least one field to change."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "borrar carpetas",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha ",
+    "allowWrites": true
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "DELETE",
+      "url": "https://equipo.testmo.net/api/v1/projects/12/folders",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha",
+       "content-type": "application/json"
+      },
+      "body": {
+       "ids": [
+        3
+       ]
+      }
+     },
+     "reply": {
+      "status": 204,
+      "headers": {},
+      "body": ""
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_delete_folders",
+     "args": {
+      "projectId": " 12 ",
+      "ids": [
+       3
+      ]
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Deleted 1 folder(s) from project 12: 3."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "credencial rechazada",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha ",
+    "allowWrites": true
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "DELETE",
+      "url": "https://equipo.testmo.net/api/v1/projects/12/cases",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha",
+       "content-type": "application/json"
+      },
+      "body": {
+       "ids": [
+        1
+       ]
+      }
+     },
+     "reply": {
+      "status": 401,
+      "headers": {},
+      "body": ""
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_delete_cases",
+     "args": {
+      "projectId": " 12 ",
+      "ids": [
+       1
+      ]
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Testmo rejected the request (401). Check the API token, and note that some endpoints (users, groups, roles) need an admin account — the token's own permissions are the ceiling."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "no existe",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha ",
+    "allowWrites": true
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "DELETE",
+      "url": "https://equipo.testmo.net/api/v1/projects/12/cases",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha",
+       "content-type": "application/json"
+      },
+      "body": {
+       "ids": [
+        1
+       ]
+      }
+     },
+     "reply": {
+      "status": 404,
+      "headers": {},
+      "body": ""
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_delete_cases",
+     "args": {
+      "projectId": " 12 ",
+      "ids": [
+       1
+      ]
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Not found (check the project / run / case id)."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "falla con campos",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha ",
+    "allowWrites": true
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "DELETE",
+      "url": "https://equipo.testmo.net/api/v1/projects/12/cases",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha",
+       "content-type": "application/json"
+      },
+      "body": {
+       "ids": [
+        1
+       ]
+      }
+     },
+     "reply": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJtZXNzYWdlIjoieCIsImVycm9ycyI6eyJuYW1lIjpbInVubyIsImRvcyJdLCJkb2NzIjoidHJlcyJ9fQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_delete_cases",
+     "args": {
+      "projectId": " 12 ",
+      "ids": [
+       1
+      ]
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "HTTP 422 — name: uno, dos; docs: tres"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "falla con una lista",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha ",
+    "allowWrites": true
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "DELETE",
+      "url": "https://equipo.testmo.net/api/v1/projects/12/cases",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha",
+       "content-type": "application/json"
+      },
+      "body": {
+       "ids": [
+        1
+       ]
+      }
+     },
+     "reply": {
+      "status": 422,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJlcnJvcnMiOlsidW5vIiwiZG9zIl19"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_delete_cases",
+     "args": {
+      "projectId": " 12 ",
+      "ids": [
+       1
+      ]
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "HTTP 422 — 0: uno; 1: dos"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "falla con detalle",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha ",
+    "allowWrites": true
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "DELETE",
+      "url": "https://equipo.testmo.net/api/v1/projects/12/cases",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha",
+       "content-type": "application/json"
+      },
+      "body": {
+       "ids": [
+        1
+       ]
+      }
+     },
+     "reply": {
+      "status": 400,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJlcnJvcnMiOnt9LCJlcnJvciI6eyJtZXNzYWdlIjoidW5vIn19"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_delete_cases",
+     "args": {
+      "projectId": " 12 ",
+      "ids": [
+       1
+      ]
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "HTTP 400 — uno"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "falla con mensaje",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha ",
+    "allowWrites": true
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "DELETE",
+      "url": "https://equipo.testmo.net/api/v1/projects/12/cases",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha",
+       "content-type": "application/json"
+      },
+      "body": {
+       "ids": [
+        1
+       ]
+      }
+     },
+     "reply": {
+      "status": 500,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJtZXNzYWdlIjoibW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tIn0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_delete_cases",
+     "args": {
+      "projectId": " 12 ",
+      "ids": [
+       1
+      ]
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "HTTP 500 — mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm…"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "falla sin JSON",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha ",
+    "allowWrites": true
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "DELETE",
+      "url": "https://equipo.testmo.net/api/v1/projects/12/cases",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha",
+       "content-type": "application/json"
+      },
+      "body": {
+       "ids": [
+        1
+       ]
+      }
+     },
+     "reply": {
+      "status": 502,
+      "headers": {},
+      "body": "PGh0bWw+"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_delete_cases",
+     "args": {
+      "projectId": " 12 ",
+      "ids": [
+       1
+      ]
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "HTTP 502 — Testmo HTTP 502"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "redirección",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha ",
+    "allowWrites": true
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "DELETE",
+      "url": "https://equipo.testmo.net/api/v1/projects/12/cases",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha",
+       "content-type": "application/json"
+      },
+      "body": {
+       "ids": [
+        1
+       ]
+      }
+     },
+     "reply": {
+      "status": 302,
+      "headers": {
+       "location": "https://otro.com"
+      },
+      "body": ""
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_delete_cases",
+     "args": {
+      "projectId": " 12 ",
+      "ids": [
+       1
+      ]
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "the server answered with a redirect"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "sin conexión",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha ",
+    "allowWrites": true
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "DELETE",
+      "url": "https://equipo.testmo.net/api/v1/projects/12/cases",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha",
+       "content-type": "application/json"
+      },
+      "body": {
+       "ids": [
+        1
+       ]
+      }
+     },
+     "reply": {
+      "error": "sin red"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_delete_cases",
+     "args": {
+      "projectId": " 12 ",
+      "ids": [
+       1
+      ]
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "sin red"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "JSON roto",
+   "config": {
+    "baseUrl": "https://Equipo.testmo.net/x?y=1",
+    "apiToken": " ficha ",
+    "allowWrites": true
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "DELETE",
+      "url": "https://equipo.testmo.net/api/v1/projects/12/cases",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha",
+       "content-type": "application/json"
+      },
+      "body": {
+       "ids": [
+        1
+       ]
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {},
+      "body": "eyJhIjo="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "testmo_delete_cases",
+     "args": {
+      "projectId": " 12 ",
+      "ids": [
+       1
+      ]
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Deleted 1 case(s) from project 12: 1."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

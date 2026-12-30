@@ -3,3 +3,9 @@
 
 pub mod atlassian;
 pub mod confluence;
+pub mod jira;
+pub mod jira_sm;
+pub mod odoo;
+pub mod tempo;
+pub mod testmo;
+pub mod zoho;

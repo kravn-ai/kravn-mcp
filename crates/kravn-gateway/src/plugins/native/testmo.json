@@ -1,0 +1,614 @@
+{
+  "manifest": {
+    "id": "kravn-testmo",
+    "name": "Testmo",
+    "version": "0.1.0",
+    "type": "mcp-server",
+    "description": "Read your Testmo test-management instance over MCP via the REST API v1: projects, milestones, manual test runs and their per-test results (with failure notes), the test case repository and its folders, CI automation runs and sources, exploratory sessions and users. Ask \"why did last night's regression run fail\" or \"which cases have no automation\" without leaving the chat. Optionally (off by default) enable writes to create / update / delete repository cases and folders. Requires a Testmo API token: Testmo → your profile → API tokens.",
+    "author": "Kravn",
+    "priority": 100,
+    "configSchema": {
+      "type": "object",
+      "properties": {
+        "baseUrl": {
+          "type": "string",
+          "title": "Site URL",
+          "description": "Your Testmo site, e.g. https://your-team.testmo.net (https only — no path, no trailing slash needed)."
+        },
+        "apiToken": {
+          "type": "string",
+          "title": "API Token",
+          "description": "Testmo API token. Create it under your profile → API tokens, or ask an admin for a dedicated API user. The token's own permissions are the ceiling: the users/groups/roles endpoints need a site admin and return 403 otherwise. Stored encrypted, never shown to the model.",
+          "secret": true
+        },
+        "allowWrites": {
+          "type": "boolean",
+          "title": "Allow writes (create / update / delete)",
+          "description": "Off by default: only the read tools are exposed. Turn it on to also expose create/update/delete for repository CASES and FOLDERS — the only things the Testmo API can write (manual runs, milestones and results are read-only in the API). Writes are BULK: one call can change up to 100 rows, and deletes are permanent. Pair this with the maker-checker approval gate, and keep the token's Testmo permissions as the real ceiling."
+        }
+      },
+      "required": [
+        "baseUrl",
+        "apiToken"
+      ]
+    }
+  },
+  "tools": [
+    {
+      "name": "testmo_list_projects",
+      "description": "List the Testmo projects this token can see (id + name). Start here — nearly every other Testmo tool takes a projectId.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "number",
+            "description": "Page number (default 1)."
+          },
+          "perPage": {
+            "type": "number",
+            "description": "Rows per page (default 50, max 100)."
+          }
+        }
+      }
+    },
+    {
+      "name": "testmo_get_project",
+      "description": "Get one project by id, with its full configuration as stored in Testmo.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "description": "Numeric project id (from testmo_list_projects)."
+          }
+        },
+        "required": [
+          "projectId"
+        ]
+      }
+    },
+    {
+      "name": "testmo_list_milestones",
+      "description": "List a project's milestones — the releases/sprints test activity is grouped under. Use it to scope runs and sessions to a delivery.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "description": "Numeric project id."
+          },
+          "page": {
+            "type": "number",
+            "description": "Page number (default 1)."
+          },
+          "perPage": {
+            "type": "number",
+            "description": "Rows per page (default 50, max 100)."
+          }
+        },
+        "required": [
+          "projectId"
+        ]
+      }
+    },
+    {
+      "name": "testmo_list_runs",
+      "description": "List a project's manual test runs with their aggregated statistics — the \"how did this test cycle go\" view. Use testmo_list_run_results for the per-test detail of one run.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "description": "Numeric project id."
+          },
+          "page": {
+            "type": "number",
+            "description": "Page number (default 1)."
+          },
+          "perPage": {
+            "type": "number",
+            "description": "Rows per page (default 50, max 100)."
+          }
+        },
+        "required": [
+          "projectId"
+        ]
+      }
+    },
+    {
+      "name": "testmo_get_run",
+      "description": "Get one test run by id: its configuration, milestone and aggregated result statistics.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string",
+            "description": "Numeric run id."
+          }
+        },
+        "required": [
+          "runId"
+        ]
+      }
+    },
+    {
+      "name": "testmo_list_run_results",
+      "description": "The per-test results logged in one run — who logged what, when, with elapsed time and failure notes. This is the tool for \"why did this run fail\" and for pulling failure notes into a report. Filter by `statusId` to isolate failures, or by date/user. Testmo statuses are configurable per instance, so results carry a numeric `status_id` rather than a fixed name — correlate the ids across a run before drawing conclusions about pass/fail counts.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string",
+            "description": "Numeric run id."
+          },
+          "statusId": {
+            "type": "string",
+            "description": "Optional status id to filter to (e.g. only failed results)."
+          },
+          "createdBy": {
+            "type": "string",
+            "description": "Optional user id — only results logged by that person."
+          },
+          "createdAfter": {
+            "type": "string",
+            "description": "Optional ISO 8601 timestamp, e.g. 2026-02-17T00:00:00Z."
+          },
+          "createdBefore": {
+            "type": "string",
+            "description": "Optional ISO 8601 timestamp."
+          },
+          "expands": {
+            "type": "string",
+            "description": "Optional related data to inline, e.g. \"issues,users\"."
+          },
+          "page": {
+            "type": "number",
+            "description": "Page number (default 1)."
+          },
+          "perPage": {
+            "type": "number",
+            "description": "Rows per page (default 50, max 100)."
+          }
+        },
+        "required": [
+          "runId"
+        ]
+      }
+    },
+    {
+      "name": "testmo_list_cases",
+      "description": "List a project's test cases — the case repository. Each row carries its folder, template, state/status ids and whether it has automation coverage. Filter by `folderId` to walk one part of the tree (see testmo_list_folders), or by creation date.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "description": "Numeric project id."
+          },
+          "folderId": {
+            "type": "string",
+            "description": "Optional folder id to list only that folder's cases."
+          },
+          "templateId": {
+            "type": "string",
+            "description": "Optional template id filter."
+          },
+          "createdAfter": {
+            "type": "string",
+            "description": "Optional ISO 8601 timestamp."
+          },
+          "createdBefore": {
+            "type": "string",
+            "description": "Optional ISO 8601 timestamp."
+          },
+          "page": {
+            "type": "number",
+            "description": "Page number (default 1)."
+          },
+          "perPage": {
+            "type": "number",
+            "description": "Rows per page (default 50, max 100)."
+          }
+        },
+        "required": [
+          "projectId"
+        ]
+      }
+    },
+    {
+      "name": "testmo_list_folders",
+      "description": "List a project's case folders — the tree the test case repository is organised into.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "description": "Numeric project id."
+          },
+          "page": {
+            "type": "number",
+            "description": "Page number (default 1)."
+          },
+          "perPage": {
+            "type": "number",
+            "description": "Rows per page (default 50, max 100)."
+          }
+        },
+        "required": [
+          "projectId"
+        ]
+      }
+    },
+    {
+      "name": "testmo_list_automation_runs",
+      "description": "List a project's AUTOMATION runs — the results your CI pipeline submits to Testmo, as opposed to the manual runs in testmo_list_runs. Use it to see whether a pipeline is reporting and how it is trending.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "description": "Numeric project id."
+          },
+          "page": {
+            "type": "number",
+            "description": "Page number (default 1)."
+          },
+          "perPage": {
+            "type": "number",
+            "description": "Rows per page (default 50, max 100)."
+          }
+        },
+        "required": [
+          "projectId"
+        ]
+      }
+    },
+    {
+      "name": "testmo_get_automation_run",
+      "description": "Get one automation run by id: its source, configurations, threads and aggregated statistics.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string",
+            "description": "Numeric automation run id."
+          }
+        },
+        "required": [
+          "runId"
+        ]
+      }
+    },
+    {
+      "name": "testmo_list_automation_sources",
+      "description": "List a project's automation sources — the named pipelines/suites (e.g. \"e2e\", \"unit\") that submit automation runs. Use it to know which pipelines are wired up at all.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "description": "Numeric project id."
+          },
+          "page": {
+            "type": "number",
+            "description": "Page number (default 1)."
+          },
+          "perPage": {
+            "type": "number",
+            "description": "Rows per page (default 50, max 100)."
+          }
+        },
+        "required": [
+          "projectId"
+        ]
+      }
+    },
+    {
+      "name": "testmo_list_sessions",
+      "description": "List a project's exploratory testing sessions with their result statistics — the unscripted testing alongside runs and automation.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "description": "Numeric project id."
+          },
+          "page": {
+            "type": "number",
+            "description": "Page number (default 1)."
+          },
+          "perPage": {
+            "type": "number",
+            "description": "Rows per page (default 50, max 100)."
+          }
+        },
+        "required": [
+          "projectId"
+        ]
+      }
+    },
+    {
+      "name": "testmo_list_users",
+      "description": "List Testmo users (id + name), to resolve the user ids that appear on runs and results. Site admins see extended detail; a non-admin token may get a 403 here.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "number",
+            "description": "Page number (default 1)."
+          },
+          "perPage": {
+            "type": "number",
+            "description": "Rows per page (default 50, max 100)."
+          }
+        }
+      }
+    }
+  ],
+  "optional": [
+    {
+      "name": "testmo_create_cases",
+      "description": "Create one or more repository test cases in a project (up to 100 per call). Only `name` is required per case; everything else is optional. Returns the created ids. Ids like folder_id / template_id / state_id are instance-specific — read them off an existing case or folder (testmo_list_cases / testmo_list_folders) before passing them, rather than assuming a value.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "description": "Numeric project id."
+          },
+          "cases": {
+            "type": "array",
+            "description": "The cases to create (max 100).",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "Case title (required)."
+                },
+                "folderId": {
+                  "type": "number",
+                  "description": "Folder to file the case under."
+                },
+                "templateId": {
+                  "type": "number",
+                  "description": "Case template id."
+                },
+                "stateId": {
+                  "type": "number",
+                  "description": "Workflow state id."
+                },
+                "estimate": {
+                  "type": "number",
+                  "description": "Estimate, in seconds."
+                },
+                "tags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Tag names."
+                },
+                "issues": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "description": "Linked issue ids."
+                },
+                "automationLinks": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "description": "Linked automation test ids."
+                }
+              },
+              "required": [
+                "name"
+              ]
+            }
+          }
+        },
+        "required": [
+          "projectId",
+          "cases"
+        ]
+      }
+    },
+    {
+      "name": "testmo_update_cases",
+      "description": "Update repository test cases IN BULK: every field you pass is applied to EVERY id in `ids` (Testmo has no per-case write route). Pass one id to edit a single case. Fields left out are untouched. Common use: move cases to another folder, or set a workflow state across a batch. Ids like folder_id / template_id / state_id are instance-specific — read them off an existing case or folder (testmo_list_cases / testmo_list_folders) before passing them, rather than assuming a value.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "description": "Numeric project id."
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "description": "Case ids to update (max 100). ALL of them get the same values."
+          },
+          "name": {
+            "type": "string",
+            "description": "New title — careful, this sets the SAME title on every id."
+          },
+          "folderId": {
+            "type": "number",
+            "description": "Move the cases into this folder."
+          },
+          "stateId": {
+            "type": "number",
+            "description": "New workflow state id."
+          },
+          "statusId": {
+            "type": "number",
+            "description": "New status id."
+          },
+          "estimate": {
+            "type": "number",
+            "description": "New estimate, in seconds."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Replace the tag list."
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "description": "Replace the linked issue ids."
+          },
+          "automationLinks": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "description": "Replace the linked automation test ids."
+          }
+        },
+        "required": [
+          "projectId",
+          "ids"
+        ]
+      }
+    },
+    {
+      "name": "testmo_delete_cases",
+      "description": "Permanently delete repository test cases by id (up to 100 per call). Destructive and not undoable from the API — the deleted cases and their history leave the repository.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "description": "Numeric project id."
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "description": "Case ids to delete (max 100)."
+          }
+        },
+        "required": [
+          "projectId",
+          "ids"
+        ]
+      }
+    },
+    {
+      "name": "testmo_create_folders",
+      "description": "Create one or more case folders in a project (up to 100 per call). Pass `parentId` to nest under an existing folder, or omit it for a root folder. Returns the created ids — use them as `folderId` when creating cases.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "description": "Numeric project id."
+          },
+          "folders": {
+            "type": "array",
+            "description": "The folders to create (max 100).",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "Folder name (required)."
+                },
+                "parentId": {
+                  "type": "number",
+                  "description": "Parent folder id; omit for a root-level folder."
+                },
+                "docs": {
+                  "type": "string",
+                  "description": "Optional description / notes."
+                },
+                "displayOrder": {
+                  "type": "number",
+                  "description": "Optional display order."
+                }
+              },
+              "required": [
+                "name"
+              ]
+            }
+          }
+        },
+        "required": [
+          "projectId",
+          "folders"
+        ]
+      }
+    },
+    {
+      "name": "testmo_update_folders",
+      "description": "Update case folders IN BULK — every field you pass is applied to EVERY id in `ids`. Use it to rename a folder (pass a single id) or re-parent a batch of folders.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "description": "Numeric project id."
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "description": "Folder ids to update (max 100)."
+          },
+          "name": {
+            "type": "string",
+            "description": "New name — sets the SAME name on every id."
+          },
+          "parentId": {
+            "type": "number",
+            "description": "Move the folders under this parent."
+          },
+          "docs": {
+            "type": "string",
+            "description": "New description / notes."
+          }
+        },
+        "required": [
+          "projectId",
+          "ids"
+        ]
+      }
+    },
+    {
+      "name": "testmo_delete_folders",
+      "description": "Permanently delete case folders by id (up to 100 per call). Destructive: deleting a folder takes its contents with it — list the folder's cases first if you are unsure.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "description": "Numeric project id."
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "description": "Folder ids to delete (max 100)."
+          }
+        },
+        "required": [
+          "projectId",
+          "ids"
+        ]
+      }
+    }
+  ]
+}

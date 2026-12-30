@@ -57,6 +57,24 @@ impl Host for Replay {
     }
 }
 
+/// Un sistema de mentira para lo que no está grabado: contesta lo que diga la función.
+pub struct Fake<F>(pub F);
+
+#[async_trait]
+impl<F: Fn(Request) -> Reply + Send + Sync> Host for Fake<F> {
+    async fn send(&self, request: Request) -> Result<Reply> {
+        Ok((self.0)(request))
+    }
+
+    fn now(&self) -> OffsetDateTime {
+        OffsetDateTime::UNIX_EPOCH
+    }
+
+    fn random(&self, bytes: usize) -> Vec<u8> {
+        vec![7; bytes]
+    }
+}
+
 /// El pedido en la misma forma en que lo guarda el grabador.
 fn describe(request: &Request) -> Value {
     let mut headers: Vec<_> = request.headers.iter().collect();

@@ -18,6 +18,9 @@ pub struct Definition {
     pub manifest: Manifest,
     #[serde(default)]
     pub tools: Vec<Value>,
+    /// Las que solo aparecen con cierta configuración. Cuándo, lo decide `Server::tools`.
+    #[serde(default)]
+    pub optional: Vec<Value>,
 }
 
 impl Definition {

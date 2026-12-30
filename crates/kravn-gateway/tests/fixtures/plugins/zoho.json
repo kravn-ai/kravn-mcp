@@ -1,0 +1,4455 @@
+{
+ "now": 1767225600,
+ "cases": [
+  {
+   "name": "sin configurar",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": " "
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "zoho_crm_modules",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Zoho CRM is not configured. Set the Data center, Client ID, Client Secret and Refresh Token (from a Self Client in the Zoho API Console)."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "región que no existe",
+   "config": {
+    "region": "XX",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "zoho_crm_modules",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Zoho CRM is not configured. Set the Data center, Client ID, Client Secret and Refresh Token (from a Self Client in the Zoho API Console)."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "herramienta desconocida",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "nada",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Unknown tool: nada"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "módulos",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5ldSIsImV4cGlyZXNfaW4iOjM2MDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.eu/crm/v6/settings/modules",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJtb2R1bGVzIjpbeyJhcGlfbmFtZSI6IkxlYWRzIiwicGx1cmFsX2xhYmVsIjoiTGVhZHMifSx7ImFwaV9uYW1lIjoiWCIsImFwaV9zdXBwb3J0ZWQiOmZhbHNlfSx7ImFwaV9uYW1lIjoiWSIsIm1vZHVsZV9uYW1lIjoiWWUifSx7ImFwaV9uYW1lIjoiWiJ9XX0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_modules",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "• Leads  —  Leads\n• Y  —  Ye\n• Z  —  "
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "módulos, ninguno",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5ldSIsImV4cGlyZXNfaW4iOjM2MDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.eu/crm/v6/settings/modules",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_modules",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No modules found."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "módulos, muchos",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5ldSIsImV4cGlyZXNfaW4iOjM2MDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.eu/crm/v6/settings/modules",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJtb2R1bGVzIjpbeyJhcGlfbmFtZSI6Ik1vZHVsbzAiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzEiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzIiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzMiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzQiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzUiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzYiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzciLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzgiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzkiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzEwIiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8xMSIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMTIiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzEzIiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8xNCIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMTUiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzE2IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8xNyIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMTgiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzE5IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8yMCIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMjEiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzIyIiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8yMyIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMjQiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzI1IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8yNiIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMjciLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzI4IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8yOSIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMzAiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzMxIiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8zMiIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMzMiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzM0IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8zNSIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMzYiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzM3IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8zOCIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMzkiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzQwIiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG80MSIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvNDIiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzQzIiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG80NCIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvNDUiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzQ2IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG80NyIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvNDgiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzQ5IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG81MCIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvNTEiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzUyIiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG81MyIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvNTQiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzU1IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG81NiIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvNTciLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzU4IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG81OSIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvNjAiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzYxIiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG82MiIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvNjMiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzY0IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG82NSIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvNjYiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzY3IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG82OCIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvNjkiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzcwIiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG83MSIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvNzIiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzczIiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG83NCIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvNzUiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzc2IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG83NyIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvNzgiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzc5IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG84MCIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvODEiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzgyIiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG84MyIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvODQiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzg1IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG84NiIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvODciLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzg4IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG84OSIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvOTAiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzkxIiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG85MiIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvOTMiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzk0IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG85NSIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvOTYiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzk3IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG85OCIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvOTkiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzEwMCIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMTAxIiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8xMDIiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzEwMyIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMTA0IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8xMDUiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzEwNiIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMTA3IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8xMDgiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzEwOSIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMTEwIiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8xMTEiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzExMiIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMTEzIiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8xMTQiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzExNSIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMTE2IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8xMTciLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzExOCIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMTE5IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8xMjAiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzEyMSIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMTIyIiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8xMjMiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzEyNCIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMTI1IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8xMjYiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzEyNyIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMTI4IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8xMjkiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzEzMCIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMTMxIiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8xMzIiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzEzMyIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMTM0IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8xMzUiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzEzNiIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMTM3IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8xMzgiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzEzOSIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMTQwIiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8xNDEiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzE0MiIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMTQzIiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8xNDQiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzE0NSIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMTQ2IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8xNDciLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzE0OCIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMTQ5IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8xNTAiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzE1MSIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMTUyIiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8xNTMiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzE1NCIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMTU1IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8xNTYiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzE1NyIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMTU4IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8xNTkiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzE2MCIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMTYxIiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8xNjIiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzE2MyIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMTY0IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8xNjUiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzE2NiIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMTY3IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8xNjgiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzE2OSIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMTcwIiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8xNzEiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzE3MiIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMTczIiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8xNzQiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzE3NSIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMTc2IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8xNzciLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzE3OCIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMTc5IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8xODAiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzE4MSIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMTgyIiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8xODMiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzE4NCIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMTg1IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8xODYiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzE4NyIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMTg4IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8xODkiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzE5MCIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMTkxIiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8xOTIiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzE5MyIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMTk0IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8xOTUiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzE5NiIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMTk3IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8xOTgiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzE5OSIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMjAwIiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8yMDEiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzIwMiIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMjAzIiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8yMDQiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzIwNSIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMjA2IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8yMDciLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzIwOCIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMjA5IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8yMTAiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzIxMSIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMjEyIiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8yMTMiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzIxNCIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMjE1IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8yMTYiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzIxNyIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMjE4IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8yMTkiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzIyMCIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMjIxIiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8yMjIiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzIyMyIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMjI0IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8yMjUiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzIyNiIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMjI3IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8yMjgiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzIyOSIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMjMwIiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8yMzEiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzIzMiIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMjMzIiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8yMzQiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzIzNSIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMjM2IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8yMzciLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzIzOCIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMjM5IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8yNDAiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzI0MSIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMjQyIiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8yNDMiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzI0NCIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMjQ1IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8yNDYiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzI0NyIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMjQ4IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8yNDkiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzI1MCIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMjUxIiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8yNTIiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzI1MyIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMjU0IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8yNTUiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzI1NiIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMjU3IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8yNTgiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzI1OSIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMjYwIiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8yNjEiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzI2MiIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMjYzIiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8yNjQiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzI2NSIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMjY2IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8yNjciLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzI2OCIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMjY5IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8yNzAiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzI3MSIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMjcyIiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8yNzMiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzI3NCIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMjc1IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8yNzYiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzI3NyIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMjc4IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8yNzkiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzI4MCIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMjgxIiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8yODIiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzI4MyIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMjg0IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8yODUiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzI4NiIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMjg3IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8yODgiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzI4OSIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMjkwIiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8yOTEiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzI5MiIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMjkzIiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8yOTQiLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzI5NSIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMjk2IiwicGx1cmFsX2xhYmVsIjoieCJ9LHsiYXBpX25hbWUiOiJNb2R1bG8yOTciLCJwbHVyYWxfbGFiZWwiOiJ4In0seyJhcGlfbmFtZSI6Ik1vZHVsbzI5OCIsInBsdXJhbF9sYWJlbCI6IngifSx7ImFwaV9uYW1lIjoiTW9kdWxvMjk5IiwicGx1cmFsX2xhYmVsIjoieCJ9XX0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_modules",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "• Modulo0  —  x\n• Modulo1  —  x\n• Modulo2  —  x\n• Modulo3  —  x\n• Modulo4  —  x\n• Modulo5  —  x\n• Modulo6  —  x\n• Modulo7  —  x\n• Modulo8  —  x\n• Modulo9  —  x\n• Modulo10  —  x\n• Modulo11  —  x\n• Modulo12  —  x\n• Modulo13  —  x\n• Modulo14  —  x\n• Modulo15  —  x\n• Modulo16  —  x\n• Modulo17  —  x\n• Modulo18  —  x\n• Modulo19  —  x\n• Modulo20  —  x\n• Modulo21  —  x\n• Modulo22  —  x\n• Modulo23  —  x\n• Modulo24  —  x\n• Modulo25  —  x\n• Modulo26  —  x\n• Modulo27  —  x\n• Modulo28  —  x\n• Modulo29  —  x\n• Modulo30  —  x\n• Modulo31  —  x\n• Modulo32  —  x\n• Modulo33  —  x\n• Modulo34  —  x\n• Modulo35  —  x\n• Modulo36  —  x\n• Modulo37  —  x\n• Modulo38  —  x\n• Modulo39  —  x\n• Modulo40  —  x\n• Modulo41  —  x\n• Modulo42  —  x\n• Modulo43  —  x\n• Modulo44  —  x\n• Modulo45  —  x\n• Modulo46  —  x\n• Modulo47  —  x\n• Modulo48  —  x\n• Modulo49  —  x\n• Modulo50  —  x\n• Modulo51  —  x\n• Modulo52  —  x\n• Modulo53  —  x\n• Modulo54  —  x\n• Modulo55  —  x\n• Modulo56  —  x\n• Modulo57  —  x\n• Modulo58  —  x\n• Modulo59  —  x\n• Modulo60  —  x\n• Modulo61  —  x\n• Modulo62  —  x\n• Modulo63  —  x\n• Modulo64  —  x\n• Modulo65  —  x\n• Modulo66  —  x\n• Modulo67  —  x\n• Modulo68  —  x\n• Modulo69  —  x\n• Modulo70  —  x\n• Modulo71  —  x\n• Modulo72  —  x\n• Modulo73  —  x\n• Modulo74  —  x\n• Modulo75  —  x\n• Modulo76  —  x\n• Modulo77  —  x\n• Modulo78  —  x\n• Modulo79  —  x\n• Modulo80  —  x\n• Modulo81  —  x\n• Modulo82  —  x\n• Modulo83  —  x\n• Modulo84  —  x\n• Modulo85  —  x\n• Modulo86  —  x\n• Modulo87  —  x\n• Modulo88  —  x\n• Modulo89  —  x\n• Modulo90  —  x\n• Modulo91  —  x\n• Modulo92  —  x\n• Modulo93  —  x\n• Modulo94  —  x\n• Modulo95  —  x\n• Modulo96  —  x\n• Modulo97  —  x\n• Modulo98  —  x\n• Modulo99  —  x\n• Modulo100  —  x\n• Modulo101  —  x\n• Modulo102  —  x\n• Modulo103  —  x\n• Modulo104  —  x\n• Modulo105  —  x\n• Modulo106  —  x\n• Modulo107  —  x\n• Modulo108  —  x\n• Modulo109  —  x\n• Modulo110  —  x\n• Modulo111  —  x\n• Modulo112  —  x\n• Modulo113  —  x\n• Modulo114  —  x\n• Modulo115  —  x\n• Modulo116  —  x\n• Modulo117  —  x\n• Modulo118  —  x\n• Modulo119  —  x\n• Modulo120  —  x\n• Modulo121  —  x\n• Modulo122  —  x\n• Modulo123  —  x\n• Modulo124  —  x\n• Modulo125  —  x\n• Modulo126  —  x\n• Modulo127  —  x\n• Modulo128  —  x\n• Modulo129  —  x\n• Modulo130  —  x\n• Modulo131  —  x\n• Modulo132  —  x\n• Modulo133  —  x\n• Modulo134  —  x\n• Modulo135  —  x\n• Modulo136  —  x\n• Modulo137  —  x\n• Modulo138  —  x\n• Modulo139  —  x\n• Modulo140  —  x\n• Modulo141  —  x\n• Modulo142  —  x\n• Modulo143  —  x\n• Modulo144  —  x\n• Modulo145  —  x\n• Modulo146  —  x\n• Modulo147  —  x\n• Modulo148  —  x\n• Modulo149  —  x\n• Modulo150  —  x\n• Modulo151  —  x\n• Modulo152  —  x\n• Modulo153  —  x\n• Modulo154  —  x\n• Modulo155  —  x\n• Modulo156  —  x\n• Modulo157  —  x\n• Modulo158  —  x\n• Modulo159  —  x\n• Modulo160  —  x\n• Modulo161  —  x\n• Modulo162  —  x\n• Modulo163  —  x\n• Modulo164  —  x\n• Modulo165  —  x\n• Modulo166  —  x\n• Modulo167  —  x\n• Modulo168  —  x\n• Modulo169  —  x\n• Modulo170  —  x\n• Modulo171  —  x\n• Modulo172  —  x\n• Modulo173  —  x\n• Modulo174  —  x\n• Modulo175  —  x\n• Modulo176  —  x\n• Modulo177  —  x\n• Modulo178  —  x\n• Modulo179  —  x\n• Modulo180  —  x\n• Modulo181  —  x\n• Modulo182  —  x\n• Modulo183  —  x\n• Modulo184  —  x\n• Modulo185  —  x\n• Modulo186  —  x\n• Modulo187  —  x\n• Modulo188  —  x\n• Modulo189  —  x\n• Modulo190  —  x\n• Modulo191  —  x\n• Modulo192  —  x\n• Modulo193  —  x\n• Modulo194  —  x\n• Modulo195  —  x\n• Modulo196  —  x\n• Modulo197  —  x\n• Modulo198  —  x\n• Modulo199  —  x\n• Modulo200  —  x\n• Modulo201  —  x\n• Modulo202  —  x\n• Modulo203  —  x\n• Modulo204  —  x\n• Modulo205  —  x\n• Modulo206  —  x\n• Modulo207  —  x\n• Modulo208  —  x\n• Modulo209  —  x\n• Modulo210  —  x\n• Modulo211  —  x\n• Modulo212  —  x\n• Modulo213  —  x\n• Modulo214  —  x\n• Modulo215  —  x\n• Modulo216  —  x\n• Modulo217  —  x\n• Modulo218  —  x\n• Modulo219  —  x\n• Modulo220  —  x\n• Modulo221  —  x\n• Modulo222  —  x\n• Modulo223  —  x\n• Modulo224  —  x\n• Modulo225  —  x\n• Modulo226  —  x\n• Modulo227  —  x\n• Modu…"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "campos",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5ldSIsImV4cGlyZXNfaW4iOjM2MDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.eu/crm/v6/settings/fields?module=Leads",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJmaWVsZHMiOlt7ImFwaV9uYW1lIjoiRW1haWwiLCJkYXRhX3R5cGUiOiJlbWFpbCIsImZpZWxkX2xhYmVsIjoiQ29ycmVvIn0seyJhcGlfbmFtZSI6IlgiLCJkYXRhX3R5cGUiOiJ0ZXh0In1dfQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_fields",
+     "args": {
+      "module": "Leads"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Fields of Leads (2):\n\n• Email  (email)  —  Correo\n• X  (text)  —  "
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "campos, ninguno",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5ldSIsImV4cGlyZXNfaW4iOjM2MDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.eu/crm/v6/settings/fields?module=Leads",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_fields",
+     "args": {
+      "module": "Leads"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Fields of Leads (0):\n\n"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "campos sin módulo",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "zoho_crm_fields",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Invalid module — use its API name, e.g. Leads, Contacts, Deals."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "registros",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5ldSIsImV4cGlyZXNfaW4iOjM2MDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.eu/crm/v6/Leads?fields=Last_Name%2CEmail&page=2&per_page=200",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJkYXRhIjpbeyJpZCI6IjEiLCJMYXN0X05hbWUiOiLDkWFuZMO6IiwiQWNjb3VudF9OYW1lIjp7Im5hbWUiOiJBY21lIiwiaWQiOiIyIn0sIlRhZyI6W119XSwiaW5mbyI6eyJjb3VudCI6MX19"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_get_records",
+     "args": {
+      "module": "Leads",
+      "fields": "Last_Name,Email",
+      "page": 2,
+      "perPage": 900
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "1 Leads record(s):\n\n[\n  {\n    \"id\": \"1\",\n    \"Last_Name\": \"Ñandú\",\n    \"Account_Name\": {\n      \"name\": \"Acme\",\n      \"id\": \"2\"\n    },\n    \"Tag\": []\n  }\n]"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "registros sin campos",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5ldSIsImV4cGlyZXNfaW4iOjM2MDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.eu/crm/v6/Leads?per_page=1",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 204,
+      "headers": {},
+      "body": ""
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_get_records",
+     "args": {
+      "module": "Leads",
+      "fields": "",
+      "perPage": -1
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "0 Leads record(s):\n\n[]"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "registros, montos enteros",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5ldSIsImV4cGlyZXNfaW4iOjM2MDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.eu/crm/v6/Leads?per_page=50",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {},
+      "body": "eyJkYXRhIjpbeyJBbW91bnQiOjE1MDAuMCwiUmF0ZSI6MC41LCJCaWciOlsyLjBdfV19"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_get_records",
+     "args": {
+      "module": "Leads"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "1 Leads record(s):\n\n[\n  {\n    \"Amount\": 1500,\n    \"Rate\": 0.5,\n    \"Big\": [\n      2\n    ]\n  }\n]"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "registros, muchos",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5ldSIsImV4cGlyZXNfaW4iOjM2MDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.eu/crm/v6/Leads?per_page=50",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJkYXRhIjpbeyJpZCI6IjAiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiMSIsIngiOiJ5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eSJ9LHsiaWQiOiIyIiwieCI6Inl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5In0seyJpZCI6IjMiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiNCIsIngiOiJ5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eSJ9LHsiaWQiOiI1IiwieCI6Inl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5In0seyJpZCI6IjYiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiNyIsIngiOiJ5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eSJ9LHsiaWQiOiI4IiwieCI6Inl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5In0seyJpZCI6IjkiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiMTAiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiMTEiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiMTIiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiMTMiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiMTQiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiMTUiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiMTYiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiMTciLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiMTgiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiMTkiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiMjAiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiMjEiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiMjIiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiMjMiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiMjQiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiMjUiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiMjYiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiMjciLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiMjgiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiMjkiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiMzAiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiMzEiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiMzIiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiMzMiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiMzQiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiMzUiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiMzYiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiMzciLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiMzgiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiMzkiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiNDAiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiNDEiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiNDIiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiNDMiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiNDQiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiNDUiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiNDYiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiNDciLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiNDgiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiNDkiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiNTAiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiNTEiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiNTIiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiNTMiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiNTQiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiNTUiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiNTYiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiNTciLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiNTgiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiNTkiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiNjAiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiNjEiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiNjIiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiNjMiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiNjQiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiNjUiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiNjYiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiNjciLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiNjgiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiNjkiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiNzAiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiNzEiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiNzIiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiNzMiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiNzQiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiNzUiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiNzYiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiNzciLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiNzgiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiNzkiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiODAiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiODEiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiODIiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiODMiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiODQiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiODUiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiODYiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiODciLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiODgiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiODkiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiOTAiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiOTEiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiOTIiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiOTMiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiOTQiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiOTUiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiOTYiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiOTciLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiOTgiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifSx7ImlkIjoiOTkiLCJ4IjoieXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXkifV19"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_get_records",
+     "args": {
+      "module": "Leads"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "100 Leads record(s):\n\n[\n  {\n    \"id\": \"0\",\n    \"x\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n  },\n  {\n    \"id\": \"1\",\n    \"x\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n  },\n  {\n    \"id\": \"2\",\n    \"x\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n  },\n  {\n    \"id\": \"3\",\n    \"x\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n  },\n  {\n    \"id\": \"4\",\n    \"x\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n  },\n  {\n    \"id\": \"5\",\n    \"x\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n  },\n  {\n    \"id\": \"6\",\n    \"x\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n  },\n  {\n    \"id\": \"7\",\n    \"x\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n  },\n  {\n    \"id\": \"8\",\n    \"x\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n  },\n  {\n    \"id\": \"9\",\n    \"x\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n  },\n  {\n    \"id\": \"10\",\n    \"x\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n  },\n  {\n    \"id\": \"11\",\n    \"x\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n  },\n  {\n    \"id\": \"12\",\n    \"x\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n  },\n  {\n    \"id\": \"13\",\n    \"x\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n  },\n  {\n    \"id\": \"14\",\n    \"x\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n  },\n  {\n    \"id\": \"15\",\n    \"x\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n  },\n  {\n    \"id\": \"16\",\n    \"x\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n  },\n  {\n    \"id\": \"17\",\n    \"x\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n  },\n  {\n    \"id\": \"18\",\n    \"x\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n  },\n  {\n    \"id\": \"19\",\n    \"x\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n  },\n  {\n    \"id\": \"20\",\n    \"x\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n  },\n  {\n    \"id\": \"21\",\n    \"x\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n  },\n  {\n    \"id\": \"22\",\n    \"x\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n  },\n  {\n    \"id\": \"23\",\n    \"x\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n  },\n  {\n    \"id\": \"24\",\n    \"x\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n  },\n  {\n    \"id\": \"25\",\n    \"x\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n  },\n  {\n    \"id\": \"26\",\n    \"x\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n  },\n  {\n    \"id\": \"27\",\n    \"x\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n  },\n  {\n    \"id\": \"28\",\n    \"x\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n  },\n  {\n    \"id\": \"29\",\n    \"x\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n  },\n  {\n    \"id\": \"30\",\n    \"x\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n  },\n  {\n    \"id\": \"31\",\n    \"x\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n  },\n  {\n    \"id\": \"32\",\n    \"x\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n  },\n  {\n    \"id\": \"33\",\n    \"x\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n  },\n  {\n    \"id\": \"34\",\n    \"x\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n  },\n  {\n    \"id\": \"35\",\n    \"x\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n  },\n  {\n    \"id\": \"36\",\n    \"x\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n  },\n  {\n    \"id\": \"37\",\n    \"x\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n  },\n  {\n    \"id\": \"38\",\n    \"x\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n  },\n  {\n    \"id\": \"39\",\n    \"x\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n  },\n  {\n    \"id\": \"40\",\n    \"x\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n  },\n  {\n    \"id\": \"41\",\n    \"x\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n  },\n  {\n    \"id\": \"42\",\n    \"x\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n  },\n  {\n    \"id\": \"43\",\n    \"x\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n  },\n  {\n    \"id\": \"44\",\n    \"x\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n  },\n  {\n    \"id\": \"45\",\n    \"x\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"\n  },\n  {\n  …"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "registros de un módulo inventado",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "zoho_crm_get_records",
+     "args": {
+      "module": "../users"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Invalid module — use its API name, e.g. Leads, Contacts, Deals."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "buscar por criterio",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5ldSIsImV4cGlyZXNfaW4iOjM2MDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.eu/crm/v6/Leads/search?fields=Email%2CPhone&per_page=50&criteria=%28%28Last_Name%3Aequals%3AO%27%C3%91+a%29and%28City%3Astarts_with%3AS%26n%29%29",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJkYXRhIjpbeyJpZCI6IjEiLCJMYXN0X05hbWUiOiLDkWFuZMO6IiwiQWNjb3VudF9OYW1lIjp7Im5hbWUiOiJBY21lIiwiaWQiOiIyIn0sIlRhZyI6W119XSwiaW5mbyI6eyJjb3VudCI6MX19"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_search",
+     "args": {
+      "module": "Leads",
+      "criteria": "((Last_Name:equals:O'Ñ a)and(City:starts_with:S&n))",
+      "email": "a@b.c",
+      "fields": [
+       "Email",
+       "Phone"
+      ]
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "1 Leads record(s):\n\n[\n  {\n    \"id\": \"1\",\n    \"Last_Name\": \"Ñandú\",\n    \"Account_Name\": {\n      \"name\": \"Acme\",\n      \"id\": \"2\"\n    },\n    \"Tag\": []\n  }\n]"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "buscar por palabra",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5ldSIsImV4cGlyZXNfaW4iOjM2MDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.eu/crm/v6/Leads/search?per_page=50&word=a+b*-_.%7E",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 204,
+      "headers": {},
+      "body": ""
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_search",
+     "args": {
+      "module": "Leads",
+      "criteria": "",
+      "word": "a b*-_.~"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "0 Leads record(s):\n\n[]"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "buscar por correo",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5ldSIsImV4cGlyZXNfaW4iOjM2MDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.eu/crm/v6/Leads/search?per_page=50&email=a%2B1%40b.c",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJkYXRhIjpbeyJpZCI6IjEiLCJMYXN0X05hbWUiOiLDkWFuZMO6IiwiQWNjb3VudF9OYW1lIjp7Im5hbWUiOiJBY21lIiwiaWQiOiIyIn0sIlRhZyI6W119XSwiaW5mbyI6eyJjb3VudCI6MX19"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_search",
+     "args": {
+      "module": "Leads",
+      "email": "a+1@b.c",
+      "phone": "1"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "1 Leads record(s):\n\n[\n  {\n    \"id\": \"1\",\n    \"Last_Name\": \"Ñandú\",\n    \"Account_Name\": {\n      \"name\": \"Acme\",\n      \"id\": \"2\"\n    },\n    \"Tag\": []\n  }\n]"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "buscar por teléfono",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5ldSIsImV4cGlyZXNfaW4iOjM2MDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.eu/crm/v6/Leads/search?per_page=50&phone=123",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJkYXRhIjpbeyJpZCI6IjEiLCJMYXN0X05hbWUiOiLDkWFuZMO6IiwiQWNjb3VudF9OYW1lIjp7Im5hbWUiOiJBY21lIiwiaWQiOiIyIn0sIlRhZyI6W119XSwiaW5mbyI6eyJjb3VudCI6MX19"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_search",
+     "args": {
+      "module": "Leads",
+      "phone": 123
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "1 Leads record(s):\n\n[\n  {\n    \"id\": \"1\",\n    \"Last_Name\": \"Ñandú\",\n    \"Account_Name\": {\n      \"name\": \"Acme\",\n      \"id\": \"2\"\n    },\n    \"Tag\": []\n  }\n]"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "buscar sin módulo",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "zoho_crm_search",
+     "args": {
+      "word": "x"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Invalid module — use its API name, e.g. Leads, Contacts, Deals."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "registro",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5ldSIsImV4cGlyZXNfaW4iOjM2MDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.eu/crm/v6/Leads/1?fields=Email",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJkYXRhIjpbeyJpZCI6IjEiLCJMYXN0X05hbWUiOiLDkWFuZMO6IiwiQWNjb3VudF9OYW1lIjp7Im5hbWUiOiJBY21lIiwiaWQiOiIyIn0sIlRhZyI6W119XSwiaW5mbyI6eyJjb3VudCI6MX19"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_get_record",
+     "args": {
+      "module": "Leads",
+      "id": 1,
+      "fields": "Email"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "{\n  \"id\": \"1\",\n  \"Last_Name\": \"Ñandú\",\n  \"Account_Name\": {\n    \"name\": \"Acme\",\n    \"id\": \"2\"\n  },\n  \"Tag\": []\n}"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "registro, respuesta sin datos",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5ldSIsImV4cGlyZXNfaW4iOjM2MDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.eu/crm/v6/Leads/1",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJpbmZvIjoxfQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_get_record",
+     "args": {
+      "module": "Leads",
+      "id": "1"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "{\n  \"info\": 1\n}"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "registro, respuesta vacía",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5ldSIsImV4cGlyZXNfaW4iOjM2MDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.eu/crm/v6/Leads/1",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 204,
+      "headers": {},
+      "body": ""
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_get_record",
+     "args": {
+      "module": "Leads",
+      "id": "1"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "{\n  \"data\": []\n}"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "borrar, respuesta vacía",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5ldSIsImV4cGlyZXNfaW4iOjM2MDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "DELETE",
+      "url": "https://www.zohoapis.eu/crm/v6/Leads?ids=1",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 204,
+      "headers": {},
+      "body": ""
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_delete",
+     "args": {
+      "module": "Leads",
+      "ids": [
+       "1"
+      ]
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "[]"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "registro con un número inventado",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "zoho_crm_get_record",
+     "args": {
+      "module": "Leads",
+      "id": "1/actions"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Invalid record id (Zoho ids are numeric)."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "consulta",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5ldSIsImV4cGlyZXNfaW4iOjM2MDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://www.zohoapis.eu/crm/v6/coql",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta",
+       "content-type": "application/json"
+      },
+      "body": {
+       "select_query": "SELECT Stage, SUM(Amount) FROM Deals"
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJkYXRhIjpbeyJTdGFnZSI6IldvbiIsIlNVTShBbW91bnQpIjoxMC41fV19"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_coql",
+     "args": {
+      "query": " SELECT Stage, SUM(Amount) FROM Deals "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "1 row(s):\n\n[\n  {\n    \"Stage\": \"Won\",\n    \"SUM(Amount)\": 10.5\n  }\n]"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "consulta vacía",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "zoho_crm_coql",
+     "args": {
+      "query": " "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Error: query (a COQL SELECT statement) is required."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "consulta mal escrita",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5ldSIsImV4cGlyZXNfaW4iOjM2MDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://www.zohoapis.eu/crm/v6/coql",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta",
+       "content-type": "application/json"
+      },
+      "body": {
+       "select_query": "x"
+      }
+     },
+     "reply": {
+      "status": 400,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJjb2RlIjoiU1lOVEFYX0VSUk9SIiwibWVzc2FnZSI6IiIsInN0YXR1cyI6ImVycm9yIn0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_coql",
+     "args": {
+      "query": "x"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Zoho CRM error: SYNTAX_ERROR"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "crear",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5ldSIsImV4cGlyZXNfaW4iOjM2MDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://www.zohoapis.eu/crm/v6/Leads",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta",
+       "content-type": "application/json"
+      },
+      "body": {
+       "data": [
+        {
+         "Last_Name": "Ñ"
+        }
+       ]
+      }
+     },
+     "reply": {
+      "status": 201,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJkYXRhIjpbeyJjb2RlIjoiU1VDQ0VTUyIsImRldGFpbHMiOnsiaWQiOiIxIn0sInN0YXR1cyI6InN1Y2Nlc3MifV19"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_create",
+     "args": {
+      "module": "Leads",
+      "records": "[{\"Last_Name\":\"Ñ\"}]"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "[\n  {\n    \"code\": \"SUCCESS\",\n    \"details\": {\n      \"id\": \"1\"\n    },\n    \"status\": \"success\"\n  }\n]"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "crear con una lista ya armada",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5ldSIsImV4cGlyZXNfaW4iOjM2MDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://www.zohoapis.eu/crm/v6/Leads",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta",
+       "content-type": "application/json"
+      },
+      "body": {
+       "data": [
+        {
+         "Last_Name": "x"
+        }
+       ]
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJvdHJhIjoxfQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_create",
+     "args": {
+      "module": "Leads",
+      "records": [
+       {
+        "Last_Name": "x"
+       }
+      ]
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "{\n  \"otra\": 1\n}"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "crear sin lista",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "zoho_crm_create",
+     "args": {
+      "module": "Leads",
+      "records": "{\"a\":1}"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Error: records must be a non-empty JSON array."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "crear sin registros",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "zoho_crm_create",
+     "args": {
+      "module": "Leads"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Error: records must be a non-empty JSON array."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "crear, JSON roto",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "zoho_crm_create",
+     "args": {
+      "module": "Leads",
+      "records": "[{"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "records must be valid JSON."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "cambiar",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5ldSIsImV4cGlyZXNfaW4iOjM2MDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "PUT",
+      "url": "https://www.zohoapis.eu/crm/v6/Leads/1",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta",
+       "content-type": "application/json"
+      },
+      "body": {
+       "data": [
+        {
+         "Email": "a@b.c"
+        }
+       ]
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJkYXRhIjpbeyJjb2RlIjoiU1VDQ0VTUyIsImRldGFpbHMiOnsiaWQiOiIxIn0sInN0YXR1cyI6InN1Y2Nlc3MifV19"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_update",
+     "args": {
+      "module": "Leads",
+      "id": "1",
+      "record": "{\"Email\":\"a@b.c\"}"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "[\n  {\n    \"code\": \"SUCCESS\",\n    \"details\": {\n      \"id\": \"1\"\n    },\n    \"status\": \"success\"\n  }\n]"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "cambiar sin datos",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "zoho_crm_update",
+     "args": {
+      "module": "Leads",
+      "id": "1",
+      "record": ""
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Error: record must be a JSON object of fields."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "cambiar con un texto",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "zoho_crm_update",
+     "args": {
+      "module": "Leads",
+      "id": "1",
+      "record": "\"x\""
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Error: record must be a JSON object of fields."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "cambiar, JSON roto",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "zoho_crm_update",
+     "args": {
+      "module": "Leads",
+      "id": "1",
+      "record": "x"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "record must be valid JSON."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "cambiar sin número",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "zoho_crm_update",
+     "args": {
+      "module": "Leads",
+      "record": "{}"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Invalid record id (Zoho ids are numeric)."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "borrar",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5ldSIsImV4cGlyZXNfaW4iOjM2MDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "DELETE",
+      "url": "https://www.zohoapis.eu/crm/v6/Leads?ids=1%2C2",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJkYXRhIjpbeyJjb2RlIjoiU1VDQ0VTUyIsImRldGFpbHMiOnsiaWQiOiIxIn0sInN0YXR1cyI6InN1Y2Nlc3MifV19"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_delete",
+     "args": {
+      "module": "Leads",
+      "ids": "[\"1\", 2]"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "[\n  {\n    \"code\": \"SUCCESS\",\n    \"details\": {\n      \"id\": \"1\"\n    },\n    \"status\": \"success\"\n  }\n]"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "borrar con un número inventado",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "zoho_crm_delete",
+     "args": {
+      "module": "Leads",
+      "ids": [
+       "1",
+       "x"
+      ]
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Invalid record id (Zoho ids are numeric)."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "borrar sin números",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "zoho_crm_delete",
+     "args": {
+      "module": "Leads",
+      "ids": "[]"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Error: ids must be a non-empty JSON array."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "leads",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5ldSIsImV4cGlyZXNfaW4iOjM2MDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.eu/crm/v6/Leads?fields=Last_Name%2CFirst_Name%2CCompany%2CEmail%2CPhone%2CLead_Status%2CLead_Source&per_page=5",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJkYXRhIjpbeyJpZCI6IjEiLCJMYXN0X05hbWUiOiLDkWFuZMO6IiwiQWNjb3VudF9OYW1lIjp7Im5hbWUiOiJBY21lIiwiaWQiOiIyIn0sIlRhZyI6W119XSwiaW5mbyI6eyJjb3VudCI6MX19"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_leads",
+     "args": {
+      "limit": 5
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "1 Leads record(s):\n\n[\n  {\n    \"id\": \"1\",\n    \"Last_Name\": \"Ñandú\",\n    \"Account_Name\": {\n      \"name\": \"Acme\",\n      \"id\": \"2\"\n    },\n    \"Tag\": []\n  }\n]"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "leads con texto",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5ldSIsImV4cGlyZXNfaW4iOjM2MDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.eu/crm/v6/Leads/search?word=a+b&fields=Last_Name%2CFirst_Name%2CCompany%2CEmail%2CPhone%2CLead_Status%2CLead_Source&per_page=50",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 204,
+      "headers": {},
+      "body": ""
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_leads",
+     "args": {
+      "query": " a b "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "0 Leads record(s):\n\n[]"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "contacts",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5ldSIsImV4cGlyZXNfaW4iOjM2MDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.eu/crm/v6/Contacts?fields=Last_Name%2CFirst_Name%2CEmail%2CPhone%2CAccount_Name%2CTitle&per_page=5",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJkYXRhIjpbeyJpZCI6IjEiLCJMYXN0X05hbWUiOiLDkWFuZMO6IiwiQWNjb3VudF9OYW1lIjp7Im5hbWUiOiJBY21lIiwiaWQiOiIyIn0sIlRhZyI6W119XSwiaW5mbyI6eyJjb3VudCI6MX19"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_contacts",
+     "args": {
+      "limit": 5
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "1 Contacts record(s):\n\n[\n  {\n    \"id\": \"1\",\n    \"Last_Name\": \"Ñandú\",\n    \"Account_Name\": {\n      \"name\": \"Acme\",\n      \"id\": \"2\"\n    },\n    \"Tag\": []\n  }\n]"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "contacts con texto",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5ldSIsImV4cGlyZXNfaW4iOjM2MDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.eu/crm/v6/Contacts/search?word=a+b&fields=Last_Name%2CFirst_Name%2CEmail%2CPhone%2CAccount_Name%2CTitle&per_page=50",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 204,
+      "headers": {},
+      "body": ""
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_contacts",
+     "args": {
+      "query": " a b "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "0 Contacts record(s):\n\n[]"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "accounts",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5ldSIsImV4cGlyZXNfaW4iOjM2MDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.eu/crm/v6/Accounts?fields=Account_Name%2CPhone%2CWebsite%2CIndustry%2CBilling_City&per_page=5",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJkYXRhIjpbeyJpZCI6IjEiLCJMYXN0X05hbWUiOiLDkWFuZMO6IiwiQWNjb3VudF9OYW1lIjp7Im5hbWUiOiJBY21lIiwiaWQiOiIyIn0sIlRhZyI6W119XSwiaW5mbyI6eyJjb3VudCI6MX19"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_accounts",
+     "args": {
+      "limit": 5
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "1 Accounts record(s):\n\n[\n  {\n    \"id\": \"1\",\n    \"Last_Name\": \"Ñandú\",\n    \"Account_Name\": {\n      \"name\": \"Acme\",\n      \"id\": \"2\"\n    },\n    \"Tag\": []\n  }\n]"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "accounts con texto",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5ldSIsImV4cGlyZXNfaW4iOjM2MDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.eu/crm/v6/Accounts/search?word=a+b&fields=Account_Name%2CPhone%2CWebsite%2CIndustry%2CBilling_City&per_page=50",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 204,
+      "headers": {},
+      "body": ""
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_accounts",
+     "args": {
+      "query": " a b "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "0 Accounts record(s):\n\n[]"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "deals",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5ldSIsImV4cGlyZXNfaW4iOjM2MDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.eu/crm/v6/Deals?fields=Deal_Name%2CStage%2CAmount%2CClosing_Date%2CAccount_Name%2CPipeline&per_page=5",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJkYXRhIjpbeyJpZCI6IjEiLCJMYXN0X05hbWUiOiLDkWFuZMO6IiwiQWNjb3VudF9OYW1lIjp7Im5hbWUiOiJBY21lIiwiaWQiOiIyIn0sIlRhZyI6W119XSwiaW5mbyI6eyJjb3VudCI6MX19"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_deals",
+     "args": {
+      "limit": 5
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "1 Deals record(s):\n\n[\n  {\n    \"id\": \"1\",\n    \"Last_Name\": \"Ñandú\",\n    \"Account_Name\": {\n      \"name\": \"Acme\",\n      \"id\": \"2\"\n    },\n    \"Tag\": []\n  }\n]"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "deals con texto",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5ldSIsImV4cGlyZXNfaW4iOjM2MDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.eu/crm/v6/Deals/search?word=a+b&fields=Deal_Name%2CStage%2CAmount%2CClosing_Date%2CAccount_Name%2CPipeline&per_page=50",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 204,
+      "headers": {},
+      "body": ""
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_deals",
+     "args": {
+      "query": " a b "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "0 Deals record(s):\n\n[]"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "el token se guarda",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5ldS8iLCJleHBpcmVzX2luIjozNjAwfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.eu/crm/v6/settings/modules",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.eu/crm/v6/settings/modules",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_modules",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No modules found."
+        }
+       ],
+       "isError": false
+      }
+     }
+    },
+    {
+     "tool": "zoho_crm_modules",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No modules found."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "un token por vencer no se usa",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5ldSIsImV4cGlyZXNfaW4iOjYwfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.eu/crm/v6/settings/modules",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJvdHJhIiwiYXBpX2RvbWFpbiI6Imh0dHBzOi8vd3d3LnpvaG9hcGlzLmV1IiwiZXhwaXJlc19pbiI6MzYwMH0="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.eu/crm/v6/settings/modules",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken otra"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_modules",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No modules found."
+        }
+       ],
+       "isError": false
+      }
+     }
+    },
+    {
+     "tool": "zoho_crm_modules",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No modules found."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "un token sin duración vale una hora",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5ldSJ9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.eu/crm/v6/settings/modules",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.eu/crm/v6/settings/modules",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_modules",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No modules found."
+        }
+       ],
+       "isError": false
+      }
+     }
+    },
+    {
+     "tool": "zoho_crm_modules",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No modules found."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "token rechazado, se renueva",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5ldSIsImV4cGlyZXNfaW4iOjM2MDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.eu/crm/v6/settings/modules",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 401,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJvdHJhIiwiYXBpX2RvbWFpbiI6Imh0dHBzOi8vd3d3LnpvaG9hcGlzLmV1IiwiZXhwaXJlc19pbiI6MzYwMH0="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.eu/crm/v6/settings/modules",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken otra"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.eu/crm/v6/settings/modules",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken otra"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_modules",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No modules found."
+        }
+       ],
+       "isError": false
+      }
+     }
+    },
+    {
+     "tool": "zoho_crm_modules",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No modules found."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "token rechazado dos veces",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5ldSIsImV4cGlyZXNfaW4iOjM2MDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.eu/crm/v6/settings/modules",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 401,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    },
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJvdHJhIiwiYXBpX2RvbWFpbiI6Imh0dHBzOi8vd3d3LnpvaG9hcGlzLmV1IiwiZXhwaXJlc19pbiI6MzYwMH0="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.eu/crm/v6/settings/modules",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken otra"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 401,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJjb2RlIjoiSU5WQUxJRF9UT0tFTiJ9"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_modules",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Zoho CRM error: INVALID_TOKEN"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "token de otro sitio",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3pvaG9hcGlzLmV1Lm1hbG8uY29tIiwiZXhwaXJlc19pbiI6MzYwMH0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_modules",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Zoho token response returned an unexpected api_domain."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "token de un sitio parecido",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL21hbG96b2hvYXBpcy5ldSIsImV4cGlyZXNfaW4iOjM2MDB9"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_modules",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Zoho token response returned an unexpected api_domain."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "token sin https",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwOi8vd3d3LnpvaG9hcGlzLmV1IiwiZXhwaXJlc19pbiI6MzYwMH0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_modules",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Zoho token response returned an unexpected api_domain."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "token sin sitio",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImV4cGlyZXNfaW4iOjM2MDB9"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_modules",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Zoho token response returned an unexpected api_domain."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "token, falla",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJlcnJvciI6ImludmFsaWRfY2xpZW50In0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_modules",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Zoho token refresh failed: invalid_client"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "token, falla sin motivo",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 500,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_modules",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Zoho token refresh failed: HTTP 500"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "token, falla sin JSON",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 502,
+      "headers": {},
+      "body": "PGh0bWw+"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_modules",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Zoho token endpoint returned a non-JSON response (HTTP 502)."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "token sin conexión",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "error": "sin red"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_modules",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Could not reach the Zoho accounts server: sin red"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "falla con mensaje",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5ldSIsImV4cGlyZXNfaW4iOjM2MDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.eu/crm/v6/settings/modules",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 500,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJtZXNzYWdlIjoibW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tIn0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_modules",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Zoho CRM error: mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm…"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "falla con código",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5ldSIsImV4cGlyZXNfaW4iOjM2MDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.eu/crm/v6/settings/modules",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 403,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJjb2RlIjoiTk9fUEVSTUlTU0lPTiJ9"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_modules",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Zoho CRM error: NO_PERMISSION"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "falla sin motivo",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5ldSIsImV4cGlyZXNfaW4iOjM2MDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.eu/crm/v6/settings/modules",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 404,
+      "headers": {},
+      "body": ""
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_modules",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Zoho CRM error: HTTP 404"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "falla con estado 200",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5ldSIsImV4cGlyZXNfaW4iOjM2MDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.eu/crm/v6/settings/modules",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJzdGF0dXMiOiJlcnJvciIsIm1lc3NhZ2UiOiJ1bm8ifQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_modules",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Zoho CRM error: uno"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "falla sin JSON",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5ldSIsImV4cGlyZXNfaW4iOjM2MDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.eu/crm/v6/settings/modules",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 502,
+      "headers": {},
+      "body": "PGh0bWw+"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_modules",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Zoho returned a non-JSON response (HTTP 502)."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "respuesta vacía",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5ldSIsImV4cGlyZXNfaW4iOjM2MDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.eu/crm/v6/settings/modules",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {},
+      "body": ""
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_modules",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No modules found."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "redirección",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5ldSIsImV4cGlyZXNfaW4iOjM2MDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.eu/crm/v6/settings/modules",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 302,
+      "headers": {
+       "location": "https://otro.com"
+      },
+      "body": ""
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_modules",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Could not reach Zoho CRM: the server answered with a redirect"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "sin conexión",
+   "config": {
+    "region": " eu ",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.eu/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5ldSIsImV4cGlyZXNfaW4iOjM2MDB9"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.eu/crm/v6/settings/modules",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "error": "sin red"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_modules",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Could not reach Zoho CRM: sin red"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "región US",
+   "config": {
+    "region": "US",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.com/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5jb20iLCJleHBpcmVzX2luIjozNjAwfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.com/crm/v6/settings/modules",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_modules",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No modules found."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "región IN",
+   "config": {
+    "region": "IN",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.in/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5jb20iLCJleHBpcmVzX2luIjozNjAwfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.com/crm/v6/settings/modules",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_modules",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No modules found."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "región AU",
+   "config": {
+    "region": "AU",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.com.au/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5jb20iLCJleHBpcmVzX2luIjozNjAwfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.com/crm/v6/settings/modules",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_modules",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No modules found."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "región JP",
+   "config": {
+    "region": "JP",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.jp/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5jb20iLCJleHBpcmVzX2luIjozNjAwfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.com/crm/v6/settings/modules",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_modules",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No modules found."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "región CA",
+   "config": {
+    "region": "CA",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zohocloud.ca/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5jb20iLCJleHBpcmVzX2luIjozNjAwfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.com/crm/v6/settings/modules",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_modules",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No modules found."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "región CN",
+   "config": {
+    "region": "CN",
+    "clientId": "cliente",
+    "clientSecret": "secreto&=+ ñ",
+    "refreshToken": "renovar"
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://accounts.zoho.com.cn/oauth/v2/token",
+      "headers": {
+       "accept": "application/json",
+       "content-type": "application/x-www-form-urlencoded"
+      },
+      "body": "grant_type=refresh_token&client_id=cliente&client_secret=secreto%26%3D%2B+%C3%B1&refresh_token=renovar"
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJhY2Nlc3NfdG9rZW4iOiJjb3J0YSIsImFwaV9kb21haW4iOiJodHRwczovL3d3dy56b2hvYXBpcy5jb20iLCJleHBpcmVzX2luIjozNjAwfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://www.zohoapis.com/crm/v6/settings/modules",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Zoho-oauthtoken corta"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "zoho_crm_modules",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No modules found."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

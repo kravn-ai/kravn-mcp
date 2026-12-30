@@ -1,0 +1,367 @@
+{
+  "manifest": {
+    "id": "kravn-tempo",
+    "name": "Tempo",
+    "version": "0.1.0",
+    "type": "mcp-server",
+    "description": "Manage the team capacity plan in Tempo (Tempo Planner) over MCP via the Tempo Cloud REST API v4. Read plans and allocations, create / update / delete plans, and compare against user & team capacity (work schedules), logged time (worklogs), teams, accounts and workload schemes. Requires a Tempo API integration token: Tempo → Settings → Data Access → API integration.",
+    "author": "Kravn",
+    "priority": 100,
+    "configSchema": {
+      "type": "object",
+      "properties": {
+        "apiToken": {
+          "type": "string",
+          "title": "API Token",
+          "description": "Tempo API integration token. Create it in Tempo → Settings → Data Access → API integration → New token (grant the scopes you need, e.g. Plans, Teams, Accounts, Worklogs). Stored encrypted, never shown to the model.",
+          "secret": true
+        }
+      },
+      "required": [
+        "apiToken"
+      ]
+    }
+  },
+  "tools": [
+    {
+      "name": "tempo_get_plans",
+      "description": "List capacity plans (Tempo Planner allocations) in a date range — who is planned on what, for how many hours/day. Pass `assigneeId` (an Atlassian accountId) to see one person's plans, or omit it for everyone. Each row: plan id, work item (ISSUE/PROJECT + id), assignee, date range and hours/day.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "Range start, YYYY-MM-DD."
+          },
+          "to": {
+            "type": "string",
+            "description": "Range end, YYYY-MM-DD."
+          },
+          "assigneeId": {
+            "type": "string",
+            "description": "Optional Atlassian accountId to filter to one person."
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ]
+      }
+    },
+    {
+      "name": "tempo_get_plan",
+      "description": "Get one capacity plan by its id (full detail: work item, assignee, dates, hours/day, description).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The plan id."
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "name": "tempo_get_allocations",
+      "description": "Show the plans ALLOCATED to a specific work item (a Jira issue or project) in a date range — i.e. who is planned on it and for how long. planItemType is ISSUE or PROJECT. planItemId is the NUMERIC Jira issue/project id (NOT the \"ABC-123\" key) — get it from the Jira plugin (jira_get_issue returns the numeric id) or the issue URL. assigneeId is the Atlassian accountId. Times are hours/day (converted to Tempo seconds).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "planItemId": {
+            "type": "string",
+            "description": "Numeric Jira issue or project id."
+          },
+          "planItemType": {
+            "type": "string",
+            "enum": [
+              "ISSUE",
+              "PROJECT"
+            ],
+            "description": "ISSUE or PROJECT."
+          },
+          "from": {
+            "type": "string",
+            "description": "Range start, YYYY-MM-DD."
+          },
+          "to": {
+            "type": "string",
+            "description": "Range end, YYYY-MM-DD."
+          }
+        },
+        "required": [
+          "planItemId",
+          "planItemType",
+          "from",
+          "to"
+        ]
+      }
+    },
+    {
+      "name": "tempo_create_plan",
+      "description": "Create a capacity plan: allocate a person to a Jira issue/project for a date range at N hours/day. planItemType is ISSUE or PROJECT. planItemId is the NUMERIC Jira issue/project id (NOT the \"ABC-123\" key) — get it from the Jira plugin (jira_get_issue returns the numeric id) or the issue URL. assigneeId is the Atlassian accountId. Times are hours/day (converted to Tempo seconds).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "assigneeId": {
+            "type": "string",
+            "description": "Atlassian accountId of the person to plan."
+          },
+          "assigneeType": {
+            "type": "string",
+            "enum": [
+              "USER",
+              "GENERIC"
+            ],
+            "description": "USER (default) or GENERIC resource."
+          },
+          "planItemId": {
+            "type": "string",
+            "description": "Numeric Jira issue or project id."
+          },
+          "planItemType": {
+            "type": "string",
+            "enum": [
+              "ISSUE",
+              "PROJECT"
+            ],
+            "description": "ISSUE or PROJECT."
+          },
+          "startDate": {
+            "type": "string",
+            "description": "Plan start, YYYY-MM-DD."
+          },
+          "endDate": {
+            "type": "string",
+            "description": "Plan end, YYYY-MM-DD."
+          },
+          "hoursPerDay": {
+            "type": "number",
+            "description": "Planned hours per working day (e.g. 4 or 7.5)."
+          },
+          "description": {
+            "type": "string",
+            "description": "Optional note on the plan."
+          },
+          "includeNonWorkingDays": {
+            "type": "boolean",
+            "description": "Also plan on weekends/holidays (default false)."
+          }
+        },
+        "required": [
+          "assigneeId",
+          "planItemId",
+          "planItemType",
+          "startDate",
+          "endDate",
+          "hoursPerDay"
+        ]
+      }
+    },
+    {
+      "name": "tempo_update_plan",
+      "description": "Update an existing capacity plan by id. Only pass the fields you want to change — the rest are kept from the current plan (Tempo requires the full object, which this fills in for you). planItemType is ISSUE or PROJECT. planItemId is the NUMERIC Jira issue/project id (NOT the \"ABC-123\" key) — get it from the Jira plugin (jira_get_issue returns the numeric id) or the issue URL. assigneeId is the Atlassian accountId. Times are hours/day (converted to Tempo seconds).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The plan id to update."
+          },
+          "assigneeId": {
+            "type": "string",
+            "description": "New Atlassian accountId (optional)."
+          },
+          "assigneeType": {
+            "type": "string",
+            "enum": [
+              "USER",
+              "GENERIC"
+            ],
+            "description": "USER or GENERIC (optional)."
+          },
+          "planItemId": {
+            "type": "string",
+            "description": "New numeric Jira issue/project id (optional)."
+          },
+          "planItemType": {
+            "type": "string",
+            "enum": [
+              "ISSUE",
+              "PROJECT"
+            ],
+            "description": "ISSUE or PROJECT (optional)."
+          },
+          "startDate": {
+            "type": "string",
+            "description": "New start, YYYY-MM-DD (optional)."
+          },
+          "endDate": {
+            "type": "string",
+            "description": "New end, YYYY-MM-DD (optional)."
+          },
+          "hoursPerDay": {
+            "type": "number",
+            "description": "New planned hours per working day (optional)."
+          },
+          "description": {
+            "type": "string",
+            "description": "New note (optional)."
+          },
+          "includeNonWorkingDays": {
+            "type": "boolean",
+            "description": "Plan on weekends/holidays (optional)."
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "name": "tempo_delete_plan",
+      "description": "Delete a capacity plan by id.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The plan id to delete."
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "name": "tempo_get_user_capacity",
+      "description": "A person's WORK CAPACITY (required working time) per day over a date range, from their Tempo user schedule / workload scheme + holidays. Returns the total required hours and a per-day breakdown. Compare against tempo_get_plans to see how loaded they are.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "description": "Atlassian accountId of the person."
+          },
+          "from": {
+            "type": "string",
+            "description": "Range start, YYYY-MM-DD."
+          },
+          "to": {
+            "type": "string",
+            "description": "Range end, YYYY-MM-DD."
+          }
+        },
+        "required": [
+          "accountId",
+          "from",
+          "to"
+        ]
+      }
+    },
+    {
+      "name": "tempo_get_team_capacity",
+      "description": "Aggregate WORK CAPACITY for a whole team over a date range: fetches the team's members and sums each member's required working time (user schedule). Returns the team total plus per-member hours. Use tempo_list_teams to find the teamId.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "teamId": {
+            "type": "string",
+            "description": "The Tempo team id."
+          },
+          "from": {
+            "type": "string",
+            "description": "Range start, YYYY-MM-DD."
+          },
+          "to": {
+            "type": "string",
+            "description": "Range end, YYYY-MM-DD."
+          }
+        },
+        "required": [
+          "teamId",
+          "from",
+          "to"
+        ]
+      }
+    },
+    {
+      "name": "tempo_list_teams",
+      "description": "List Tempo teams (id + name). Optionally filter by name.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Optional case-insensitive filter over team name."
+          }
+        }
+      }
+    },
+    {
+      "name": "tempo_get_team_members",
+      "description": "List the members of a Tempo team (their Atlassian accountIds), for use with the capacity and plan tools.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "teamId": {
+            "type": "string",
+            "description": "The Tempo team id."
+          }
+        },
+        "required": [
+          "teamId"
+        ]
+      }
+    },
+    {
+      "name": "tempo_list_accounts",
+      "description": "List Tempo accounts (id, key, name, status) — the cost/billing accounts work can be booked against. Optionally filter.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Optional case-insensitive filter over account key/name."
+          }
+        }
+      }
+    },
+    {
+      "name": "tempo_get_worklogs",
+      "description": "LOGGED (actual) time in a date range — Tempo worklogs. Pass `accountId` for one person, or omit for everyone the token can see. Use this against tempo_get_plans / capacity to compare planned vs. actual.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "Range start, YYYY-MM-DD."
+          },
+          "to": {
+            "type": "string",
+            "description": "Range end, YYYY-MM-DD."
+          },
+          "accountId": {
+            "type": "string",
+            "description": "Optional Atlassian accountId to filter to one person."
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ]
+      }
+    },
+    {
+      "name": "tempo_list_workload_schemes",
+      "description": "List workload schemes — the working-hours-per-weekday definitions that underlie capacity. Shows which is the default.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  ]
+}
