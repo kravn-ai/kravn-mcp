@@ -14,7 +14,8 @@ node parity/compare.mjs auth settings/             # solo esos grupos
 - Con `KRAVN_TEST_POSTGRES=postgres://…` corre también en PostgreSQL. `cargo test` usa la misma variable. Tiene que
   ser un servidor de pruebas: cada corrida deja esquemas nuevos.
 - Los pedidos están en `scenarios/<grupo>/*.mjs`. Lo que cambia en cada corrida (tokens, ids, fechas) se compara por
-  su forma. Una diferencia aceptada va en `known`, con el motivo.
+  su forma. Una diferencia aceptada va en `known`, con el motivo. Un escenario puede ser una función que levanta lo que
+  necesita (`sso/` usa el proveedor de identidad de `idp.mjs`), y con `view` elegir qué parte de la respuesta comparar.
 
-`vectors/` genera respuestas de referencia de las piezas del TS que se prueban sin levantar nada: los contratos zod y
-lo que escribe `crypto.ts`. Las usan las pruebas de Rust desde `crates/kravn-gateway/tests/fixtures`.
+`vectors/` genera respuestas de referencia de las piezas del TS que se prueban sin levantar nada: los contratos zod,
+lo que escribe `crypto.ts` y las respuestas SAML, válidas y atacadas, con lo que contesta `node-saml`. Las usan las pruebas de Rust desde `crates/kravn-gateway/tests/fixtures`.

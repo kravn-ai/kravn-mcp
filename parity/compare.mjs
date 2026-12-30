@@ -57,6 +57,7 @@ async function boot(side, vars, engine) {
 /** Lo que cambia en cada corrida (tokens, identificadores, fechas) se reemplaza por su forma. */
 const mask = (text) => text
   .replace(/eyJ[\w-]+\.[\w-]+\.[\w-]+/g, '<token>')
+  .replace(/\bscim_[\w-]{43}/g, '<token>')
   .replace(/\b[0-9a-f]{64}\b/g, '<hash>')
   .replace(/\b[0-9a-f]{32}\b/g, '<id>')
   .replace(/("jti":")[\w-]{22}"/g, '$1<jti>"')
@@ -74,7 +75,10 @@ async function send(gateway, step) {
   }
   const res = await fetch(gateway.base + fill(step.path), { method: step.method ?? 'GET', headers, body, redirect: 'manual' });
   const text = await res.text();
-  if (step.save) for (const [name, pick] of Object.entries(step.save)) gateway.saved[name] = pick(JSON.parse(text));
+  if (step.save) {
+    const json = res.headers.get('content-type')?.includes('json') ? JSON.parse(text) : undefined;
+    for (const [name, pick] of Object.entries(step.save)) gateway.saved[name] = pick(json, res.headers);
+  }
   const shown = {};
   for (const [name, value] of res.headers) {
     if (VOLATILE.has(name) || name === 'content-length') continue;
@@ -93,12 +97,17 @@ function differences(ts, rust) {
   return out;
 }
 
-async function runGroup(name, group, engine) {
+async function runGroup(name, scenario, engine) {
+  // Un escenario que necesita un servidor propio es una función que lo levanta, y dice cómo cerrarlo en `stop`.
+  const group = typeof scenario === 'function' ? await scenario() : scenario;
   const [ts, rust] = await Promise.all(['ts', 'rust'].map((side) => boot(side, group.env ?? {}, engine)));
   let failed = 0;
   try {
     for (const step of group.steps) {
-      const found = differences(...await Promise.all([ts, rust].map((g) => send(g, step))));
+      const found = differences(...await Promise.all([ts, rust].map(async (g) => {
+        const answer = await send(g, step);
+        return group.view?.(answer) ?? answer;
+      })));
       const known = group.known?.[step.name];
       if (found.length && !known) failed++;
       const mark = !found.length ? 'igual    ' : known ? 'conocida ' : 'DIFIERE  ';
@@ -106,7 +115,7 @@ async function runGroup(name, group, engine) {
       if (!known) for (const [what, a, b] of found) console.log(`    ${what}\n      ts:   ${a}\n      rust: ${b}`);
     }
   } finally {
-    await Promise.all([ts.stop(), rust.stop()]);
+    await Promise.all([ts.stop(), rust.stop(), group.stop?.()]);
   }
   return [group.steps.length, failed];
 }

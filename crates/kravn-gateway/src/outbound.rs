@@ -122,6 +122,8 @@ impl Resolve for Rules {
 
 pub struct Outbound {
     settings: Arc<Settings>,
+    /// Autoridades propias de la empresa, en PEM. Se suman a las conocidas.
+    extra_ca: Option<String>,
     /// Un cliente por ruta, para reusar sus conexiones. El más usado al final.
     clients: Mutex<Vec<(Route, Client)>>,
 }
@@ -133,8 +135,13 @@ impl Outbound {
     pub fn new(settings: Arc<Settings>) -> Self {
         Self {
             settings,
+            extra_ca: None,
             clients: Mutex::default(),
         }
+    }
+
+    pub fn trusting(self, extra_ca: Option<String>) -> Self {
+        Self { extra_ca, ..self }
     }
 
     fn rules(&self, strict: bool) -> Rules {
@@ -198,8 +205,10 @@ impl Outbound {
             .redirect(redirects)
             .dns_resolver(Arc::new(rules))
             .connect_timeout(Duration::from_secs(10));
-        if let Some(ca) = &route.tls.ca {
+        if route.tls.ca.is_some() {
             client = client.tls_built_in_root_certs(false);
+        }
+        if let Some(ca) = route.tls.ca.as_ref().or(self.extra_ca.as_ref()) {
             for ca in Certificate::from_pem_bundle(ca.as_bytes()).context("invalid CA")? {
                 client = client.add_root_certificate(ca);
             }

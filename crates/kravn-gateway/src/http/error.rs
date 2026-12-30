@@ -63,6 +63,9 @@ impl ApiError {
     pub fn code(&self) -> &'static str {
         self.code
     }
+    pub fn message(&self) -> &str {
+        &self.message
+    }
     pub fn status(&self) -> StatusCode {
         self.status
     }

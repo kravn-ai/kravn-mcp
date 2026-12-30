@@ -58,6 +58,9 @@ pub struct Env {
     /// Dirección del chat de usuarios finales, a donde vuelve el ingreso con SSO.
     pub client_url: String,
     pub metrics_token: String,
+    /// Autoridades de certificación propias, en PEM, para los servidores de la empresa. Con el nombre que
+    /// usaba Node, porque las instalaciones ya lo tienen.
+    pub extra_ca: Option<String>,
     pub allow_stdio: bool,
     pub trust_proxy: TrustProxy,
 }
@@ -127,6 +130,14 @@ impl Env {
             },
             client_url: absolute_url("KRAVN_CLIENT_URL", &get("KRAVN_CLIENT_URL"))?,
             metrics_token: get("KRAVN_METRICS_TOKEN"),
+            extra_ca: path("NODE_EXTRA_CA_CERTS")?
+                .map(|file| {
+                    let pem = std::fs::read_to_string(&file)?;
+                    reqwest::Certificate::from_pem_bundle(pem.as_bytes())?;
+                    anyhow::Ok(pem)
+                })
+                .transpose()
+                .context("NODE_EXTRA_CA_CERTS: the certificates cannot be read")?,
             allow_stdio: choice("KRAVN_ALLOW_STDIO", &["true", "false"], "true")? == "true",
             trust_proxy: TrustProxy::parse(
                 vars.get("KRAVN_TRUST_PROXY").map_or("1", String::as_str),

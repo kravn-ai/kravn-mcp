@@ -1,11 +1,13 @@
 //! Arma los servicios que comparten todas las rutas. Espejo de `services.ts`.
 
 use crate::audit::Audit;
-use crate::auth::{jwt::Jwt, rate_limit::RateLimiter, service::AuthService};
+use crate::auth::{jwt::Jwt, rate_limit::RateLimiter, service::AuthService, sso::oidc::Oidc};
 use crate::cluster::SharedStore;
 use crate::config::{secret, Env};
+use crate::crypto::Encryptor;
 use crate::db::{teams, Store};
 use crate::logstore::LogStore;
+use crate::metrics::Metrics;
 use crate::outbound::Outbound;
 use crate::settings::Settings;
 use anyhow::Result;
@@ -22,6 +24,10 @@ pub struct Services {
     pub outbound: Arc<Outbound>,
     pub jwt: Arc<Jwt>,
     pub auth: AuthService,
+    pub encryptor: Encryptor,
+    pub shared: Arc<SharedStore>,
+    pub oidc: Oidc,
+    pub metrics: Metrics,
     pub logins: RateLimiter,
     pub audit: Audit,
     pub logs: LogStore,
@@ -41,7 +47,8 @@ impl Services {
 
     pub async fn assemble(env: Env, db: Store, secret: &str) -> Result<App> {
         let settings = Arc::new(Settings::load(db.clone()).await?);
-        let outbound = Arc::new(Outbound::new(settings.clone()));
+        let outbound = Outbound::new(settings.clone()).trusting(env.extra_ca.clone());
+        let outbound = Arc::new(outbound);
         let jwt = Arc::new(Jwt::new(secret));
         let auth = AuthService::new(db.clone(), settings.clone(), jwt.clone());
         auth.bootstrap(&env.admin_email, &env.admin_password)
@@ -52,7 +59,11 @@ impl Services {
         }
         let shared = Arc::new(SharedStore::default());
         Ok(Arc::new(Self {
-            logins: RateLimiter::new(shared, "login"),
+            logins: RateLimiter::new(shared.clone(), "login"),
+            encryptor: Encryptor::new(secret),
+            oidc: Oidc::new(outbound.clone()),
+            metrics: Metrics::default(),
+            shared,
             audit: Audit::load(db.clone(), settings.clone(), outbound.clone()).await?,
             logs: LogStore::default(),
             admin_changes: Mutex::new(()),
