@@ -12,9 +12,11 @@ pub mod http;
 pub mod logger;
 pub mod logstore;
 pub mod mcp;
+pub mod metrics;
 pub mod outbound;
 pub mod plugins;
 pub mod routes;
+pub mod scim;
 pub mod services;
 pub mod settings;
 pub mod sse;
@@ -36,13 +38,15 @@ pub fn app(services: App) -> Router {
     let mut routes = Router::new()
         .merge(routes::system::routes())
         .merge(routes::setup::routes())
-        .merge(routes::auth::routes());
+        .merge(routes::auth::routes())
+        .merge(routes::sso::routes());
     let mut panel = ui::Ui::none();
     if role.serves_gateway() {
         routes = routes
             .merge(routes::settings::routes())
             .merge(routes::users::routes())
             .merge(routes::teams::routes())
+            .merge(routes::scim::routes())
             .merge(routes::logs::routes())
             .merge(routes::audit::routes());
         panel = ui::Ui::locate(services.env.static_dir.as_deref());
@@ -50,6 +54,7 @@ pub fn app(services: App) -> Router {
     let unmatched = axum::routing::any(ui::fallback).with_state(panel);
     // Una ruta que existe con otro método responde como una que no existe, igual que Fastify.
     let routes = routes
+        .route_layer(from_fn(metrics::remember_route))
         .method_not_allowed_fallback({
             let unmatched = unmatched.clone();
             move |req: axum::extract::Request| {
@@ -59,18 +64,19 @@ pub fn app(services: App) -> Router {
             }
         })
         .fallback_service(unmatched);
-    // La capa común envuelve al enrutador entero, no a cada ruta. De afuera hacia adentro: log, origen,
-    // headers de seguridad, fin asegurado, fallas, cuerpo y auditoría.
+    // La capa común envuelve al enrutador entero, no a cada ruta. De afuera hacia adentro: log, métricas,
+    // origen, headers de seguridad, fin asegurado, fallas, cuerpo y auditoría.
     let origins = cors::origins(&services.env);
     Router::new()
         .fallback_service(routes.with_state(services.clone()))
-        .layer(from_fn_with_state(services, changes))
+        .layer(from_fn_with_state(services.clone(), changes))
         .layer(map_response(without_allow))
         .layer(from_fn(body::read))
         .layer(CatchPanicLayer::custom(panicked))
         .layer(from_fn(detach::run))
         .layer(from_fn(security::headers))
         .layer(from_fn_with_state(origins, cors::apply))
+        .layer(from_fn_with_state(services, metrics::count))
         .layer(from_fn(log::requests))
 }
 

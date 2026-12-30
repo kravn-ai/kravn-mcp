@@ -6,10 +6,10 @@ use axum::response::Response;
 use std::time::Instant;
 
 /// Anota método, ruta, estado y demora. La consulta (`?…`) no se escribe: puede llevar un token. Las sondas
-/// no se anotan, porque llegan cada pocos segundos.
+/// y las métricas no se anotan, porque se piden cada pocos segundos.
 pub async fn requests(req: Request, next: Next) -> Response {
     let path = req.uri().path().to_owned();
-    if matches!(path.as_str(), "/healthz" | "/readyz") {
+    if matches!(path.as_str(), "/healthz" | "/readyz" | "/metrics") {
         return next.run(req).await;
     }
     let (method, start) = (req.method().clone(), Instant::now());

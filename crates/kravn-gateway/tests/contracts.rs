@@ -1,6 +1,6 @@
 //! Compara el validador con respuestas reales de zod. Se regeneran con `parity/vectors/contracts.mjs`.
 
-use kravn_gateway::contracts::{auth, schema::Issues, settings, users};
+use kravn_gateway::contracts::{auth, schema::Issues, settings, sso, users};
 use serde_json::{Map, Value};
 
 /// Devuelve los textos largos que el generador guardó como `{"$repeat": n}`.
@@ -34,6 +34,8 @@ fn parse(schema: &str, input: Option<&Value>) -> Result<Value, Issues> {
         "updateTeam" => users::UPDATE_TEAM.parse(input),
         "addMember" => users::ADD_MEMBER.parse(input),
         "teamAccess" => users::TEAM_ACCESS.parse(input),
+        "updateAuthConfig" => sso::UPDATE_AUTH_CONFIG.parse(input),
+        "importSamlMetadata" => sso::IMPORT_METADATA.parse(input),
         other => panic!("contrato sin mapear: {other}"),
     }
 }

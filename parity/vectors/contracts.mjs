@@ -59,11 +59,24 @@ const cases = {
   updateTeam: [...bad, {}, { name: '' }, { description: '' }, { name: null, description: 3 }],
   addMember: [...bad, {}, { userId: '' }, { userId: 'u' }, { userId: 'u', role: 'owner' }, { userId: 'u', role: 'jefe' }],
   teamAccess: [...bad, {}, { granted: true }, { granted: true, toolIds: null }, { granted: 1, toolIds: ['a', 2] }, { granted: false, toolIds: [] }],
+  updateAuthConfig: [
+    ...bad, {}, { saml: null, oauthProviders: {} }, { saml: {}, autoProvision: 'si', defaultRole: 'root' },
+    { oauthProviders: [{ id: 'entra', label: 'Entra', discoveryUrl: 'https://idp.example/x', clientId: 'c', otro: 1 }] },
+    { oauthProviders: [{ id: 'Con Espacio', label: '', discoveryUrl: 'nada', clientId: '' }, {}, 'x'] },
+    { oauthProviders: [{ id: long(41), label: long(61), discoveryUrl: 'https://x.example', clientId: 'c', clientSecret: 5, scopes: ['a', 1], enabled: 0 }] },
+    { oauthProviders: [{ id: '', label: 'x', discoveryUrl: 'https://x.example', clientId: 'c', clientSecret: '', scopes: [], enabled: false }] },
+    { saml: { enabled: true, label: long(61), entryPoint: 5, issuer: '', idpIssuer: null, idpCert: 3, emailAttribute: '' } },
+    { saml: { enabled: true, label: '', entryPoint: 'no-es-url', idpCert: 'x', nuevo: 1 } },
+    { autoProvision: false, defaultRole: 'admin', adminEmails: ['Jefa@b.co', 'x', 3, `${long(250)}@b.co`] },
+    { adminEmails: Array(51).fill('a@b.co') }, { adminEmails: 'a@b.co' },
+  ],
+  importSamlMetadata: [...bad, {}, { url: 1, xml: null }, { url: 'x', otro: 1 }, { xml: '<a/>' }],
 };
 const schemas = {
   setup: c.setupRequestSchema, login: c.loginRequestSchema, register: c.registerRequestSchema, settings: c.appSettingsSchema,
   createUser: c.createUserSchema, updateUser: c.updateUserSchema, createTeam: c.createTeamSchema,
   updateTeam: c.updateTeamSchema, addMember: c.addTeamMemberSchema, teamAccess: c.setTeamServerAccessSchema,
+  updateAuthConfig: c.updateAuthConfigSchema, importSamlMetadata: c.importSamlMetadataSchema,
   merge: { safeParse: (patch) => {
     try { return { success: true, data: c.mergeSettings(c.defaultSettings(), patch) }; }
     catch (error) { return { success: false, error }; }

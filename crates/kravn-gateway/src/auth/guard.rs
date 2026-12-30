@@ -4,7 +4,7 @@
 //! además un permiso con `session.require(…)`.
 
 use super::service::idle_time;
-use super::AuthUser;
+use super::{jwt::Scope, AuthUser};
 use crate::contracts::permissions::{permission_matches, PLATFORM_ADMIN_TEAM_ID};
 use crate::db::{sessions, teams, tokens, users};
 use crate::http::{audit::Actor, error::ApiError};
@@ -48,6 +48,33 @@ impl Session {
 pub fn bearer(headers: &HeaderMap) -> Option<&str> {
     let value = headers.get(header::AUTHORIZATION)?.to_str().ok()?;
     Some(value.strip_prefix("Bearer ")?.trim())
+}
+
+/// La persona detrás de un token de sesión o de OAuth, para lo que no pasa por `Session`. Lo que falle
+/// adentro niega. Los tokens de un solo uso no sirven: valen solo donde se canjean.
+pub async fn token_user(app: &App, token: &str) -> Option<AuthUser> {
+    let claims = app.jwt.verify(token).ok()?;
+    if claims.scope().is_some_and(|s| s != Scope::Mcp.name()) {
+        return None;
+    }
+    let check = async {
+        if tokens::is_revoked(&app.db, &claims.jti).await? {
+            return Ok(None);
+        }
+        let Some(user) = users::by_id(&app.db, &claims.sub).await? else {
+            return Ok(None);
+        };
+        if user.disabled {
+            return Ok(None);
+        }
+        let teams = teams::ids_for_user(&app.db, &user.id).await?;
+        Ok(Some(AuthUser::new(&user, teams)))
+    };
+    let result: anyhow::Result<Option<AuthUser>> = check.await;
+    result.unwrap_or_else(|error| {
+        tracing::error!(error = %format!("{error:#}"), "authentication check failed; denying");
+        None
+    })
 }
 
 fn cookie(headers: &HeaderMap, name: &str) -> Option<String> {

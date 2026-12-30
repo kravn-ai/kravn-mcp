@@ -12,7 +12,7 @@ use crate::tls::with_ca;
 use anyhow::{anyhow, bail, Context, Result};
 use reqwest::dns::{Addrs, Name, Resolve, Resolving};
 use reqwest::redirect::{Attempt, Policy};
-use reqwest::{Client, Identity, Method, RequestBuilder, Response, Url};
+use reqwest::{Certificate, Client, Identity, Method, RequestBuilder, Response, Url};
 use std::error::Error;
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
 use std::sync::{Arc, Mutex};
@@ -123,6 +123,8 @@ impl Resolve for Rules {
 
 pub struct Outbound {
     settings: Arc<Settings>,
+    /// Autoridades propias de la empresa, en PEM. Se suman a las conocidas.
+    extra_ca: Option<String>,
     /// Un cliente por ruta, para reusar sus conexiones. El más usado al final.
     clients: Mutex<Vec<(Route, Client)>>,
 }
@@ -134,8 +136,13 @@ impl Outbound {
     pub fn new(settings: Arc<Settings>) -> Self {
         Self {
             settings,
+            extra_ca: None,
             clients: Mutex::default(),
         }
+    }
+
+    pub fn trusting(self, extra_ca: Option<String>) -> Self {
+        Self { extra_ca, ..self }
     }
 
     fn rules(&self, strict: bool) -> Rules {
@@ -200,8 +207,16 @@ impl Outbound {
             .dns_resolver(Arc::new(rules))
             .connect_timeout(Duration::from_secs(10));
         if let Some(ca) = &route.tls.ca {
-            client = client.use_preconfigured_tls(with_ca(ca, &route.tls)?);
-        } else if let (Some(cert), Some(key)) = (&route.tls.cert, &route.tls.key) {
+            return Ok(client
+                .use_preconfigured_tls(with_ca(ca, &route.tls)?)
+                .build()?);
+        }
+        if let Some(ca) = &self.extra_ca {
+            for ca in Certificate::from_pem_bundle(ca.as_bytes()).context("invalid CA")? {
+                client = client.add_root_certificate(ca);
+            }
+        }
+        if let (Some(cert), Some(key)) = (&route.tls.cert, &route.tls.key) {
             let identity = Identity::from_pem(format!("{key}\n{cert}").as_bytes());
             client = client.identity(identity.context("invalid client certificate or key")?);
         }

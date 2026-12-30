@@ -4,6 +4,7 @@ pub mod auth;
 pub mod permissions;
 pub mod schema;
 pub mod settings;
+pub mod sso;
 pub mod users;
 
 /// Idiomas del producto. Los textos viven en cada panel; acá solo se valida el código.

@@ -5,11 +5,13 @@ use super::{now, Store};
 use crate::params;
 use anyhow::Result;
 
-/// Las de ingreso van aparte porque llevan secretos: así nunca salen por `/api/settings`.
+/// Las de ingreso y las del directorio van aparte porque llevan secretos: así nunca salen por
+/// `/api/settings`.
 #[derive(Debug, Clone, Copy)]
 pub enum Document {
     App,
     Auth,
+    Scim,
 }
 
 impl Document {
@@ -17,6 +19,7 @@ impl Document {
         match self {
             Self::App => "app",
             Self::Auth => "auth",
+            Self::Scim => "scim",
         }
     }
 }
