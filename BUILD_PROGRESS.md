@@ -1170,7 +1170,9 @@ El gateway se porta de `apps/gateway` (TypeScript) a `crates/kravn-gateway`, por
 hasta el corte, que es cuando una instalación nueva pueda hacer exactamente lo mismo. Cómo se trabaja cada parte:
 `.kravn/agents/porter.md`. Cómo se compara con el TS: `parity/README.md`.
 
-**Rutas: todas (164).** Falta el corte: empaquetado, documentación de plugins y borrar `apps/gateway`.
+**Rutas: todas (164).** La imagen, el chart, el CI y `npm start` ya usan Rust. Falta borrar `apps/gateway` y `parity/`,
+con el OK del dueño. Antes hay que mudar lo que Rust todavía usa de ahí: la salida del panel (`apps/gateway/public`) y los
+paquetes de Python (`apps/gateway/assets/pyodide-wheels`). También hay que actualizar `AGENTS.md`.
 
 | Parte | Estado |
 |---|---|
@@ -1187,6 +1189,7 @@ hasta el corte, que es cuando una instalación nueva pueda hacer exactamente lo 
 | Integraciones (plugins), pipeline e intérprete de código | hecho |
 | Modelos, chat, agentes, automatizaciones, A2A | hecho |
 | Estado compartido en Redis, clave en un KMS, OpenTelemetry | hecho |
+| Imagen, chart, CI, documentación | hecho |
 | MySQL/MariaDB y SQL Server | sin decidir; pedirlos corta el arranque |
 
 **Distinto del TS a propósito:** la lista completa está en [`crates/DIFFERENCES.md`](crates/DIFFERENCES.md).
