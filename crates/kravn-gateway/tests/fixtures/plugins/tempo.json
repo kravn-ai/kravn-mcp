@@ -1,0 +1,3340 @@
+{
+ "now": 1767225600,
+ "cases": [
+  {
+   "name": "sin configurar",
+   "config": {
+    "apiToken": " "
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "tempo_list_teams",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Tempo is not configured. Add an API token — create one in Tempo → Settings → Data Access → API integration → New token, then paste it here."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "herramienta desconocida",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "nada",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Unknown tool: nada"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "planes",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://api.tempo.io/4/plans/search",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha",
+       "content-type": "application/json"
+      },
+      "body": {
+       "from": "2026-01-01",
+       "to": "2026-01-31",
+       "offset": 0,
+       "limit": 1000
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJpZCI6NywicGxhbkl0ZW0iOnsidHlwZSI6IklTU1VFIiwiaWQiOjEwMDF9LCJhc3NpZ25lZSI6eyJpZCI6ImFjYy0xIiwidHlwZSI6IlVTRVIifSwic3RhcnREYXRlIjoiMjAyNi0wMS0wNSIsImVuZERhdGUiOiIyMDI2LTAxLTA5IiwicGxhbm5lZFNlY29uZHNQZXJEYXkiOjI3MDAwLCJkZXNjcmlwdGlvbiI6Ik1pZ3JhY2nDs24gw7EgTWlncmFjacOzbiDDsSBNaWdyYWNpw7NuIMOxIE1pZ3JhY2nDs24gw7EgTWlncmFjacOzbiDDsSBNaWdyYWNpw7NuIMOxIE1pZ3JhY2nDs24gw7EgTWlncmFjacOzbiDDsSBNaWdyYWNpw7NuIMOxIE1pZ3JhY2nDs24gw7EgIiwiaW5jbHVkZU5vbldvcmtpbmdEYXlzIjp0cnVlfSx7ImlkIjo4LCJwbGFuSXRlbSI6eyJ0eXBlIjoiUFJPSkVDVCIsImlkIjo1fSwiYXNzaWduZWUiOnsiaWQiOiJhY2MtMiJ9LCJzdGFydERhdGUiOiIyMDI2LTAxLTA1Iiwic2Vjb25kc1BlckRheSI6OTAwfSx7fV19"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "tempo_get_plans",
+     "args": {
+      "from": "2026-01-01",
+      "to": "2026-01-31"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "3 plan(s) 2026-01-01 → 2026-01-31:\n\n• plan 7  ISSUE 1001  assignee acc-1  2026-01-05 → 2026-01-09  7.5h/day  “Migración ñ Migración ñ Migración ñ Migración ñ Migración ñ Migración ñ Migració…”\n• plan 8  PROJECT 5  assignee acc-2  2026-01-05 → ?  0.3h/day\n• plan ?  ? ?  assignee —  ? → ?  0.0h/day"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "planes de una persona",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/plans/user/a%3Ab%2Fc?from=2026-01-01&to=2026-01-31&offset=0&limit=1000",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "W3siaWQiOjcsInBsYW5JdGVtIjp7InR5cGUiOiJJU1NVRSIsImlkIjoxMDAxfSwiYXNzaWduZWUiOnsiaWQiOiJhY2MtMSIsInR5cGUiOiJVU0VSIn0sInN0YXJ0RGF0ZSI6IjIwMjYtMDEtMDUiLCJlbmREYXRlIjoiMjAyNi0wMS0wOSIsInBsYW5uZWRTZWNvbmRzUGVyRGF5IjoyNzAwMCwiZGVzY3JpcHRpb24iOiJNaWdyYWNpw7NuIMOxIE1pZ3JhY2nDs24gw7EgTWlncmFjacOzbiDDsSBNaWdyYWNpw7NuIMOxIE1pZ3JhY2nDs24gw7EgTWlncmFjacOzbiDDsSBNaWdyYWNpw7NuIMOxIE1pZ3JhY2nDs24gw7EgTWlncmFjacOzbiDDsSBNaWdyYWNpw7NuIMOxICIsImluY2x1ZGVOb25Xb3JraW5nRGF5cyI6dHJ1ZX1d"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "tempo_get_plans",
+     "args": {
+      "from": "2026-01-01",
+      "to": "2026-01-31",
+      "assigneeId": "a:b/c"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "1 plan(s) 2026-01-01 → 2026-01-31:\n\n• plan 7  ISSUE 1001  assignee acc-1  2026-01-05 → 2026-01-09  7.5h/day  “Migración ñ Migración ñ Migración ñ Migración ñ Migración ñ Migración ñ Migració…”"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "planes, ninguno",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://api.tempo.io/4/plans/search",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha",
+       "content-type": "application/json"
+      },
+      "body": {
+       "from": "2026-01-01",
+       "to": "2026-01-31",
+       "offset": 0,
+       "limit": 1000
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "tempo_get_plans",
+     "args": {
+      "from": "2026-01-01",
+      "to": "2026-01-31"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No plans between 2026-01-01 and 2026-01-31."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "planes de una persona, ninguno",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/plans/user/acc-1?from=2026-01-01&to=2026-01-31&offset=0&limit=1000",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbXX0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "tempo_get_plans",
+     "args": {
+      "from": "2026-01-01",
+      "to": "2026-01-31",
+      "assigneeId": "acc-1"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No plans between 2026-01-01 and 2026-01-31 for acc-1."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "planes con una fecha mal escrita",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "tempo_get_plans",
+     "args": {
+      "from": "1/1/2026",
+      "to": "2026-01-31"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "from must be a date as YYYY-MM-DD."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "planes sin fecha final",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "tempo_get_plans",
+     "args": {
+      "from": "2026-01-01"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "to must be a date as YYYY-MM-DD."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "plan",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/plans/7",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJpZCI6NywicGxhbkl0ZW0iOnsidHlwZSI6IklTU1VFIiwiaWQiOjEwMDF9LCJhc3NpZ25lZSI6eyJpZCI6ImFjYy0xIiwidHlwZSI6IlVTRVIifSwic3RhcnREYXRlIjoiMjAyNi0wMS0wNSIsImVuZERhdGUiOiIyMDI2LTAxLTA5IiwicGxhbm5lZFNlY29uZHNQZXJEYXkiOjI3MDAwLCJkZXNjcmlwdGlvbiI6Ik1pZ3JhY2nDs24gw7EgTWlncmFjacOzbiDDsSBNaWdyYWNpw7NuIMOxIE1pZ3JhY2nDs24gw7EgTWlncmFjacOzbiDDsSBNaWdyYWNpw7NuIMOxIE1pZ3JhY2nDs24gw7EgTWlncmFjacOzbiDDsSBNaWdyYWNpw7NuIMOxIE1pZ3JhY2nDs24gw7EgIiwiaW5jbHVkZU5vbldvcmtpbmdEYXlzIjp0cnVlfQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "tempo_get_plan",
+     "args": {
+      "id": 7
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "# Plan 7\nWork item: ISSUE 1001\nAssignee:  acc-1 (USER)\nDates:     2026-01-05 → 2026-01-09\nPer day:   7.5h\nIncludes non-working days: yes\n\nDescription: Migración ñ Migración ñ Migración ñ Migración ñ Migración ñ Migración ñ Migración ñ Migración ñ Migración ñ Migración ñ "
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "plan casi vacío",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/plans/a%2Fb",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "tempo_get_plan",
+     "args": {
+      "id": "a/b"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "# Plan a/b\nWork item: ? ?\nAssignee:  — (—)\nDates:     ? → ?\nPer day:   0.0h"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "plan sin número",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "tempo_get_plan",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Error: id is required."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "asignaciones",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://api.tempo.io/4/plans/search",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha",
+       "content-type": "application/json"
+      },
+      "body": {
+       "from": "2026-01-01",
+       "to": "2026-01-31",
+       "offset": 0,
+       "limit": 1000,
+       "planItemIds": [
+        "1001"
+       ],
+       "planItemTypes": [
+        "ISSUE"
+       ]
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJpZCI6NywicGxhbkl0ZW0iOnsidHlwZSI6IklTU1VFIiwiaWQiOjEwMDF9LCJhc3NpZ25lZSI6eyJpZCI6ImFjYy0xIiwidHlwZSI6IlVTRVIifSwic3RhcnREYXRlIjoiMjAyNi0wMS0wNSIsImVuZERhdGUiOiIyMDI2LTAxLTA5IiwicGxhbm5lZFNlY29uZHNQZXJEYXkiOjI3MDAwLCJkZXNjcmlwdGlvbiI6Ik1pZ3JhY2nDs24gw7EgTWlncmFjacOzbiDDsSBNaWdyYWNpw7NuIMOxIE1pZ3JhY2nDs24gw7EgTWlncmFjacOzbiDDsSBNaWdyYWNpw7NuIMOxIE1pZ3JhY2nDs24gw7EgTWlncmFjacOzbiDDsSBNaWdyYWNpw7NuIMOxIE1pZ3JhY2nDs24gw7EgIiwiaW5jbHVkZU5vbldvcmtpbmdEYXlzIjp0cnVlfV19"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "tempo_get_allocations",
+     "args": {
+      "from": "2026-01-01",
+      "to": "2026-01-31",
+      "planItemId": 1001,
+      "planItemType": " issue "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "1 allocation(s) on ISSUE 1001 (2026-01-01 → 2026-01-31):\n\n• plan 7  ISSUE 1001  assignee acc-1  2026-01-05 → 2026-01-09  7.5h/day  “Migración ñ Migración ñ Migración ñ Migración ñ Migración ñ Migración ñ Migració…”"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "asignaciones, ninguna",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://api.tempo.io/4/plans/search",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha",
+       "content-type": "application/json"
+      },
+      "body": {
+       "from": "2026-01-01",
+       "to": "2026-01-31",
+       "offset": 0,
+       "limit": 1000,
+       "planItemIds": [
+        "5"
+       ],
+       "planItemTypes": [
+        "PROJECT"
+       ]
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbXX0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "tempo_get_allocations",
+     "args": {
+      "from": "2026-01-01",
+      "to": "2026-01-31",
+      "planItemId": "5",
+      "planItemType": "PROJECT"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No one is allocated to PROJECT 5 between 2026-01-01 and 2026-01-31."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "asignaciones de otro tipo",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "tempo_get_allocations",
+     "args": {
+      "from": "2026-01-01",
+      "to": "2026-01-31",
+      "planItemId": "5",
+      "planItemType": "EPIC"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Error: planItemId and planItemType (ISSUE|PROJECT) are required."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "crear",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://api.tempo.io/4/plans",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha",
+       "content-type": "application/json"
+      },
+      "body": {
+       "assigneeType": "USER",
+       "assigneeId": "acc-1",
+       "planItemId": "1001",
+       "planItemType": "ISSUE",
+       "startDate": "2026-01-05",
+       "endDate": "2026-01-09",
+       "plannedSecondsPerDay": 27000,
+       "description": "nota",
+       "includeNonWorkingDays": true
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJpZCI6OX0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "tempo_create_plan",
+     "args": {
+      "assigneeId": " acc-1 ",
+      "planItemId": 1001,
+      "planItemType": "issue",
+      "startDate": "2026-01-05",
+      "endDate": "2026-01-09",
+      "hoursPerDay": "7.5",
+      "description": "nota",
+      "includeNonWorkingDays": true
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Created plan 9: ISSUE 1001 → acc-1, 2026-01-05–2026-01-09, 7.5h/day."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "crear para un recurso genérico",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "POST",
+      "url": "https://api.tempo.io/4/plans",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha",
+       "content-type": "application/json"
+      },
+      "body": {
+       "assigneeType": "GENERIC",
+       "assigneeId": "acc-1",
+       "planItemId": "1001",
+       "planItemType": "ISSUE",
+       "startDate": "2026-01-05",
+       "endDate": "2026-01-09",
+       "plannedSecondsPerDay": 0
+      }
+     },
+     "reply": {
+      "status": 204,
+      "headers": {},
+      "body": ""
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "tempo_create_plan",
+     "args": {
+      "assigneeId": " acc-1 ",
+      "planItemId": 1001,
+      "planItemType": "issue",
+      "startDate": "2026-01-05",
+      "endDate": "2026-01-09",
+      "hoursPerDay": 0.0001,
+      "assigneeType": "generic"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Created plan (unknown): ISSUE 1001 → acc-1, 2026-01-05–2026-01-09, 0.0h/day."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "crear sin assigneeId",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "tempo_create_plan",
+     "args": {
+      "planItemId": 1001,
+      "planItemType": "issue",
+      "startDate": "2026-01-05",
+      "endDate": "2026-01-09",
+      "hoursPerDay": "7.5"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Error: assigneeId is required."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "crear sin planItemId",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "tempo_create_plan",
+     "args": {
+      "assigneeId": " acc-1 ",
+      "planItemType": "issue",
+      "startDate": "2026-01-05",
+      "endDate": "2026-01-09",
+      "hoursPerDay": "7.5"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Error: planItemId is required."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "crear sin planItemType",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "tempo_create_plan",
+     "args": {
+      "assigneeId": " acc-1 ",
+      "planItemId": 1001,
+      "startDate": "2026-01-05",
+      "endDate": "2026-01-09",
+      "hoursPerDay": "7.5"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Error: planItemType is required."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "crear sin startDate",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "tempo_create_plan",
+     "args": {
+      "assigneeId": " acc-1 ",
+      "planItemId": 1001,
+      "planItemType": "issue",
+      "endDate": "2026-01-09",
+      "hoursPerDay": "7.5"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Error: startDate is required."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "crear sin endDate",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "tempo_create_plan",
+     "args": {
+      "assigneeId": " acc-1 ",
+      "planItemId": 1001,
+      "planItemType": "issue",
+      "startDate": "2026-01-05",
+      "hoursPerDay": "7.5"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Error: endDate is required."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "crear sin hoursPerDay",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "tempo_create_plan",
+     "args": {
+      "assigneeId": " acc-1 ",
+      "planItemId": 1001,
+      "planItemType": "issue",
+      "startDate": "2026-01-05",
+      "endDate": "2026-01-09"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Error: hoursPerDay is required."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "crear con una persona vacía",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "tempo_create_plan",
+     "args": {
+      "assigneeId": " ",
+      "planItemId": 1001,
+      "planItemType": "issue",
+      "startDate": "2026-01-05",
+      "endDate": "2026-01-09",
+      "hoursPerDay": "7.5"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Error: assigneeId is required."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "crear con una fecha mal escrita",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "tempo_create_plan",
+     "args": {
+      "assigneeId": " acc-1 ",
+      "planItemId": 1001,
+      "planItemType": "issue",
+      "startDate": "2026-01-05",
+      "endDate": "mañana",
+      "hoursPerDay": "7.5"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "endDate must be a date as YYYY-MM-DD."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "cambiar",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/plans/7",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJpZCI6NywicGxhbkl0ZW0iOnsidHlwZSI6IklTU1VFIiwiaWQiOjEwMDF9LCJhc3NpZ25lZSI6eyJpZCI6ImFjYy0xIiwidHlwZSI6IlVTRVIifSwic3RhcnREYXRlIjoiMjAyNi0wMS0wNSIsImVuZERhdGUiOiIyMDI2LTAxLTA5IiwicGxhbm5lZFNlY29uZHNQZXJEYXkiOjI3MDAwLCJkZXNjcmlwdGlvbiI6Ik1pZ3JhY2nDs24gw7EgTWlncmFjacOzbiDDsSBNaWdyYWNpw7NuIMOxIE1pZ3JhY2nDs24gw7EgTWlncmFjacOzbiDDsSBNaWdyYWNpw7NuIMOxIE1pZ3JhY2nDs24gw7EgTWlncmFjacOzbiDDsSBNaWdyYWNpw7NuIMOxIE1pZ3JhY2nDs24gw7EgIiwiaW5jbHVkZU5vbldvcmtpbmdEYXlzIjp0cnVlfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "PUT",
+      "url": "https://api.tempo.io/4/plans/7",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha",
+       "content-type": "application/json"
+      },
+      "body": {
+       "assigneeId": "acc-1",
+       "assigneeType": "USER",
+       "planItemId": "1001",
+       "planItemType": "ISSUE",
+       "startDate": "2026-01-05",
+       "endDate": "2026-01-12",
+       "plannedSecondsPerDay": 14400,
+       "description": "Migración ñ Migración ñ Migración ñ Migración ñ Migración ñ Migración ñ Migración ñ Migración ñ Migración ñ Migración ñ ",
+       "includeNonWorkingDays": true
+      }
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJpZCI6N30="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "tempo_update_plan",
+     "args": {
+      "id": 7,
+      "hoursPerDay": 4,
+      "endDate": "2026-01-12"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Updated plan 7: ISSUE 1001 → acc-1, 2026-01-05–2026-01-12, 4.0h/day."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "cambiar todo",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/plans/8",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJpZCI6OCwicGxhbkl0ZW0iOnsidHlwZSI6IlBST0pFQ1QiLCJpZCI6NX0sImFzc2lnbmVlIjp7ImlkIjoiYWNjLTIifSwic3RhcnREYXRlIjoiMjAyNi0wMS0wNSIsInNlY29uZHNQZXJEYXkiOjkwMH0="
+     }
+    },
+    {
+     "request": {
+      "method": "PUT",
+      "url": "https://api.tempo.io/4/plans/8",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha",
+       "content-type": "application/json"
+      },
+      "body": {
+       "assigneeId": "acc-1",
+       "assigneeType": "USER",
+       "planItemId": "1001",
+       "planItemType": "ISSUE",
+       "startDate": "2026-01-05",
+       "endDate": "2026-01-09",
+       "plannedSecondsPerDay": 27000,
+       "description": "",
+       "includeNonWorkingDays": false
+      }
+     },
+     "reply": {
+      "status": 204,
+      "headers": {},
+      "body": ""
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "tempo_update_plan",
+     "args": {
+      "id": "8",
+      "assigneeId": " acc-1 ",
+      "planItemId": 1001,
+      "planItemType": "issue",
+      "startDate": "2026-01-05",
+      "endDate": "2026-01-09",
+      "hoursPerDay": "7.5",
+      "assigneeType": "user",
+      "description": "",
+      "includeNonWorkingDays": false
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Updated plan 8: ISSUE 1001 → acc-1, 2026-01-05–2026-01-09, 7.5h/day."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "cambiar sin número",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "tempo_update_plan",
+     "args": {
+      "hoursPerDay": 4
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Error: id is required."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "cambiar uno que no existe",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/plans/8",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 404,
+      "headers": {},
+      "body": ""
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "tempo_update_plan",
+     "args": {
+      "id": "8"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Not found (check the id / accountId / teamId)."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "borrar",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "DELETE",
+      "url": "https://api.tempo.io/4/plans/7",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 204,
+      "headers": {},
+      "body": ""
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "tempo_delete_plan",
+     "args": {
+      "id": 7
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Deleted plan 7."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "borrar sin número",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "tempo_delete_plan",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Error: id is required."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "capacidad",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/user-schedule/acc-1?from=2026-01-01&to=2026-01-31",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJkYXRlIjoiMjAyNi0wMS0wNSIsInJlcXVpcmVkU2Vjb25kcyI6Mjg4MDAsInR5cGUiOiJXT1JLSU5HX0RBWSJ9LHsiZGF0ZSI6IjIwMjYtMDEtMDYiLCJyZXF1aXJlZFNlY29uZHMiOjkwMH0seyJkYXRlIjoiMjAyNi0wMS0wNyIsInJlcXVpcmVkU2Vjb25kcyI6MCwidHlwZSI6IkhPTElEQVkifSx7fV19"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "tempo_get_user_capacity",
+     "args": {
+      "from": "2026-01-01",
+      "to": "2026-01-31",
+      "accountId": "acc-1"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Capacity for acc-1, 2026-01-01 → 2026-01-31:\nRequired total: 8.3h across 2 working day(s).\n\n  2026-01-05: 8.0h  (working_day)\n  2026-01-06: 0.3h"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "capacidad sin días",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/user-schedule/acc-1?from=2026-01-01&to=2026-01-31",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "tempo_get_user_capacity",
+     "args": {
+      "from": "2026-01-01",
+      "to": "2026-01-31",
+      "accountId": "acc-1"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Capacity for acc-1, 2026-01-01 → 2026-01-31:\nRequired total: 0.0h across 0 working day(s).\n\n  (no working days in range)"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "capacidad sin persona",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "tempo_get_user_capacity",
+     "args": {
+      "from": "2026-01-01",
+      "to": "2026-01-31"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Error: accountId is required."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "capacidad del equipo",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/teams/3/members",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJtZW1iZXIiOnsiYWNjb3VudElkIjoiYSJ9fSx7ImFjY291bnRJZCI6ImIifSx7Im1lbWJlciI6eyJpZCI6ImMifX0seyJpZCI6ImQifSx7ImlkIjo0fSx7fV19"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/user-schedule/a?from=2026-01-01&to=2026-01-31",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJkYXRlIjoieCIsInJlcXVpcmVkU2Vjb25kcyI6MzYwMH1dfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/user-schedule/b?from=2026-01-01&to=2026-01-31",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJkYXRlIjoieCIsInJlcXVpcmVkU2Vjb25kcyI6NTQwMH1dfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/user-schedule/c?from=2026-01-01&to=2026-01-31",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 403,
+      "headers": {},
+      "body": ""
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/user-schedule/d?from=2026-01-01&to=2026-01-31",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "error": "sin red"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "tempo_get_team_capacity",
+     "args": {
+      "from": "2026-01-01",
+      "to": "2026-01-31",
+      "teamId": 3
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Team 3 capacity, 2026-01-01 → 2026-01-31:\nTeam required total: 2.5h across 4 member(s).\n\n  a: 1.0h\n  b: 1.5h\n  c: 0.0h\n  d: 0.0h"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "capacidad de un equipo grande",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/teams/3/members",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJpZCI6InAwIn0seyJpZCI6InAxIn0seyJpZCI6InAyIn0seyJpZCI6InAzIn0seyJpZCI6InA0In0seyJpZCI6InA1In0seyJpZCI6InA2In0seyJpZCI6InA3In0seyJpZCI6InA4In0seyJpZCI6InA5In0seyJpZCI6InAxMCJ9LHsiaWQiOiJwMTEifSx7ImlkIjoicDEyIn0seyJpZCI6InAxMyJ9LHsiaWQiOiJwMTQifSx7ImlkIjoicDE1In0seyJpZCI6InAxNiJ9LHsiaWQiOiJwMTcifSx7ImlkIjoicDE4In0seyJpZCI6InAxOSJ9LHsiaWQiOiJwMjAifSx7ImlkIjoicDIxIn0seyJpZCI6InAyMiJ9LHsiaWQiOiJwMjMifSx7ImlkIjoicDI0In0seyJpZCI6InAyNSJ9LHsiaWQiOiJwMjYifSx7ImlkIjoicDI3In0seyJpZCI6InAyOCJ9LHsiaWQiOiJwMjkifSx7ImlkIjoicDMwIn0seyJpZCI6InAzMSJ9LHsiaWQiOiJwMzIifSx7ImlkIjoicDMzIn0seyJpZCI6InAzNCJ9LHsiaWQiOiJwMzUifSx7ImlkIjoicDM2In0seyJpZCI6InAzNyJ9LHsiaWQiOiJwMzgifSx7ImlkIjoicDM5In0seyJpZCI6InA0MCJ9LHsiaWQiOiJwNDEifSx7ImlkIjoicDQyIn0seyJpZCI6InA0MyJ9LHsiaWQiOiJwNDQifV19"
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/user-schedule/p0?from=2026-01-01&to=2026-01-31",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJkYXRlIjoieCIsInJlcXVpcmVkU2Vjb25kcyI6MzYwMH1dfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/user-schedule/p1?from=2026-01-01&to=2026-01-31",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJkYXRlIjoieCIsInJlcXVpcmVkU2Vjb25kcyI6MzYwMH1dfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/user-schedule/p2?from=2026-01-01&to=2026-01-31",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJkYXRlIjoieCIsInJlcXVpcmVkU2Vjb25kcyI6MzYwMH1dfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/user-schedule/p3?from=2026-01-01&to=2026-01-31",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJkYXRlIjoieCIsInJlcXVpcmVkU2Vjb25kcyI6MzYwMH1dfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/user-schedule/p4?from=2026-01-01&to=2026-01-31",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJkYXRlIjoieCIsInJlcXVpcmVkU2Vjb25kcyI6MzYwMH1dfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/user-schedule/p5?from=2026-01-01&to=2026-01-31",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJkYXRlIjoieCIsInJlcXVpcmVkU2Vjb25kcyI6MzYwMH1dfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/user-schedule/p6?from=2026-01-01&to=2026-01-31",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJkYXRlIjoieCIsInJlcXVpcmVkU2Vjb25kcyI6MzYwMH1dfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/user-schedule/p7?from=2026-01-01&to=2026-01-31",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJkYXRlIjoieCIsInJlcXVpcmVkU2Vjb25kcyI6MzYwMH1dfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/user-schedule/p8?from=2026-01-01&to=2026-01-31",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJkYXRlIjoieCIsInJlcXVpcmVkU2Vjb25kcyI6MzYwMH1dfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/user-schedule/p9?from=2026-01-01&to=2026-01-31",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJkYXRlIjoieCIsInJlcXVpcmVkU2Vjb25kcyI6MzYwMH1dfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/user-schedule/p10?from=2026-01-01&to=2026-01-31",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJkYXRlIjoieCIsInJlcXVpcmVkU2Vjb25kcyI6MzYwMH1dfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/user-schedule/p11?from=2026-01-01&to=2026-01-31",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJkYXRlIjoieCIsInJlcXVpcmVkU2Vjb25kcyI6MzYwMH1dfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/user-schedule/p12?from=2026-01-01&to=2026-01-31",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJkYXRlIjoieCIsInJlcXVpcmVkU2Vjb25kcyI6MzYwMH1dfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/user-schedule/p13?from=2026-01-01&to=2026-01-31",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJkYXRlIjoieCIsInJlcXVpcmVkU2Vjb25kcyI6MzYwMH1dfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/user-schedule/p14?from=2026-01-01&to=2026-01-31",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJkYXRlIjoieCIsInJlcXVpcmVkU2Vjb25kcyI6MzYwMH1dfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/user-schedule/p15?from=2026-01-01&to=2026-01-31",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJkYXRlIjoieCIsInJlcXVpcmVkU2Vjb25kcyI6MzYwMH1dfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/user-schedule/p16?from=2026-01-01&to=2026-01-31",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJkYXRlIjoieCIsInJlcXVpcmVkU2Vjb25kcyI6MzYwMH1dfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/user-schedule/p17?from=2026-01-01&to=2026-01-31",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJkYXRlIjoieCIsInJlcXVpcmVkU2Vjb25kcyI6MzYwMH1dfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/user-schedule/p18?from=2026-01-01&to=2026-01-31",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJkYXRlIjoieCIsInJlcXVpcmVkU2Vjb25kcyI6MzYwMH1dfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/user-schedule/p19?from=2026-01-01&to=2026-01-31",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJkYXRlIjoieCIsInJlcXVpcmVkU2Vjb25kcyI6MzYwMH1dfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/user-schedule/p20?from=2026-01-01&to=2026-01-31",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJkYXRlIjoieCIsInJlcXVpcmVkU2Vjb25kcyI6MzYwMH1dfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/user-schedule/p21?from=2026-01-01&to=2026-01-31",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJkYXRlIjoieCIsInJlcXVpcmVkU2Vjb25kcyI6MzYwMH1dfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/user-schedule/p22?from=2026-01-01&to=2026-01-31",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJkYXRlIjoieCIsInJlcXVpcmVkU2Vjb25kcyI6MzYwMH1dfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/user-schedule/p23?from=2026-01-01&to=2026-01-31",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJkYXRlIjoieCIsInJlcXVpcmVkU2Vjb25kcyI6MzYwMH1dfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/user-schedule/p24?from=2026-01-01&to=2026-01-31",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJkYXRlIjoieCIsInJlcXVpcmVkU2Vjb25kcyI6MzYwMH1dfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/user-schedule/p25?from=2026-01-01&to=2026-01-31",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJkYXRlIjoieCIsInJlcXVpcmVkU2Vjb25kcyI6MzYwMH1dfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/user-schedule/p26?from=2026-01-01&to=2026-01-31",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJkYXRlIjoieCIsInJlcXVpcmVkU2Vjb25kcyI6MzYwMH1dfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/user-schedule/p27?from=2026-01-01&to=2026-01-31",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJkYXRlIjoieCIsInJlcXVpcmVkU2Vjb25kcyI6MzYwMH1dfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/user-schedule/p28?from=2026-01-01&to=2026-01-31",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJkYXRlIjoieCIsInJlcXVpcmVkU2Vjb25kcyI6MzYwMH1dfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/user-schedule/p29?from=2026-01-01&to=2026-01-31",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJkYXRlIjoieCIsInJlcXVpcmVkU2Vjb25kcyI6MzYwMH1dfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/user-schedule/p30?from=2026-01-01&to=2026-01-31",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJkYXRlIjoieCIsInJlcXVpcmVkU2Vjb25kcyI6MzYwMH1dfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/user-schedule/p31?from=2026-01-01&to=2026-01-31",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJkYXRlIjoieCIsInJlcXVpcmVkU2Vjb25kcyI6MzYwMH1dfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/user-schedule/p32?from=2026-01-01&to=2026-01-31",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJkYXRlIjoieCIsInJlcXVpcmVkU2Vjb25kcyI6MzYwMH1dfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/user-schedule/p33?from=2026-01-01&to=2026-01-31",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJkYXRlIjoieCIsInJlcXVpcmVkU2Vjb25kcyI6MzYwMH1dfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/user-schedule/p34?from=2026-01-01&to=2026-01-31",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJkYXRlIjoieCIsInJlcXVpcmVkU2Vjb25kcyI6MzYwMH1dfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/user-schedule/p35?from=2026-01-01&to=2026-01-31",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJkYXRlIjoieCIsInJlcXVpcmVkU2Vjb25kcyI6MzYwMH1dfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/user-schedule/p36?from=2026-01-01&to=2026-01-31",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJkYXRlIjoieCIsInJlcXVpcmVkU2Vjb25kcyI6MzYwMH1dfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/user-schedule/p37?from=2026-01-01&to=2026-01-31",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJkYXRlIjoieCIsInJlcXVpcmVkU2Vjb25kcyI6MzYwMH1dfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/user-schedule/p38?from=2026-01-01&to=2026-01-31",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJkYXRlIjoieCIsInJlcXVpcmVkU2Vjb25kcyI6MzYwMH1dfQ=="
+     }
+    },
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/user-schedule/p39?from=2026-01-01&to=2026-01-31",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJkYXRlIjoieCIsInJlcXVpcmVkU2Vjb25kcyI6MzYwMH1dfQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "tempo_get_team_capacity",
+     "args": {
+      "from": "2026-01-01",
+      "to": "2026-01-31",
+      "teamId": 3
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Team 3 capacity, 2026-01-01 → 2026-01-31:\nTeam required total: 40.0h across 40 member(s).\n\n  p0: 1.0h\n  p1: 1.0h\n  p2: 1.0h\n  p3: 1.0h\n  p4: 1.0h\n  p5: 1.0h\n  p6: 1.0h\n  p7: 1.0h\n  p8: 1.0h\n  p9: 1.0h\n  p10: 1.0h\n  p11: 1.0h\n  p12: 1.0h\n  p13: 1.0h\n  p14: 1.0h\n  p15: 1.0h\n  p16: 1.0h\n  p17: 1.0h\n  p18: 1.0h\n  p19: 1.0h\n  p20: 1.0h\n  p21: 1.0h\n  p22: 1.0h\n  p23: 1.0h\n  p24: 1.0h\n  p25: 1.0h\n  p26: 1.0h\n  p27: 1.0h\n  p28: 1.0h\n  p29: 1.0h\n  p30: 1.0h\n  p31: 1.0h\n  p32: 1.0h\n  p33: 1.0h\n  p34: 1.0h\n  p35: 1.0h\n  p36: 1.0h\n  p37: 1.0h\n  p38: 1.0h\n  p39: 1.0h\n\n(showing the first 40 of 45 members)"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "capacidad de un equipo vacío",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/teams/3/members",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbXX0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "tempo_get_team_capacity",
+     "args": {
+      "from": "2026-01-01",
+      "to": "2026-01-31",
+      "teamId": 3
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Team 3 has no members (or none visible to this token)."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "capacidad sin equipo",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "tempo_get_team_capacity",
+     "args": {
+      "from": "2026-01-01",
+      "to": "2026-01-31"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Error: teamId is required."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "equipos",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/teams",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJpZCI6MSwibmFtZSI6IlBhZ29zIn0se31dfQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "tempo_list_teams",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Teams:\n\n• 1  —  Pagos\n• ?  —  (unnamed)"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "equipos con filtro",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/teams",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJpZCI6MSwibmFtZSI6IlBhZ29zIn0seyJpZCI6Mn1dfQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "tempo_list_teams",
+     "args": {
+      "query": " PAG "
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Teams:\n\n• 1  —  Pagos"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "equipos, ninguno",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/teams",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJpZCI6MSwibmFtZSI6IlBhZ29zIn1dfQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "tempo_list_teams",
+     "args": {
+      "query": "zz"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No teams found."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "gente del equipo",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/teams/3/members",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJtZW1iZXIiOnsiYWNjb3VudElkIjoiYSJ9fSx7Im1lbWJlciI6eyJhY2NvdW50SWQiOiJiIn19XX0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "tempo_get_team_members",
+     "args": {
+      "teamId": "3"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Team 3 members (2):\n\n• a\n• b"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "gente del equipo, nadie",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/teams/3/members",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "tempo_get_team_members",
+     "args": {
+      "teamId": "3"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Team 3 has no members (or none visible to this token)."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "gente sin equipo",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [],
+   "steps": [
+    {
+     "tool": "tempo_get_team_members",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Error: teamId is required."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "cuentas",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/accounts",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJpZCI6MSwia2V5IjoiSyIsIm5hbWUiOiJJbnRlcm5hIiwic3RhdHVzIjoiT1BFTiJ9LHsiaWQiOjJ9LHt9XX0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "tempo_list_accounts",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Accounts:\n\n• K  —  Interna  [OPEN]\n• 2  —  (unnamed)\n• ?  —  (unnamed)"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "cuentas con filtro",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/accounts",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJpZCI6MSwia2V5IjoiSyIsIm5hbWUiOiJJbnRlcm5hIn0seyJpZCI6Mn1dfQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "tempo_list_accounts",
+     "args": {
+      "query": "k int"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Accounts:\n\n• K  —  Interna"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "cuentas, ninguna",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/accounts",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbXX0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "tempo_list_accounts",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No accounts found."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "horas",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/worklogs?from=2026-01-01&to=2026-01-31&offset=0&limit=1000",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJzdGFydERhdGUiOiJkMSIsInRpbWVTcGVudFNlY29uZHMiOjYwMCwiaXNzdWUiOnsiaWQiOjF9LCJhdXRob3IiOnsiYWNjb3VudElkIjoiYWNjLTEifSwiZGVzY3JpcHRpb24iOiJ4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4In0seyJzdGFydERhdGUiOiJkMiIsInRpbWVTcGVudFNlY29uZHMiOjEyMDAsImlzc3VlIjp7ImlkIjoyfSwiYXV0aG9yIjp7ImFjY291bnRJZCI6ImFjYy0xIn0sImRlc2NyaXB0aW9uIjoiIn0se31dfQ=="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "tempo_get_worklogs",
+     "args": {
+      "from": "2026-01-01",
+      "to": "2026-01-31"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "3 worklog(s) 2026-01-01 → 2026-01-31 — logged total 0.5h:\n\n• d1  0.2h  issue 1  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d2  0.3h  issue 2  by acc-1\n• ?  0.0h  issue —  by —"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "horas de una persona",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/worklogs/user/acc-1?from=2026-01-01&to=2026-01-31&offset=0&limit=1000",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJzdGFydERhdGUiOiJkMCIsInRpbWVTcGVudFNlY29uZHMiOjAsImlzc3VlIjp7ImlkIjowfSwiYXV0aG9yIjp7ImFjY291bnRJZCI6ImFjYy0xIn0sImRlc2NyaXB0aW9uIjoiIn0seyJzdGFydERhdGUiOiJkMSIsInRpbWVTcGVudFNlY29uZHMiOjYwMCwiaXNzdWUiOnsiaWQiOjF9LCJhdXRob3IiOnsiYWNjb3VudElkIjoiYWNjLTEifSwiZGVzY3JpcHRpb24iOiJ4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4In0seyJzdGFydERhdGUiOiJkMiIsInRpbWVTcGVudFNlY29uZHMiOjEyMDAsImlzc3VlIjp7ImlkIjoyfSwiYXV0aG9yIjp7ImFjY291bnRJZCI6ImFjYy0xIn0sImRlc2NyaXB0aW9uIjoiIn0seyJzdGFydERhdGUiOiJkMyIsInRpbWVTcGVudFNlY29uZHMiOjE4MDAsImlzc3VlIjp7ImlkIjozfSwiYXV0aG9yIjp7ImFjY291bnRJZCI6ImFjYy0xIn0sImRlc2NyaXB0aW9uIjoieHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eCJ9LHsic3RhcnREYXRlIjoiZDQiLCJ0aW1lU3BlbnRTZWNvbmRzIjoyNDAwLCJpc3N1ZSI6eyJpZCI6NH0sImF1dGhvciI6eyJhY2NvdW50SWQiOiJhY2MtMSJ9LCJkZXNjcmlwdGlvbiI6IiJ9LHsic3RhcnREYXRlIjoiZDUiLCJ0aW1lU3BlbnRTZWNvbmRzIjozMDAwLCJpc3N1ZSI6eyJpZCI6NX0sImF1dGhvciI6eyJhY2NvdW50SWQiOiJhY2MtMSJ9LCJkZXNjcmlwdGlvbiI6Inh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHgifSx7InN0YXJ0RGF0ZSI6ImQ2IiwidGltZVNwZW50U2Vjb25kcyI6MzYwMCwiaXNzdWUiOnsiaWQiOjZ9LCJhdXRob3IiOnsiYWNjb3VudElkIjoiYWNjLTEifSwiZGVzY3JpcHRpb24iOiIifSx7InN0YXJ0RGF0ZSI6ImQ3IiwidGltZVNwZW50U2Vjb25kcyI6NDIwMCwiaXNzdWUiOnsiaWQiOjd9LCJhdXRob3IiOnsiYWNjb3VudElkIjoiYWNjLTEifSwiZGVzY3JpcHRpb24iOiJ4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4In0seyJzdGFydERhdGUiOiJkOCIsInRpbWVTcGVudFNlY29uZHMiOjQ4MDAsImlzc3VlIjp7ImlkIjo4fSwiYXV0aG9yIjp7ImFjY291bnRJZCI6ImFjYy0xIn0sImRlc2NyaXB0aW9uIjoiIn0seyJzdGFydERhdGUiOiJkOSIsInRpbWVTcGVudFNlY29uZHMiOjU0MDAsImlzc3VlIjp7ImlkIjo5fSwiYXV0aG9yIjp7ImFjY291bnRJZCI6ImFjYy0xIn0sImRlc2NyaXB0aW9uIjoieHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eCJ9LHsic3RhcnREYXRlIjoiZDEwIiwidGltZVNwZW50U2Vjb25kcyI6NjAwMCwiaXNzdWUiOnsiaWQiOjEwfSwiYXV0aG9yIjp7ImFjY291bnRJZCI6ImFjYy0xIn0sImRlc2NyaXB0aW9uIjoiIn0seyJzdGFydERhdGUiOiJkMTEiLCJ0aW1lU3BlbnRTZWNvbmRzIjo2NjAwLCJpc3N1ZSI6eyJpZCI6MTF9LCJhdXRob3IiOnsiYWNjb3VudElkIjoiYWNjLTEifSwiZGVzY3JpcHRpb24iOiJ4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4In0seyJzdGFydERhdGUiOiJkMTIiLCJ0aW1lU3BlbnRTZWNvbmRzIjo3MjAwLCJpc3N1ZSI6eyJpZCI6MTJ9LCJhdXRob3IiOnsiYWNjb3VudElkIjoiYWNjLTEifSwiZGVzY3JpcHRpb24iOiIifSx7InN0YXJ0RGF0ZSI6ImQxMyIsInRpbWVTcGVudFNlY29uZHMiOjc4MDAsImlzc3VlIjp7ImlkIjoxM30sImF1dGhvciI6eyJhY2NvdW50SWQiOiJhY2MtMSJ9LCJkZXNjcmlwdGlvbiI6Inh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHgifSx7InN0YXJ0RGF0ZSI6ImQxNCIsInRpbWVTcGVudFNlY29uZHMiOjg0MDAsImlzc3VlIjp7ImlkIjoxNH0sImF1dGhvciI6eyJhY2NvdW50SWQiOiJhY2MtMSJ9LCJkZXNjcmlwdGlvbiI6IiJ9LHsic3RhcnREYXRlIjoiZDE1IiwidGltZVNwZW50U2Vjb25kcyI6OTAwMCwiaXNzdWUiOnsiaWQiOjE1fSwiYXV0aG9yIjp7ImFjY291bnRJZCI6ImFjYy0xIn0sImRlc2NyaXB0aW9uIjoieHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eCJ9LHsic3RhcnREYXRlIjoiZDE2IiwidGltZVNwZW50U2Vjb25kcyI6OTYwMCwiaXNzdWUiOnsiaWQiOjE2fSwiYXV0aG9yIjp7ImFjY291bnRJZCI6ImFjYy0xIn0sImRlc2NyaXB0aW9uIjoiIn0seyJzdGFydERhdGUiOiJkMTciLCJ0aW1lU3BlbnRTZWNvbmRzIjoxMDIwMCwiaXNzdWUiOnsiaWQiOjE3fSwiYXV0aG9yIjp7ImFjY291bnRJZCI6ImFjYy0xIn0sImRlc2NyaXB0aW9uIjoieHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eCJ9LHsic3RhcnREYXRlIjoiZDE4IiwidGltZVNwZW50U2Vjb25kcyI6MTA4MDAsImlzc3VlIjp7ImlkIjoxOH0sImF1dGhvciI6eyJhY2NvdW50SWQiOiJhY2MtMSJ9LCJkZXNjcmlwdGlvbiI6IiJ9LHsic3RhcnREYXRlIjoiZDE5IiwidGltZVNwZW50U2Vjb25kcyI6MTE0MDAsImlzc3VlIjp7ImlkIjoxOX0sImF1dGhvciI6eyJhY2NvdW50SWQiOiJhY2MtMSJ9LCJkZXNjcmlwdGlvbiI6Inh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHgifSx7InN0YXJ0RGF0ZSI6ImQyMCIsInRpbWVTcGVudFNlY29uZHMiOjEyMDAwLCJpc3N1ZSI6eyJpZCI6MjB9LCJhdXRob3IiOnsiYWNjb3VudElkIjoiYWNjLTEifSwiZGVzY3JpcHRpb24iOiIifSx7InN0YXJ0RGF0ZSI6ImQyMSIsInRpbWVTcGVudFNlY29uZHMiOjEyNjAwLCJpc3N1ZSI6eyJpZCI6MjF9LCJhdXRob3IiOnsiYWNjb3VudElkIjoiYWNjLTEifSwiZGVzY3JpcHRpb24iOiJ4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4In0seyJzdGFydERhdGUiOiJkMjIiLCJ0aW1lU3BlbnRTZWNvbmRzIjoxMzIwMCwiaXNzdWUiOnsiaWQiOjIyfSwiYXV0aG9yIjp7ImFjY291bnRJZCI6ImFjYy0xIn0sImRlc2NyaXB0aW9uIjoiIn0seyJzdGFydERhdGUiOiJkMjMiLCJ0aW1lU3BlbnRTZWNvbmRzIjoxMzgwMCwiaXNzdWUiOnsiaWQiOjIzfSwiYXV0aG9yIjp7ImFjY291bnRJZCI6ImFjYy0xIn0sImRlc2NyaXB0aW9uIjoieHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eCJ9LHsic3RhcnREYXRlIjoiZDI0IiwidGltZVNwZW50U2Vjb25kcyI6MTQ0MDAsImlzc3VlIjp7ImlkIjoyNH0sImF1dGhvciI6eyJhY2NvdW50SWQiOiJhY2MtMSJ9LCJkZXNjcmlwdGlvbiI6IiJ9LHsic3RhcnREYXRlIjoiZDI1IiwidGltZVNwZW50U2Vjb25kcyI6MTUwMDAsImlzc3VlIjp7ImlkIjoyNX0sImF1dGhvciI6eyJhY2NvdW50SWQiOiJhY2MtMSJ9LCJkZXNjcmlwdGlvbiI6Inh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHgifSx7InN0YXJ0RGF0ZSI6ImQyNiIsInRpbWVTcGVudFNlY29uZHMiOjE1NjAwLCJpc3N1ZSI6eyJpZCI6MjZ9LCJhdXRob3IiOnsiYWNjb3VudElkIjoiYWNjLTEifSwiZGVzY3JpcHRpb24iOiIifSx7InN0YXJ0RGF0ZSI6ImQyNyIsInRpbWVTcGVudFNlY29uZHMiOjE2MjAwLCJpc3N1ZSI6eyJpZCI6Mjd9LCJhdXRob3IiOnsiYWNjb3VudElkIjoiYWNjLTEifSwiZGVzY3JpcHRpb24iOiJ4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4In0seyJzdGFydERhdGUiOiJkMjgiLCJ0aW1lU3BlbnRTZWNvbmRzIjoxNjgwMCwiaXNzdWUiOnsiaWQiOjI4fSwiYXV0aG9yIjp7ImFjY291bnRJZCI6ImFjYy0xIn0sImRlc2NyaXB0aW9uIjoiIn0seyJzdGFydERhdGUiOiJkMjkiLCJ0aW1lU3BlbnRTZWNvbmRzIjoxNzQwMCwiaXNzdWUiOnsiaWQiOjI5fSwiYXV0aG9yIjp7ImFjY291bnRJZCI6ImFjYy0xIn0sImRlc2NyaXB0aW9uIjoieHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eCJ9LHsic3RhcnREYXRlIjoiZDMwIiwidGltZVNwZW50U2Vjb25kcyI6MTgwMDAsImlzc3VlIjp7ImlkIjozMH0sImF1dGhvciI6eyJhY2NvdW50SWQiOiJhY2MtMSJ9LCJkZXNjcmlwdGlvbiI6IiJ9LHsic3RhcnREYXRlIjoiZDMxIiwidGltZVNwZW50U2Vjb25kcyI6MTg2MDAsImlzc3VlIjp7ImlkIjozMX0sImF1dGhvciI6eyJhY2NvdW50SWQiOiJhY2MtMSJ9LCJkZXNjcmlwdGlvbiI6Inh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHgifSx7InN0YXJ0RGF0ZSI6ImQzMiIsInRpbWVTcGVudFNlY29uZHMiOjE5MjAwLCJpc3N1ZSI6eyJpZCI6MzJ9LCJhdXRob3IiOnsiYWNjb3VudElkIjoiYWNjLTEifSwiZGVzY3JpcHRpb24iOiIifSx7InN0YXJ0RGF0ZSI6ImQzMyIsInRpbWVTcGVudFNlY29uZHMiOjE5ODAwLCJpc3N1ZSI6eyJpZCI6MzN9LCJhdXRob3IiOnsiYWNjb3VudElkIjoiYWNjLTEifSwiZGVzY3JpcHRpb24iOiJ4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4In0seyJzdGFydERhdGUiOiJkMzQiLCJ0aW1lU3BlbnRTZWNvbmRzIjoyMDQwMCwiaXNzdWUiOnsiaWQiOjM0fSwiYXV0aG9yIjp7ImFjY291bnRJZCI6ImFjYy0xIn0sImRlc2NyaXB0aW9uIjoiIn0seyJzdGFydERhdGUiOiJkMzUiLCJ0aW1lU3BlbnRTZWNvbmRzIjoyMTAwMCwiaXNzdWUiOnsiaWQiOjM1fSwiYXV0aG9yIjp7ImFjY291bnRJZCI6ImFjYy0xIn0sImRlc2NyaXB0aW9uIjoieHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eCJ9LHsic3RhcnREYXRlIjoiZDM2IiwidGltZVNwZW50U2Vjb25kcyI6MjE2MDAsImlzc3VlIjp7ImlkIjozNn0sImF1dGhvciI6eyJhY2NvdW50SWQiOiJhY2MtMSJ9LCJkZXNjcmlwdGlvbiI6IiJ9LHsic3RhcnREYXRlIjoiZDM3IiwidGltZVNwZW50U2Vjb25kcyI6MjIyMDAsImlzc3VlIjp7ImlkIjozN30sImF1dGhvciI6eyJhY2NvdW50SWQiOiJhY2MtMSJ9LCJkZXNjcmlwdGlvbiI6Inh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHgifSx7InN0YXJ0RGF0ZSI6ImQzOCIsInRpbWVTcGVudFNlY29uZHMiOjIyODAwLCJpc3N1ZSI6eyJpZCI6Mzh9LCJhdXRob3IiOnsiYWNjb3VudElkIjoiYWNjLTEifSwiZGVzY3JpcHRpb24iOiIifSx7InN0YXJ0RGF0ZSI6ImQzOSIsInRpbWVTcGVudFNlY29uZHMiOjIzNDAwLCJpc3N1ZSI6eyJpZCI6Mzl9LCJhdXRob3IiOnsiYWNjb3VudElkIjoiYWNjLTEifSwiZGVzY3JpcHRpb24iOiJ4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4In0seyJzdGFydERhdGUiOiJkNDAiLCJ0aW1lU3BlbnRTZWNvbmRzIjoyNDAwMCwiaXNzdWUiOnsiaWQiOjQwfSwiYXV0aG9yIjp7ImFjY291bnRJZCI6ImFjYy0xIn0sImRlc2NyaXB0aW9uIjoiIn0seyJzdGFydERhdGUiOiJkNDEiLCJ0aW1lU3BlbnRTZWNvbmRzIjoyNDYwMCwiaXNzdWUiOnsiaWQiOjQxfSwiYXV0aG9yIjp7ImFjY291bnRJZCI6ImFjYy0xIn0sImRlc2NyaXB0aW9uIjoieHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eCJ9LHsic3RhcnREYXRlIjoiZDQyIiwidGltZVNwZW50U2Vjb25kcyI6MjUyMDAsImlzc3VlIjp7ImlkIjo0Mn0sImF1dGhvciI6eyJhY2NvdW50SWQiOiJhY2MtMSJ9LCJkZXNjcmlwdGlvbiI6IiJ9LHsic3RhcnREYXRlIjoiZDQzIiwidGltZVNwZW50U2Vjb25kcyI6MjU4MDAsImlzc3VlIjp7ImlkIjo0M30sImF1dGhvciI6eyJhY2NvdW50SWQiOiJhY2MtMSJ9LCJkZXNjcmlwdGlvbiI6Inh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHgifSx7InN0YXJ0RGF0ZSI6ImQ0NCIsInRpbWVTcGVudFNlY29uZHMiOjI2NDAwLCJpc3N1ZSI6eyJpZCI6NDR9LCJhdXRob3IiOnsiYWNjb3VudElkIjoiYWNjLTEifSwiZGVzY3JpcHRpb24iOiIifSx7InN0YXJ0RGF0ZSI6ImQ0NSIsInRpbWVTcGVudFNlY29uZHMiOjI3MDAwLCJpc3N1ZSI6eyJpZCI6NDV9LCJhdXRob3IiOnsiYWNjb3VudElkIjoiYWNjLTEifSwiZGVzY3JpcHRpb24iOiJ4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4In0seyJzdGFydERhdGUiOiJkNDYiLCJ0aW1lU3BlbnRTZWNvbmRzIjoyNzYwMCwiaXNzdWUiOnsiaWQiOjQ2fSwiYXV0aG9yIjp7ImFjY291bnRJZCI6ImFjYy0xIn0sImRlc2NyaXB0aW9uIjoiIn0seyJzdGFydERhdGUiOiJkNDciLCJ0aW1lU3BlbnRTZWNvbmRzIjoyODIwMCwiaXNzdWUiOnsiaWQiOjQ3fSwiYXV0aG9yIjp7ImFjY291bnRJZCI6ImFjYy0xIn0sImRlc2NyaXB0aW9uIjoieHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eCJ9LHsic3RhcnREYXRlIjoiZDQ4IiwidGltZVNwZW50U2Vjb25kcyI6Mjg4MDAsImlzc3VlIjp7ImlkIjo0OH0sImF1dGhvciI6eyJhY2NvdW50SWQiOiJhY2MtMSJ9LCJkZXNjcmlwdGlvbiI6IiJ9LHsic3RhcnREYXRlIjoiZDQ5IiwidGltZVNwZW50U2Vjb25kcyI6Mjk0MDAsImlzc3VlIjp7ImlkIjo0OX0sImF1dGhvciI6eyJhY2NvdW50SWQiOiJhY2MtMSJ9LCJkZXNjcmlwdGlvbiI6Inh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHgifSx7InN0YXJ0RGF0ZSI6ImQ1MCIsInRpbWVTcGVudFNlY29uZHMiOjMwMDAwLCJpc3N1ZSI6eyJpZCI6NTB9LCJhdXRob3IiOnsiYWNjb3VudElkIjoiYWNjLTEifSwiZGVzY3JpcHRpb24iOiIifSx7InN0YXJ0RGF0ZSI6ImQ1MSIsInRpbWVTcGVudFNlY29uZHMiOjMwNjAwLCJpc3N1ZSI6eyJpZCI6NTF9LCJhdXRob3IiOnsiYWNjb3VudElkIjoiYWNjLTEifSwiZGVzY3JpcHRpb24iOiJ4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4In0seyJzdGFydERhdGUiOiJkNTIiLCJ0aW1lU3BlbnRTZWNvbmRzIjozMTIwMCwiaXNzdWUiOnsiaWQiOjUyfSwiYXV0aG9yIjp7ImFjY291bnRJZCI6ImFjYy0xIn0sImRlc2NyaXB0aW9uIjoiIn0seyJzdGFydERhdGUiOiJkNTMiLCJ0aW1lU3BlbnRTZWNvbmRzIjozMTgwMCwiaXNzdWUiOnsiaWQiOjUzfSwiYXV0aG9yIjp7ImFjY291bnRJZCI6ImFjYy0xIn0sImRlc2NyaXB0aW9uIjoieHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eCJ9LHsic3RhcnREYXRlIjoiZDU0IiwidGltZVNwZW50U2Vjb25kcyI6MzI0MDAsImlzc3VlIjp7ImlkIjo1NH0sImF1dGhvciI6eyJhY2NvdW50SWQiOiJhY2MtMSJ9LCJkZXNjcmlwdGlvbiI6IiJ9LHsic3RhcnREYXRlIjoiZDU1IiwidGltZVNwZW50U2Vjb25kcyI6MzMwMDAsImlzc3VlIjp7ImlkIjo1NX0sImF1dGhvciI6eyJhY2NvdW50SWQiOiJhY2MtMSJ9LCJkZXNjcmlwdGlvbiI6Inh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHgifSx7InN0YXJ0RGF0ZSI6ImQ1NiIsInRpbWVTcGVudFNlY29uZHMiOjMzNjAwLCJpc3N1ZSI6eyJpZCI6NTZ9LCJhdXRob3IiOnsiYWNjb3VudElkIjoiYWNjLTEifSwiZGVzY3JpcHRpb24iOiIifSx7InN0YXJ0RGF0ZSI6ImQ1NyIsInRpbWVTcGVudFNlY29uZHMiOjM0MjAwLCJpc3N1ZSI6eyJpZCI6NTd9LCJhdXRob3IiOnsiYWNjb3VudElkIjoiYWNjLTEifSwiZGVzY3JpcHRpb24iOiJ4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4In0seyJzdGFydERhdGUiOiJkNTgiLCJ0aW1lU3BlbnRTZWNvbmRzIjozNDgwMCwiaXNzdWUiOnsiaWQiOjU4fSwiYXV0aG9yIjp7ImFjY291bnRJZCI6ImFjYy0xIn0sImRlc2NyaXB0aW9uIjoiIn0seyJzdGFydERhdGUiOiJkNTkiLCJ0aW1lU3BlbnRTZWNvbmRzIjozNTQwMCwiaXNzdWUiOnsiaWQiOjU5fSwiYXV0aG9yIjp7ImFjY291bnRJZCI6ImFjYy0xIn0sImRlc2NyaXB0aW9uIjoieHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eCJ9LHsic3RhcnREYXRlIjoiZDYwIiwidGltZVNwZW50U2Vjb25kcyI6MzYwMDAsImlzc3VlIjp7ImlkIjo2MH0sImF1dGhvciI6eyJhY2NvdW50SWQiOiJhY2MtMSJ9LCJkZXNjcmlwdGlvbiI6IiJ9LHsic3RhcnREYXRlIjoiZDYxIiwidGltZVNwZW50U2Vjb25kcyI6MzY2MDAsImlzc3VlIjp7ImlkIjo2MX0sImF1dGhvciI6eyJhY2NvdW50SWQiOiJhY2MtMSJ9LCJkZXNjcmlwdGlvbiI6Inh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHgifSx7InN0YXJ0RGF0ZSI6ImQ2MiIsInRpbWVTcGVudFNlY29uZHMiOjM3MjAwLCJpc3N1ZSI6eyJpZCI6NjJ9LCJhdXRob3IiOnsiYWNjb3VudElkIjoiYWNjLTEifSwiZGVzY3JpcHRpb24iOiIifSx7InN0YXJ0RGF0ZSI6ImQ2MyIsInRpbWVTcGVudFNlY29uZHMiOjM3ODAwLCJpc3N1ZSI6eyJpZCI6NjN9LCJhdXRob3IiOnsiYWNjb3VudElkIjoiYWNjLTEifSwiZGVzY3JpcHRpb24iOiJ4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4In0seyJzdGFydERhdGUiOiJkNjQiLCJ0aW1lU3BlbnRTZWNvbmRzIjozODQwMCwiaXNzdWUiOnsiaWQiOjY0fSwiYXV0aG9yIjp7ImFjY291bnRJZCI6ImFjYy0xIn0sImRlc2NyaXB0aW9uIjoiIn0seyJzdGFydERhdGUiOiJkNjUiLCJ0aW1lU3BlbnRTZWNvbmRzIjozOTAwMCwiaXNzdWUiOnsiaWQiOjY1fSwiYXV0aG9yIjp7ImFjY291bnRJZCI6ImFjYy0xIn0sImRlc2NyaXB0aW9uIjoieHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eCJ9LHsic3RhcnREYXRlIjoiZDY2IiwidGltZVNwZW50U2Vjb25kcyI6Mzk2MDAsImlzc3VlIjp7ImlkIjo2Nn0sImF1dGhvciI6eyJhY2NvdW50SWQiOiJhY2MtMSJ9LCJkZXNjcmlwdGlvbiI6IiJ9LHsic3RhcnREYXRlIjoiZDY3IiwidGltZVNwZW50U2Vjb25kcyI6NDAyMDAsImlzc3VlIjp7ImlkIjo2N30sImF1dGhvciI6eyJhY2NvdW50SWQiOiJhY2MtMSJ9LCJkZXNjcmlwdGlvbiI6Inh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHgifSx7InN0YXJ0RGF0ZSI6ImQ2OCIsInRpbWVTcGVudFNlY29uZHMiOjQwODAwLCJpc3N1ZSI6eyJpZCI6Njh9LCJhdXRob3IiOnsiYWNjb3VudElkIjoiYWNjLTEifSwiZGVzY3JpcHRpb24iOiIifSx7InN0YXJ0RGF0ZSI6ImQ2OSIsInRpbWVTcGVudFNlY29uZHMiOjQxNDAwLCJpc3N1ZSI6eyJpZCI6Njl9LCJhdXRob3IiOnsiYWNjb3VudElkIjoiYWNjLTEifSwiZGVzY3JpcHRpb24iOiJ4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4In0seyJzdGFydERhdGUiOiJkNzAiLCJ0aW1lU3BlbnRTZWNvbmRzIjo0MjAwMCwiaXNzdWUiOnsiaWQiOjcwfSwiYXV0aG9yIjp7ImFjY291bnRJZCI6ImFjYy0xIn0sImRlc2NyaXB0aW9uIjoiIn0seyJzdGFydERhdGUiOiJkNzEiLCJ0aW1lU3BlbnRTZWNvbmRzIjo0MjYwMCwiaXNzdWUiOnsiaWQiOjcxfSwiYXV0aG9yIjp7ImFjY291bnRJZCI6ImFjYy0xIn0sImRlc2NyaXB0aW9uIjoieHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eCJ9LHsic3RhcnREYXRlIjoiZDcyIiwidGltZVNwZW50U2Vjb25kcyI6NDMyMDAsImlzc3VlIjp7ImlkIjo3Mn0sImF1dGhvciI6eyJhY2NvdW50SWQiOiJhY2MtMSJ9LCJkZXNjcmlwdGlvbiI6IiJ9LHsic3RhcnREYXRlIjoiZDczIiwidGltZVNwZW50U2Vjb25kcyI6NDM4MDAsImlzc3VlIjp7ImlkIjo3M30sImF1dGhvciI6eyJhY2NvdW50SWQiOiJhY2MtMSJ9LCJkZXNjcmlwdGlvbiI6Inh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHgifSx7InN0YXJ0RGF0ZSI6ImQ3NCIsInRpbWVTcGVudFNlY29uZHMiOjQ0NDAwLCJpc3N1ZSI6eyJpZCI6NzR9LCJhdXRob3IiOnsiYWNjb3VudElkIjoiYWNjLTEifSwiZGVzY3JpcHRpb24iOiIifSx7InN0YXJ0RGF0ZSI6ImQ3NSIsInRpbWVTcGVudFNlY29uZHMiOjQ1MDAwLCJpc3N1ZSI6eyJpZCI6NzV9LCJhdXRob3IiOnsiYWNjb3VudElkIjoiYWNjLTEifSwiZGVzY3JpcHRpb24iOiJ4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4In0seyJzdGFydERhdGUiOiJkNzYiLCJ0aW1lU3BlbnRTZWNvbmRzIjo0NTYwMCwiaXNzdWUiOnsiaWQiOjc2fSwiYXV0aG9yIjp7ImFjY291bnRJZCI6ImFjYy0xIn0sImRlc2NyaXB0aW9uIjoiIn0seyJzdGFydERhdGUiOiJkNzciLCJ0aW1lU3BlbnRTZWNvbmRzIjo0NjIwMCwiaXNzdWUiOnsiaWQiOjc3fSwiYXV0aG9yIjp7ImFjY291bnRJZCI6ImFjYy0xIn0sImRlc2NyaXB0aW9uIjoieHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eCJ9LHsic3RhcnREYXRlIjoiZDc4IiwidGltZVNwZW50U2Vjb25kcyI6NDY4MDAsImlzc3VlIjp7ImlkIjo3OH0sImF1dGhvciI6eyJhY2NvdW50SWQiOiJhY2MtMSJ9LCJkZXNjcmlwdGlvbiI6IiJ9LHsic3RhcnREYXRlIjoiZDc5IiwidGltZVNwZW50U2Vjb25kcyI6NDc0MDAsImlzc3VlIjp7ImlkIjo3OX0sImF1dGhvciI6eyJhY2NvdW50SWQiOiJhY2MtMSJ9LCJkZXNjcmlwdGlvbiI6Inh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHgifSx7InN0YXJ0RGF0ZSI6ImQ4MCIsInRpbWVTcGVudFNlY29uZHMiOjQ4MDAwLCJpc3N1ZSI6eyJpZCI6ODB9LCJhdXRob3IiOnsiYWNjb3VudElkIjoiYWNjLTEifSwiZGVzY3JpcHRpb24iOiIifSx7InN0YXJ0RGF0ZSI6ImQ4MSIsInRpbWVTcGVudFNlY29uZHMiOjQ4NjAwLCJpc3N1ZSI6eyJpZCI6ODF9LCJhdXRob3IiOnsiYWNjb3VudElkIjoiYWNjLTEifSwiZGVzY3JpcHRpb24iOiJ4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4In0seyJzdGFydERhdGUiOiJkODIiLCJ0aW1lU3BlbnRTZWNvbmRzIjo0OTIwMCwiaXNzdWUiOnsiaWQiOjgyfSwiYXV0aG9yIjp7ImFjY291bnRJZCI6ImFjYy0xIn0sImRlc2NyaXB0aW9uIjoiIn0seyJzdGFydERhdGUiOiJkODMiLCJ0aW1lU3BlbnRTZWNvbmRzIjo0OTgwMCwiaXNzdWUiOnsiaWQiOjgzfSwiYXV0aG9yIjp7ImFjY291bnRJZCI6ImFjYy0xIn0sImRlc2NyaXB0aW9uIjoieHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eCJ9LHsic3RhcnREYXRlIjoiZDg0IiwidGltZVNwZW50U2Vjb25kcyI6NTA0MDAsImlzc3VlIjp7ImlkIjo4NH0sImF1dGhvciI6eyJhY2NvdW50SWQiOiJhY2MtMSJ9LCJkZXNjcmlwdGlvbiI6IiJ9LHsic3RhcnREYXRlIjoiZDg1IiwidGltZVNwZW50U2Vjb25kcyI6NTEwMDAsImlzc3VlIjp7ImlkIjo4NX0sImF1dGhvciI6eyJhY2NvdW50SWQiOiJhY2MtMSJ9LCJkZXNjcmlwdGlvbiI6Inh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHgifSx7InN0YXJ0RGF0ZSI6ImQ4NiIsInRpbWVTcGVudFNlY29uZHMiOjUxNjAwLCJpc3N1ZSI6eyJpZCI6ODZ9LCJhdXRob3IiOnsiYWNjb3VudElkIjoiYWNjLTEifSwiZGVzY3JpcHRpb24iOiIifSx7InN0YXJ0RGF0ZSI6ImQ4NyIsInRpbWVTcGVudFNlY29uZHMiOjUyMjAwLCJpc3N1ZSI6eyJpZCI6ODd9LCJhdXRob3IiOnsiYWNjb3VudElkIjoiYWNjLTEifSwiZGVzY3JpcHRpb24iOiJ4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4In0seyJzdGFydERhdGUiOiJkODgiLCJ0aW1lU3BlbnRTZWNvbmRzIjo1MjgwMCwiaXNzdWUiOnsiaWQiOjg4fSwiYXV0aG9yIjp7ImFjY291bnRJZCI6ImFjYy0xIn0sImRlc2NyaXB0aW9uIjoiIn0seyJzdGFydERhdGUiOiJkODkiLCJ0aW1lU3BlbnRTZWNvbmRzIjo1MzQwMCwiaXNzdWUiOnsiaWQiOjg5fSwiYXV0aG9yIjp7ImFjY291bnRJZCI6ImFjYy0xIn0sImRlc2NyaXB0aW9uIjoieHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eCJ9LHsic3RhcnREYXRlIjoiZDkwIiwidGltZVNwZW50U2Vjb25kcyI6NTQwMDAsImlzc3VlIjp7ImlkIjo5MH0sImF1dGhvciI6eyJhY2NvdW50SWQiOiJhY2MtMSJ9LCJkZXNjcmlwdGlvbiI6IiJ9LHsic3RhcnREYXRlIjoiZDkxIiwidGltZVNwZW50U2Vjb25kcyI6NTQ2MDAsImlzc3VlIjp7ImlkIjo5MX0sImF1dGhvciI6eyJhY2NvdW50SWQiOiJhY2MtMSJ9LCJkZXNjcmlwdGlvbiI6Inh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHgifSx7InN0YXJ0RGF0ZSI6ImQ5MiIsInRpbWVTcGVudFNlY29uZHMiOjU1MjAwLCJpc3N1ZSI6eyJpZCI6OTJ9LCJhdXRob3IiOnsiYWNjb3VudElkIjoiYWNjLTEifSwiZGVzY3JpcHRpb24iOiIifSx7InN0YXJ0RGF0ZSI6ImQ5MyIsInRpbWVTcGVudFNlY29uZHMiOjU1ODAwLCJpc3N1ZSI6eyJpZCI6OTN9LCJhdXRob3IiOnsiYWNjb3VudElkIjoiYWNjLTEifSwiZGVzY3JpcHRpb24iOiJ4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4In0seyJzdGFydERhdGUiOiJkOTQiLCJ0aW1lU3BlbnRTZWNvbmRzIjo1NjQwMCwiaXNzdWUiOnsiaWQiOjk0fSwiYXV0aG9yIjp7ImFjY291bnRJZCI6ImFjYy0xIn0sImRlc2NyaXB0aW9uIjoiIn0seyJzdGFydERhdGUiOiJkOTUiLCJ0aW1lU3BlbnRTZWNvbmRzIjo1NzAwMCwiaXNzdWUiOnsiaWQiOjk1fSwiYXV0aG9yIjp7ImFjY291bnRJZCI6ImFjYy0xIn0sImRlc2NyaXB0aW9uIjoieHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eCJ9LHsic3RhcnREYXRlIjoiZDk2IiwidGltZVNwZW50U2Vjb25kcyI6NTc2MDAsImlzc3VlIjp7ImlkIjo5Nn0sImF1dGhvciI6eyJhY2NvdW50SWQiOiJhY2MtMSJ9LCJkZXNjcmlwdGlvbiI6IiJ9LHsic3RhcnREYXRlIjoiZDk3IiwidGltZVNwZW50U2Vjb25kcyI6NTgyMDAsImlzc3VlIjp7ImlkIjo5N30sImF1dGhvciI6eyJhY2NvdW50SWQiOiJhY2MtMSJ9LCJkZXNjcmlwdGlvbiI6Inh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHgifSx7InN0YXJ0RGF0ZSI6ImQ5OCIsInRpbWVTcGVudFNlY29uZHMiOjU4ODAwLCJpc3N1ZSI6eyJpZCI6OTh9LCJhdXRob3IiOnsiYWNjb3VudElkIjoiYWNjLTEifSwiZGVzY3JpcHRpb24iOiIifSx7InN0YXJ0RGF0ZSI6ImQ5OSIsInRpbWVTcGVudFNlY29uZHMiOjU5NDAwLCJpc3N1ZSI6eyJpZCI6OTl9LCJhdXRob3IiOnsiYWNjb3VudElkIjoiYWNjLTEifSwiZGVzY3JpcHRpb24iOiJ4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4In0seyJzdGFydERhdGUiOiJkMTAwIiwidGltZVNwZW50U2Vjb25kcyI6NjAwMDAsImlzc3VlIjp7ImlkIjoxMDB9LCJhdXRob3IiOnsiYWNjb3VudElkIjoiYWNjLTEifSwiZGVzY3JpcHRpb24iOiIifSx7InN0YXJ0RGF0ZSI6ImQxMDEiLCJ0aW1lU3BlbnRTZWNvbmRzIjo2MDYwMCwiaXNzdWUiOnsiaWQiOjEwMX0sImF1dGhvciI6eyJhY2NvdW50SWQiOiJhY2MtMSJ9LCJkZXNjcmlwdGlvbiI6Inh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHgifSx7InN0YXJ0RGF0ZSI6ImQxMDIiLCJ0aW1lU3BlbnRTZWNvbmRzIjo2MTIwMCwiaXNzdWUiOnsiaWQiOjEwMn0sImF1dGhvciI6eyJhY2NvdW50SWQiOiJhY2MtMSJ9LCJkZXNjcmlwdGlvbiI6IiJ9XX0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "tempo_get_worklogs",
+     "args": {
+      "from": "2026-01-01",
+      "to": "2026-01-31",
+      "accountId": "acc-1"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "103 worklog(s) 2026-01-01 → 2026-01-31 — logged total 875.5h:\n\n• d0  0.0h  issue 0  by acc-1\n• d1  0.2h  issue 1  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d2  0.3h  issue 2  by acc-1\n• d3  0.5h  issue 3  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d4  0.7h  issue 4  by acc-1\n• d5  0.8h  issue 5  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d6  1.0h  issue 6  by acc-1\n• d7  1.2h  issue 7  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d8  1.3h  issue 8  by acc-1\n• d9  1.5h  issue 9  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d10  1.7h  issue 10  by acc-1\n• d11  1.8h  issue 11  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d12  2.0h  issue 12  by acc-1\n• d13  2.2h  issue 13  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d14  2.3h  issue 14  by acc-1\n• d15  2.5h  issue 15  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d16  2.7h  issue 16  by acc-1\n• d17  2.8h  issue 17  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d18  3.0h  issue 18  by acc-1\n• d19  3.2h  issue 19  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d20  3.3h  issue 20  by acc-1\n• d21  3.5h  issue 21  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d22  3.7h  issue 22  by acc-1\n• d23  3.8h  issue 23  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d24  4.0h  issue 24  by acc-1\n• d25  4.2h  issue 25  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d26  4.3h  issue 26  by acc-1\n• d27  4.5h  issue 27  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d28  4.7h  issue 28  by acc-1\n• d29  4.8h  issue 29  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d30  5.0h  issue 30  by acc-1\n• d31  5.2h  issue 31  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d32  5.3h  issue 32  by acc-1\n• d33  5.5h  issue 33  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d34  5.7h  issue 34  by acc-1\n• d35  5.8h  issue 35  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d36  6.0h  issue 36  by acc-1\n• d37  6.2h  issue 37  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d38  6.3h  issue 38  by acc-1\n• d39  6.5h  issue 39  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d40  6.7h  issue 40  by acc-1\n• d41  6.8h  issue 41  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d42  7.0h  issue 42  by acc-1\n• d43  7.2h  issue 43  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d44  7.3h  issue 44  by acc-1\n• d45  7.5h  issue 45  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d46  7.7h  issue 46  by acc-1\n• d47  7.8h  issue 47  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d48  8.0h  issue 48  by acc-1\n• d49  8.2h  issue 49  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d50  8.3h  issue 50  by acc-1\n• d51  8.5h  issue 51  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d52  8.7h  issue 52  by acc-1\n• d53  8.8h  issue 53  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d54  9.0h  issue 54  by acc-1\n• d55  9.2h  issue 55  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d56  9.3h  issue 56  by acc-1\n• d57  9.5h  issue 57  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d58  9.7h  issue 58  by acc-1\n• d59  9.8h  issue 59  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d60  10.0h  issue 60  by acc-1\n• d61  10.2h  issue 61  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d62  10.3h  issue 62  by acc-1\n• d63  10.5h  issue 63  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d64  10.7h  issue 64  by acc-1\n• d65  10.8h  issue 65  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d66  11.0h  issue 66  by acc-1\n• d67  11.2h  issue 67  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d68  11.3h  issue 68  by acc-1\n• d69  11.5h  issue 69  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d70  11.7h  issue 70  by acc-1\n• d71  11.8h  issue 71  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d72  12.0h  issue 72  by acc-1\n• d73  12.2h  issue 73  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d74  12.3h  issue 74  by acc-1\n• d75  12.5h  issue 75  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d76  12.7h  issue 76  by acc-1\n• d77  12.8h  issue 77  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d78  13.0h  issue 78  by acc-1\n• d79  13.2h  issue 79  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d80  13.3h  issue 80  by acc-1\n• d81  13.5h  issue 81  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d82  13.7h  issue 82  by acc-1\n• d83  13.8h  issue 83  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d84  14.0h  issue 84  by acc-1\n• d85  14.2h  issue 85  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d86  14.3h  issue 86  by acc-1\n• d87  14.5h  issue 87  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d88  14.7h  issue 88  by acc-1\n• d89  14.8h  issue 89  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d90  15.0h  issue 90  by acc-1\n• d91  15.2h  issue 91  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d92  15.3h  issue 92  by acc-1\n• d93  15.5h  issue 93  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d94  15.7h  issue 94  by acc-1\n• d95  15.8h  issue 95  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d96  16.0h  issue 96  by acc-1\n• d97  16.2h  issue 97  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n• d98  16.3h  issue 98  by acc-1\n• d99  16.5h  issue 99  by acc-1  “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…”\n\n(showing 100 of 103)"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "horas, ninguna",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/worklogs?from=2026-01-01&to=2026-01-31&offset=0&limit=1000",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "tempo_get_worklogs",
+     "args": {
+      "from": "2026-01-01",
+      "to": "2026-01-31"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No worklogs between 2026-01-01 and 2026-01-31."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "horas de una persona, ninguna",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/worklogs/user/x?from=2026-01-01&to=2026-01-31&offset=0&limit=1000",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "tempo_get_worklogs",
+     "args": {
+      "from": "2026-01-01",
+      "to": "2026-01-31",
+      "accountId": "x"
+     },
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No worklogs between 2026-01-01 and 2026-01-31 for x."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "esquemas",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/workload-schemes",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJyZXN1bHRzIjpbeyJpZCI6MSwibmFtZSI6IkNvbcO6biIsImRlZmF1bHRTY2hlbWUiOnRydWV9LHt9XX0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "tempo_list_workload_schemes",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Workload schemes:\n\n• 1  —  Común  [default]\n• ?  —  (unnamed)"
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "esquemas, ninguno",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/workload-schemes",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "e30="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "tempo_list_workload_schemes",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No workload schemes found."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "credencial rechazada",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/teams",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 401,
+      "headers": {},
+      "body": ""
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "tempo_list_teams",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Tempo rejected the token (401/403). Check the API integration token and its scopes (Tempo → Settings → Data Access)."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "no existe",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/teams",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 404,
+      "headers": {},
+      "body": ""
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "tempo_list_teams",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Not found (check the id / accountId / teamId)."
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "falla con lista",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/teams",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 400,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJlcnJvcnMiOlt7Im1lc3NhZ2UiOiJ1bm8ifSx7fSxudWxsLHsibWVzc2FnZSI6ImRvcyJ9XX0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "tempo_list_teams",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "uno; dos"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "falla con mensaje",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/teams",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 500,
+      "headers": {
+       "content-type": "application/json"
+      },
+      "body": "eyJlcnJvcnMiOltdLCJtZXNzYWdlIjoibW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tIn0="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "tempo_list_teams",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm…"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "falla sin JSON",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/teams",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 502,
+      "headers": {},
+      "body": "PGh0bWw+"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "tempo_list_teams",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "Tempo HTTP 502"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "redirección",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/teams",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 302,
+      "headers": {
+       "location": "https://otro.com"
+      },
+      "body": ""
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "tempo_list_teams",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "the server answered with a redirect"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "sin conexión",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/teams",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "error": "sin red"
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "tempo_list_teams",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "sin red"
+        }
+       ],
+       "isError": true
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "JSON roto",
+   "config": {
+    "apiToken": " ficha "
+   },
+   "exchanges": [
+    {
+     "request": {
+      "method": "GET",
+      "url": "https://api.tempo.io/4/teams",
+      "headers": {
+       "accept": "application/json",
+       "authorization": "Bearer ficha"
+      },
+      "body": null
+     },
+     "reply": {
+      "status": 200,
+      "headers": {},
+      "body": "eyJhIjo="
+     }
+    }
+   ],
+   "steps": [
+    {
+     "tool": "tempo_list_teams",
+     "args": {},
+     "call": {},
+     "outcome": {
+      "result": {
+       "content": [
+        {
+         "type": "text",
+         "text": "No teams found."
+        }
+       ],
+       "isError": false
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

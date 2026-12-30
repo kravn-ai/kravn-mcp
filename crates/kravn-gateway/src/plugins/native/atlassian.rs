@@ -28,7 +28,7 @@ impl Site {
             );
         }
         Ok(Self {
-            base_url: base_url_of(&base_url)?,
+            base_url: base_url_of(&base_url, "site URL, e.g. https://your-team.atlassian.net")?,
             email,
             token,
         })
@@ -86,26 +86,28 @@ impl Site {
 }
 
 /// Solo HTTPS, y nunca a esta misma máquina: el pedido lleva la credencial. Una red privada sí puede ser,
-/// porque hay instalaciones propias.
-fn base_url_of(text: &str) -> Result<String> {
-    let url = Url::parse(text).map_err(|_| {
-        anyhow!("Invalid site URL. Use your site URL, e.g. https://your-team.atlassian.net")
-    })?;
+/// porque hay instalaciones propias. `example` completa el mensaje de una dirección mal escrita.
+pub fn base_url_of(text: &str, example: &str) -> Result<String> {
+    let url = Url::parse(text).map_err(|_| anyhow!("Invalid site URL. Use your {example}"))?;
     if url.scheme() != "https" {
         bail!("Site URL must use https.");
     }
-    let refused = match url.host() {
-        Some(UrlHost::Ipv6(_)) => {
-            bail!("Site URL host is not allowed (use a hostname, not an IPv6 literal).")
-        }
-        Some(UrlHost::Ipv4(ip)) => ip.is_loopback() || ip.is_link_local() || ip.is_unspecified(),
-        Some(UrlHost::Domain(name)) => name == "localhost" || name.ends_with(".localhost"),
-        None => true,
-    };
-    if refused {
+    if let Some(UrlHost::Ipv6(_)) = url.host() {
+        bail!("Site URL host is not allowed (use a hostname, not an IPv6 literal).");
+    }
+    if is_local(&url) {
         bail!("Site URL host is not allowed.");
     }
     Ok(url.origin().ascii_serialization())
+}
+
+/// Esta misma máquina, o la dirección de metadatos de una nube.
+pub fn is_local(url: &Url) -> bool {
+    match url.host() {
+        Some(UrlHost::Ipv4(ip)) => ip.is_loopback() || ip.is_link_local() || ip.is_unspecified(),
+        Some(UrlHost::Domain(name)) => name == "localhost" || name.ends_with(".localhost"),
+        Some(UrlHost::Ipv6(_)) | None => true,
+    }
 }
 
 /// Texto común como documento de Atlassian (ADF): un párrafo por línea.
@@ -186,6 +188,7 @@ mod tests {
 
     #[test]
     fn the_token_only_goes_to_a_safe_site() {
+        let base_url_of = |url| base_url_of(url, "site");
         let ok = base_url_of("https://Equipo.atlassian.net/wiki?x=1").unwrap();
         assert_eq!(ok, "https://equipo.atlassian.net");
         assert_eq!(

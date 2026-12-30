@@ -11,6 +11,7 @@
 //   { module: 'confluence', make: (m) => m.confluencePlugin(), config: {…}, cases: [
 //     { name, tool, args, replies: [ … ] },                  // una llamada
 //     { name, config, steps: [{ tool, args, call }], replies } ] }  // varias, con otra configuración
+// Si con otra configuración aparecen más herramientas, `optional` es esa configuración: las que agrega quedan aparte.
 // Cada respuesta es { json } o { text } o { b64 }, con { status, headers } opcionales, o { error: 'texto' } si la conexión
 // falla. `replies` también puede ser una función (pedido) => respuesta.
 import crypto from 'node:crypto';
@@ -76,6 +77,7 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith('.mjs'))) {
   const load = (n) => import(pathToFileURL(path.join(root, `apps/gateway/dist/plugins/${spec.module ?? name}.js`)) + `?caso=${n}`);
   const plugin = spec.make(await load('ficha'));
   const definition = { manifest: plugin.manifest, tools: await plugin.server.listTools(spec.config ?? {}) };
+  if (spec.optional) definition.optional = (await plugin.server.listTools(spec.optional)).slice(definition.tools.length);
   writeFileSync(path.join(gateway, `src/plugins/native/${name}.json`), `${JSON.stringify(definition, null, 2)}\n`);
 
   const out = [];
@@ -96,7 +98,8 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith('.mjs'))) {
     out.push({ name: c.name, config, exchanges, steps });
   }
   const used = new Set(out.flatMap((c) => c.steps.map((s) => s.tool)));
-  const missing = definition.tools.map((t) => t.name).filter((t) => !used.has(t));
-  console.log(`${name}: ${out.length} casos, ${definition.tools.length} herramientas${missing.length ? `, SIN CASOS: ${missing.join(', ')}` : ''}`);
+  const tools = [...definition.tools, ...(definition.optional ?? [])];
+  const missing = tools.map((t) => t.name).filter((t) => !used.has(t));
+  console.log(`${name}: ${out.length} casos, ${tools.length} herramientas${missing.length ? `, SIN CASOS: ${missing.join(', ')}` : ''}`);
   writeFileSync(path.join(gateway, `tests/fixtures/plugins/${name}.json`), `${JSON.stringify({ now: NOW, cases: out }, null, 1)}\n`);
 }
