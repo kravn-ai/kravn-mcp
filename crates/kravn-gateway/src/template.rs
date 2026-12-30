@@ -1,73 +1,61 @@
 //! Los prompts que se escriben en Kravn, con la sintaxis de Jinja2. Espejo de `prompts/render.ts`.
+//!
+//! Los procesa el mismo Nunjucks que en el TS, adentro de QuickJS: imitarlo en Rust deja afuera filtros y
+//! formas de mostrar los valores que los prompts ya usan. Desde una plantilla se puede llegar a correr
+//! JavaScript. Acá no importa: el motor es nuevo en cada uso, no tiene a qué acceder y tiene límites.
 
 use crate::db::prompts::Argument;
-use anyhow::{anyhow, Result};
-use minijinja::{AutoEscape, Environment, Error, ErrorKind, Output, State, UndefinedBehavior};
+use anyhow::{anyhow, bail, Result};
+use rquickjs::{context::EvalOptions, Context, Ctx, Function, Runtime};
 use serde_json::{Map, Value};
-use std::sync::LazyLock;
+use std::time::{Duration, Instant};
+use tokio::sync::Semaphore;
 
-/// Cuánto puede trabajar una plantilla: corta los bucles sin fin.
-const FUEL: u64 = 1_000_000;
+const NUNJUCKS: &str = include_str!("../assets/nunjucks.min.js");
+const SETUP: &str = "
+const engine = new nunjucks.Environment({ getSource: () => null }, { autoescape: false, throwOnUndefined: false, trimBlocks: true, lstripBlocks: true });
+globalThis.render = (template, values) => engine.renderString(template, JSON.parse(values)).toWellFormed();
+";
+const TIME: Duration = Duration::from_secs(1);
+const MEMORY: usize = 64 << 20;
 const MAX_OUTPUT: usize = 2 * 1024 * 1024;
 
-static ENGINE: LazyLock<Environment<'static>> = LazyLock::new(|| {
-    let mut engine = Environment::new();
-    // Es texto para un modelo, no HTML.
-    engine.set_auto_escape_callback(|_| AutoEscape::None);
-    engine.set_trim_blocks(true);
-    engine.set_lstrip_blocks(true);
-    // Un argumento opcional que no vino queda vacío.
-    engine.set_undefined_behavior(UndefinedBehavior::Chainable);
-    engine.set_formatter(print);
-    engine.set_fuel(Some(FUEL));
-    minijinja_contrib::add_to_environment(&mut engine);
-    engine
-});
+/// Cuántas se procesan a la vez. Las demás esperan.
+static TURNS: Semaphore = Semaphore::const_new(4);
 
-fn print(out: &mut Output, state: &State, value: &minijinja::Value) -> Result<(), Error> {
-    if value.is_none() {
-        return Ok(());
-    }
-    minijinja::escape_formatter(out, state, value)
+pub async fn render(template: &str, values: &Map<String, Value>) -> Result<String> {
+    let (template, values) = (template.to_owned(), serde_json::to_string(values)?);
+    let _turn = TURNS.acquire().await?;
+    tokio::task::spawn_blocking(move || run(template, values)).await?
 }
 
-/// Un destino con tope: una plantilla de pocas líneas puede armar un texto enorme.
-#[derive(Default)]
-struct Limited(Vec<u8>);
-
-impl std::io::Write for Limited {
-    fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
-        if self.0.len() + bytes.len() > MAX_OUTPUT {
-            return Err(std::io::Error::other("the text is too long"));
-        }
-        self.0.extend_from_slice(bytes);
-        Ok(bytes.len())
+fn run(template: String, values: String) -> Result<String> {
+    let runtime = Runtime::new()?;
+    runtime.set_memory_limit(MEMORY);
+    let end = Instant::now() + TIME;
+    runtime.set_interrupt_handler(Some(Box::new(move || Instant::now() > end)));
+    let text = Context::full(&runtime)?.with(|ctx: Ctx| {
+        let mut options = EvalOptions::default();
+        options.strict = false;
+        let done = ctx
+            .eval_with_options::<(), _>(NUNJUCKS, options)
+            .and_then(|()| ctx.eval::<(), _>(SETUP))
+            .and_then(|()| ctx.globals().get::<_, Function>("render"))
+            .and_then(|render| render.call::<_, String>((template, values)));
+        done.map_err(|error| {
+            let thrown = ctx.catch();
+            let message = thrown.as_exception().and_then(|e| e.message());
+            anyhow!(message.unwrap_or_else(|| error.to_string()))
+        })
+    });
+    if Instant::now() > end {
+        bail!("The template takes too long to render.");
     }
-    fn flush(&mut self) -> std::io::Result<()> {
-        Ok(())
+    let text = text?;
+    if text.len() > MAX_OUTPUT {
+        bail!("The rendered text is too long.");
     }
-}
-
-fn explain(error: &Error) -> anyhow::Error {
-    match error.kind() {
-        ErrorKind::OutOfFuel => anyhow!("The template takes too long to render."),
-        ErrorKind::WriteFailure => anyhow!("The rendered text is too long."),
-        _ => {
-            let line = error.line().map(|n| format!(" (line {n})"));
-            let detail = error.detail().map(|d| format!(": {d}"));
-            let (detail, line) = (detail.unwrap_or_default(), line.unwrap_or_default());
-            anyhow!("{}{detail}{line}", error.kind())
-        }
-    }
-}
-
-pub fn render(template: &str, values: &Map<String, Value>) -> Result<String> {
-    let mut out = Limited::default();
-    let done = ENGINE
-        .template_from_str(template)
-        .and_then(|t| t.render_captured_to(values, &mut out).map(drop));
-    done.map_err(|e| explain(&e))?;
-    Ok(String::from_utf8(out.0)?)
+    Ok(text)
 }
 
 /// Los argumentos obligatorios que faltan o están vacíos.
@@ -88,39 +76,59 @@ mod tests {
     use super::*;
     use serde_json::json;
 
-    fn show(template: &str, values: Value) -> Result<String, String> {
-        render(template, values.as_object().unwrap()).map_err(|e| e.to_string())
+    async fn show(template: &str, values: Value) -> Result<String, String> {
+        let done = render(template, values.as_object().unwrap()).await;
+        done.map_err(|e| e.to_string())
     }
 
-    #[test]
-    fn it_fills_a_template() {
-        let template = "Hola {{ name | upper }}{{ a.b.c }}!\n{% if tags %}\n{% for t in tags %}\n- {{ t }}\n{% endfor %}\n{% endif %}\n<b>{{ html }}</b>{{ nada }}{{ nulo }}";
-        let values = json!({ "name": "ana", "tags": ["x", 2], "html": "<i>", "nulo": null });
-        assert_eq!(
-            show(template, values).unwrap(),
-            "Hola ANA!\n- x\n- 2\n<b><i></b>"
-        );
+    /// Generado con `parity/vectors/templates.mjs`.
+    #[tokio::test]
+    async fn templates_come_out_like_in_the_ts() {
+        let recorded: Value =
+            serde_json::from_str(include_str!("../tests/fixtures/templates.json")).unwrap();
+        for case in recorded["cases"].as_array().unwrap() {
+            let template = case["template"].as_str().unwrap();
+            let got = show(template, recorded["values"].clone()).await;
+            let expected = case["text"].as_str().map(str::to_owned);
+            let expected = expected.ok_or(case["error"].as_str().unwrap_or_default().to_owned());
+            assert_eq!(got, expected, "{template}");
+        }
     }
 
-    #[test]
-    fn a_broken_template_says_where() {
-        let error = show("a\n{% if %}", json!({})).unwrap_err();
-        assert!(error.contains("(line 2)"), "{error}");
-        assert!(show("{{ x | nofilter }}", json!({})).is_err());
-    }
-
-    #[test]
-    fn a_template_cannot_take_the_gateway_down() {
-        let bomb = "{% for a in range(9999) %}{% for b in range(9999) %}{% endfor %}{% endfor %}";
-        assert_eq!(
-            show(bomb, json!({})).unwrap_err(),
-            "The template takes too long to render."
-        );
+    #[tokio::test]
+    async fn a_template_cannot_take_the_gateway_down() {
+        for bomb in [
+            "{% for a in range(99999) %}{% for b in range(99999) %}{% endfor %}{% endfor %}",
+            "{{ ''.constructor.constructor('while (true) {}')() }}",
+        ] {
+            let error = show(bomb, json!({})).await.unwrap_err();
+            assert_eq!(error, "The template takes too long to render.");
+        }
         let huge = "{% for a in range(5000) %}{{ x }}{% endfor %}";
+        let values = json!({ "x": "y".repeat(1000) });
         assert_eq!(
-            show(huge, json!({ "x": "y".repeat(1000) })).unwrap_err(),
+            show(huge, values).await.unwrap_err(),
             "The rendered text is too long."
         );
+        let endless = "{% macro m(x) %}{{ m(x ~ x) }}{% endmacro %}{{ m('abcdefgh') }}";
+        assert!(show(endless, json!({})).await.is_err());
+        let grow =
+            "{% set x = 'a' %}{% for i in range(60) %}{% set x = x ~ x %}{% endfor %}{{ x }}";
+        assert!(show(grow, json!({})).await.is_err());
+    }
+
+    /// En el TS esto llega al proceso del gateway.
+    #[tokio::test]
+    async fn a_template_reaches_nothing_outside() {
+        let run = |code: &str| format!("{{{{ ''.constructor.constructor(\"{code}\")() }}}}");
+        for name in ["process", "require", "fetch", "std", "os"] {
+            let seen = show(&run(&format!("return typeof {name}")), json!({})).await;
+            assert_eq!(seen.unwrap(), "undefined", "{name}");
+        }
+        let left = run("globalThis.secreto = 1");
+        show(&left, json!({})).await.unwrap();
+        let seen = show(&run("return typeof secreto"), json!({})).await;
+        assert_eq!(seen.unwrap(), "undefined");
     }
 
     #[test]
