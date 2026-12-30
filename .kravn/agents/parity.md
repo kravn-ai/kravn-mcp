@@ -19,13 +19,12 @@ gateway is the reference. You report divergences; you do not fix product code.
 
 ## Procedure
 
-1. Build the reference: `pnpm build` at the repo root, so `apps/gateway/dist/main.js` exists.
-2. Boot the TS gateway on port A with `KRAVN_DATA_DIR=<tmp-ts> PORT=<A> NODE_ENV=development
-   node apps/gateway/dist/main.js`.
-3. Boot the Rust gateway on port B with the same env, data dir `<tmp-rs>`, from the Rust workspace.
-4. Run each scenario against both, in the same order: setup, login, then the scenario's requests.
-   Scenarios cover the happy path AND the guard cases (no token, wrong tenant, bad input, missing
-   secret). A scenario that only covers the happy path is incomplete; say so.
+1. Build both and run the comparison, as `parity/README.md` explains. `parity/compare.mjs` boots each
+   gateway with its own throwaway data dir, sends both the same requests and prints every difference.
+2. Run it on SQLite and, with `KRAVN_TEST_POSTGRES`, on PostgreSQL.
+3. Check that every route of the slice has scenarios for the happy path AND the guard cases (no token,
+   wrong tenant, bad input, missing secret). A route with only the happy path is incomplete; say so.
+4. Read each `known` difference in the scenarios and say whether its reason holds.
 5. Normalize before comparing: ids, timestamps, random tokens, and ordering of unordered lists.
    Do not normalize status codes, error codes, field names, field types, or the presence of a field.
 6. For SSE endpoints, compare the event types and their order, not the timing.

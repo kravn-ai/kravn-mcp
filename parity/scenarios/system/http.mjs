@@ -1,0 +1,42 @@
+// Lo común a todas las rutas: sondas, origen, cuerpos, métodos y panel.
+const ORIGIN = 'https://chat.example';
+const login = (type, raw) => ({ method: 'POST', path: '/api/auth/login', headers: type ? { 'content-type': type } : {}, raw });
+
+export default {
+  env: { KRAVN_CLIENT_URL: ORIGIN },
+  steps: [
+    { name: 'healthz', path: '/healthz' },
+    { name: 'readyz', path: '/readyz' },
+    { name: 'healthz con HEAD', path: '/healthz', method: 'HEAD' },
+    { name: 'bootstrap sin cuentas', path: '/api/bootstrap' },
+    { name: 'ruta de la API que no existe', path: '/api/no-existe' },
+    { name: 'prefijo exacto de la API', path: '/api' },
+    { name: 'método que la ruta no tiene', path: '/api/bootstrap', method: 'DELETE' },
+    { name: 'origen propio', path: '/healthz', headers: { origin: ORIGIN } },
+    { name: 'origen ajeno', path: '/healthz', headers: { origin: 'https://evil.example' } },
+    { name: 'consulta previa propia', path: '/api/settings', method: 'OPTIONS', headers: { origin: ORIGIN, 'access-control-request-method': 'PUT', 'access-control-request-headers': 'authorization,x-a' } },
+    { name: 'consulta previa sin método', path: '/api/settings', method: 'OPTIONS', headers: { origin: ORIGIN } },
+    { name: 'consulta previa sin origen', path: '/api/settings', method: 'OPTIONS' },
+    { name: 'consulta previa ajena', path: '/api/settings', method: 'OPTIONS', headers: { origin: 'https://evil.example', 'access-control-request-method': 'PUT' } },
+    { name: 'JSON roto', ...login('application/json', '{roto') },
+    { name: 'JSON roto en ruta con sesión', path: '/api/auth/logout', method: 'POST', headers: { 'content-type': 'application/json' }, raw: '{roto' },
+    { name: 'JSON roto en ruta que no existe', path: '/api/no-existe', method: 'POST', headers: { 'content-type': 'application/json' }, raw: '{roto' },
+    { name: 'JSON vacío', ...login('application/json', ' ') },
+    { name: 'sin cuerpo', ...login() },
+    { name: 'texto plano', ...login('text/plain', 'hola') },
+    { name: 'tipo desconocido', ...login('application/xml', '<a/>') },
+    { name: 'formulario', ...login('application/x-www-form-urlencoded', 'email=a%40b.co&password=x') },
+    { name: 'clave __proto__', ...login('application/json', '{"__proto__":{"a":1}}') },
+    { name: 'clave constructor.prototype', ...login('application/json', '{"constructor":{"prototype":{}}}') },
+    { name: 'panel', path: '/' },
+    { name: 'pantalla del panel', path: '/mcp-endpoints' },
+    { name: 'pantalla de consentimiento', path: '/oauth/consent?x=1' },
+    { name: 'archivo del panel', path: '/favicon.svg' },
+    { name: 'ícono', path: '/favicon.ico' },
+    { name: 'imagen', path: '/apple-touch-icon.png' },
+    { name: 'archivo que no existe', path: '/assets/no.js' },
+    { name: 'carpeta', path: '/assets' },
+    { name: 'POST a una pantalla', path: '/pantalla', method: 'POST' },
+  ],
+  known: { ícono: 'el TS dice image/vnd.microsoft.icon y Rust image/x-icon' },
+};

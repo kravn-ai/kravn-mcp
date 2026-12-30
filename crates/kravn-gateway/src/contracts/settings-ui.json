@@ -1,0 +1,265 @@
+[
+  {
+    "key": "general",
+    "label": "General",
+    "fields": [
+      {
+        "path": "general.instanceName",
+        "label": "Instance name",
+        "control": "string"
+      },
+      {
+        "path": "general.publicUrl",
+        "label": "Public URL",
+        "control": "string",
+        "help": "Leave empty to auto-derive from the request (Host / X-Forwarded-*)."
+      }
+    ]
+  },
+  {
+    "key": "security",
+    "label": "Security",
+    "description": "Defaults are tuned to boot cleanly in-cluster. Tighten as you harden.",
+    "fields": [
+      {
+        "path": "security.ssrfAllowPrivateNetworks",
+        "label": "Allow private / in-cluster networks",
+        "control": "boolean",
+        "help": "Required to reach MCP servers running inside your cluster. Metadata IPs stay blocked regardless."
+      },
+      {
+        "path": "security.ssrfBlockedHosts",
+        "label": "Always-blocked hosts",
+        "control": "string[]"
+      },
+      {
+        "path": "security.csrfEnabled",
+        "label": "CSRF protection",
+        "control": "boolean"
+      },
+      {
+        "path": "security.trustedOrigins",
+        "label": "Trusted origins",
+        "control": "string[]"
+      },
+      {
+        "path": "security.rateLimitEnabled",
+        "label": "Rate limiting",
+        "control": "boolean"
+      },
+      {
+        "path": "security.rateLimitPerMinute",
+        "label": "Requests / minute",
+        "control": "number"
+      },
+      {
+        "path": "security.allowedModels",
+        "label": "Allowed LLM models (empty = any; * glob ok)",
+        "control": "string[]"
+      }
+    ]
+  },
+  {
+    "key": "governance",
+    "label": "Governance",
+    "description": "Runtime guardrails for agent activity. Review the queues under the Governance page.",
+    "fields": [
+      {
+        "path": "governance.toolPinning",
+        "label": "Tool-definition pinning (rug-pull defence)",
+        "control": "enum",
+        "options": [
+          "off",
+          "audit",
+          "enforce"
+        ],
+        "help": "off = ignore · audit = record + audit any tool-definition change · enforce = also quarantine a changed tool until re-approved under Governance → Tool changes."
+      },
+      {
+        "path": "governance.dailyCallBudget",
+        "label": "Daily tool-call budget (0 = off)",
+        "control": "number"
+      },
+      {
+        "path": "governance.dailyTokenBudget",
+        "label": "Daily LLM token budget (0 = off)",
+        "control": "number"
+      },
+      {
+        "path": "governance.budgetAction",
+        "label": "When a budget is exceeded",
+        "control": "enum",
+        "options": [
+          "warn",
+          "block"
+        ]
+      },
+      {
+        "path": "governance.chatMaxToolRounds",
+        "label": "Chat: max tool rounds per message",
+        "control": "number",
+        "help": "How many back-and-forth tool-call rounds the chat agent may run for a single message (each round can call several tools at once). Higher suits deep multi-source agents; lower caps cost/latency. 1–40, default 12."
+      }
+    ]
+  },
+  {
+    "key": "mcp",
+    "label": "MCP transports",
+    "fields": [
+      {
+        "path": "mcp.enableStreamableHttp",
+        "label": "Streamable HTTP",
+        "control": "boolean"
+      },
+      {
+        "path": "mcp.enableSse",
+        "label": "SSE (legacy)",
+        "control": "boolean"
+      },
+      {
+        "path": "mcp.enableStdio",
+        "label": "stdio (local servers)",
+        "control": "boolean"
+      },
+      {
+        "path": "mcp.requestTimeoutMs",
+        "label": "Request timeout (ms)",
+        "control": "number"
+      },
+      {
+        "path": "mcp.keepAliveIntervalMs",
+        "label": "Keepalive interval (ms)",
+        "control": "number"
+      },
+      {
+        "path": "mcp.maxContentSizeBytes",
+        "label": "Max content size (bytes)",
+        "control": "number"
+      }
+    ]
+  },
+  {
+    "key": "a2a",
+    "label": "Agent-to-agent (A2A)",
+    "description": "Publish Kravn as an A2A agent so other agents can delegate tasks to your org agents — authenticated, entitlement-checked and audited. To CONSUME a remote A2A agent instead, add it under Servers with transport “a2a”.",
+    "fields": [
+      {
+        "path": "a2a.serverEnabled",
+        "label": "Publish A2A server",
+        "control": "boolean",
+        "help": "Serve an Agent Card at /.well-known/agent-card.json and accept A2A JSON-RPC tasks at /a2a."
+      },
+      {
+        "path": "a2a.exposeAgents",
+        "label": "Expose org agents as skills",
+        "control": "boolean"
+      },
+      {
+        "path": "a2a.exposeEndpoints",
+        "label": "Expose MCP endpoints as skills",
+        "control": "boolean"
+      }
+    ]
+  },
+  {
+    "key": "federation",
+    "label": "Federation",
+    "fields": [
+      {
+        "path": "federation.autoReconnect",
+        "label": "Auto-reconnect upstreams",
+        "control": "boolean"
+      },
+      {
+        "path": "federation.healthCheckIntervalMs",
+        "label": "Health-check interval (ms)",
+        "control": "number"
+      },
+      {
+        "path": "federation.allowAllDomains",
+        "label": "Allow all domains",
+        "control": "boolean"
+      },
+      {
+        "path": "federation.allowedDomains",
+        "label": "Allowed domains",
+        "control": "string[]"
+      }
+    ]
+  },
+  {
+    "key": "auth",
+    "label": "Authentication",
+    "fields": [
+      {
+        "path": "auth.passwordLoginEnabled",
+        "label": "Local password login",
+        "control": "boolean"
+      },
+      {
+        "path": "auth.publicRegistrationEnabled",
+        "label": "Public registration",
+        "control": "boolean"
+      },
+      {
+        "path": "auth.sessionTtlMinutes",
+        "label": "Session TTL (minutes)",
+        "control": "number"
+      },
+      {
+        "path": "auth.idleTimeoutMinutes",
+        "label": "Idle timeout (minutes, 0 = off)",
+        "control": "number"
+      },
+      {
+        "path": "auth.loginRateLimit.enabled",
+        "label": "Login rate limit",
+        "control": "boolean"
+      },
+      {
+        "path": "auth.loginRateLimit.maxAttempts",
+        "label": "Rate limit · max attempts",
+        "control": "number"
+      },
+      {
+        "path": "auth.loginRateLimit.windowSeconds",
+        "label": "Rate limit · window (seconds)",
+        "control": "number"
+      }
+    ]
+  },
+  {
+    "key": "observability",
+    "label": "Observability",
+    "fields": [
+      {
+        "path": "observability.metricsEnabled",
+        "label": "Prometheus /metrics",
+        "control": "boolean"
+      },
+      {
+        "path": "observability.otlpEndpoint",
+        "label": "OTLP endpoint",
+        "control": "string"
+      },
+      {
+        "path": "observability.logLevel",
+        "label": "Log level",
+        "control": "enum",
+        "options": [
+          "fatal",
+          "error",
+          "warn",
+          "info",
+          "debug",
+          "trace"
+        ]
+      },
+      {
+        "path": "observability.auditWebhookUrl",
+        "label": "Audit SIEM webhook (POST each audit event)",
+        "control": "string"
+      }
+    ]
+  }
+]

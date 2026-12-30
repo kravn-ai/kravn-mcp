@@ -1,0 +1,59 @@
+//! Compara el validador con respuestas reales de zod. Se regeneran con `parity/vectors/contracts.mjs`.
+
+use kravn_gateway::contracts::{auth, schema::Issues, settings};
+use serde_json::{Map, Value};
+
+/// Devuelve los textos largos que el generador guardó como `{"$repeat": n}`.
+fn unpack(value: &Value) -> Value {
+    match value {
+        Value::Object(map) if map.contains_key("$repeat") => {
+            let n = map["$repeat"].as_u64().unwrap() as usize;
+            Value::String("x".repeat(n) + map["$tail"].as_str().unwrap())
+        }
+        Value::Object(map) => {
+            let entries = map.iter().map(|(k, v)| (k.clone(), unpack(v)));
+            Value::Object(entries.collect::<Map<_, _>>())
+        }
+        Value::Array(items) => items.iter().map(unpack).collect(),
+        other => other.clone(),
+    }
+}
+
+fn parse(schema: &str, input: Option<&Value>) -> Result<Value, Issues> {
+    match schema {
+        "setup" => auth::SETUP.parse(input),
+        "login" => auth::LOGIN.parse(input),
+        "register" => auth::REGISTER.parse(input),
+        "settings" => settings::SETTINGS.parse(input),
+        "merge" => settings::AppSettings::default()
+            .merged(input.unwrap())
+            .map(|s| serde_json::to_value(s).unwrap()),
+        other => panic!("contrato sin mapear: {other}"),
+    }
+}
+
+#[test]
+fn every_contract_answers_like_zod() {
+    let cases: Vec<Value> = serde_json::from_str(include_str!("fixtures/contracts.json")).unwrap();
+    assert!(cases.len() > 60);
+    for case in &cases {
+        let schema = case["schema"].as_str().unwrap();
+        let input = case.get("input").map(unpack);
+        let got = parse(schema, input.as_ref());
+        match (case.get("output"), got) {
+            (Some(expected), Ok(got)) => {
+                let expected: Value = serde_json::from_str(expected.as_str().unwrap()).unwrap();
+                // Como texto: el orden de las claves también tiene que coincidir.
+                assert_eq!(got.to_string(), unpack(&expected).to_string(), "{case}");
+            }
+            (None, Err(issues)) => {
+                assert_eq!(
+                    issues.to_string(),
+                    case["message"].as_str().unwrap(),
+                    "{case}"
+                )
+            }
+            (_, got) => panic!("{case}\nRust respondió {got:?}"),
+        }
+    }
+}

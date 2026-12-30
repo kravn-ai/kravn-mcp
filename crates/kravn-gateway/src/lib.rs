@@ -1,69 +1,73 @@
-//! Port en Rust del gateway MCP de Kravn. El proceso de cada slice está en `.kravn/agents/porter.md`.
-//!
-//! Slices portados hasta ahora:
-//! - `version`: versión que reporta el gateway.
-//! - `system`: `/healthz` y `/readyz`.
-//! - `http`: headers de seguridad comunes y 404 de `/api`.
-//! - `config`: `PORT` y `HOST` de arranque.
-//!
-//! Pendiente, con divergencia conocida frente al TS: fuera de `/api` el TS sirve la SPA del operador.
+//! El gateway MCP de Kravn en Rust: el port de `apps/gateway`. Cómo se trabaja cada parte está en
+//! `.kravn/agents/porter.md`, y qué falta en `BUILD_PROGRESS.md`.
 
-use axum::middleware::from_fn;
-
+pub mod auth;
+pub mod cluster;
 pub mod config;
+pub mod contracts;
+pub mod crypto;
+pub mod db;
 pub mod http;
-pub mod system;
+pub mod logger;
+pub mod routes;
+pub mod services;
+pub mod settings;
 pub mod version;
 
-/// Router con todas las rutas portadas hasta el momento y la capa HTTP común.
-pub fn app() -> axum::Router {
-    system::routes()
-        .fallback(http::not_found)
-        .layer(from_fn(http::security_headers))
+use crate::http::{body, cors, detach, error::ApiError, log, security, ui};
+use crate::services::App;
+use axum::http::header;
+use axum::middleware::{from_fn, from_fn_with_state, map_response};
+use axum::response::{IntoResponse, Response};
+use axum::Router;
+use std::any::Any;
+use tower_http::catch_panic::CatchPanicLayer;
+
+/// Todas las rutas del rol que sirve este proceso, con la capa HTTP común.
+pub fn app(services: App) -> Router {
+    let role = services.env.role;
+    let mut routes = Router::new()
+        .merge(routes::system::routes())
+        .merge(routes::setup::routes())
+        .merge(routes::auth::routes());
+    let mut panel = ui::Ui::none();
+    if role.serves_gateway() {
+        routes = routes.merge(routes::settings::routes());
+        panel = ui::Ui::locate(services.env.static_dir.as_deref());
+    }
+    let unmatched = axum::routing::any(ui::fallback).with_state(panel);
+    // Una ruta que existe con otro método responde como una que no existe, igual que Fastify.
+    let routes = routes
+        .method_not_allowed_fallback({
+            let unmatched = unmatched.clone();
+            move |req: axum::extract::Request| {
+                use tower::ServiceExt;
+                let unmatched: axum::routing::MethodRouter = unmatched.clone();
+                async move { unmatched.oneshot(req).await.into_response() }
+            }
+        })
+        .fallback_service(unmatched);
+    // La capa común envuelve al enrutador entero, no a cada ruta. De afuera hacia adentro: log, origen,
+    // headers de seguridad, fin asegurado, fallas y cuerpo.
+    let origins = cors::origins(&services.env);
+    Router::new()
+        .fallback_service(routes.with_state(services))
+        .layer(map_response(without_allow))
+        .layer(from_fn(body::read))
+        .layer(CatchPanicLayer::custom(panicked))
+        .layer(from_fn(detach::run))
+        .layer(from_fn(security::headers))
+        .layer(from_fn_with_state(origins, cors::apply))
+        .layer(from_fn(log::requests))
 }
 
-#[cfg(test)]
-mod tests {
-    use super::app;
-    use axum::body::Body;
-    use axum::http::{header, Request, StatusCode};
-    use http_body_util::BodyExt;
-    use tower::ServiceExt;
+/// axum agrega `Allow` a lo que no tiene ese método. Acá esas respuestas son un 404 o una pantalla.
+async fn without_allow(mut res: Response) -> Response {
+    res.headers_mut().remove(header::ALLOW);
+    res
+}
 
-    async fn send(path: &str) -> axum::response::Response {
-        app()
-            .oneshot(Request::builder().uri(path).body(Body::empty()).unwrap())
-            .await
-            .unwrap()
-    }
-
-    #[tokio::test]
-    async fn every_response_carries_the_security_headers() {
-        let res = send("/healthz").await;
-        assert_eq!(res.headers()["x-frame-options"], "DENY");
-        assert_eq!(res.headers()["x-content-type-options"], "nosniff");
-        assert_eq!(res.headers()["vary"], "Origin");
-        assert!(res.headers().contains_key("content-security-policy"));
-    }
-
-    #[tokio::test]
-    async fn an_unknown_api_route_is_a_json_404() {
-        let res = send("/api/no-existe").await;
-        assert_eq!(res.status(), StatusCode::NOT_FOUND);
-        assert_eq!(
-            res.headers()[header::CONTENT_TYPE],
-            "application/json; charset=utf-8"
-        );
-        let body = res.into_body().collect().await.unwrap().to_bytes();
-        assert_eq!(
-            &body[..],
-            br#"{"error":{"code":"not_found","message":"Not found."}}"#
-        );
-    }
-
-    #[tokio::test]
-    async fn security_headers_also_cover_the_404() {
-        let res = send("/api/no-existe").await;
-        assert_eq!(res.headers()["x-frame-options"], "DENY");
-    }
+fn panicked(_: Box<dyn Any + Send>) -> Response {
+    tracing::error!("a request handler panicked");
+    ApiError::internal().into_response()
 }

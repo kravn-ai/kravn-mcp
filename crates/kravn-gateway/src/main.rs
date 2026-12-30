@@ -1,12 +1,41 @@
 use anyhow::Result;
-use kravn_gateway::{app, config};
+use kravn_gateway::http::server::{serve, Limits};
+use kravn_gateway::{app, config::Env, db::Store, logger, services::Services};
+use tokio::signal::unix::{signal, SignalKind};
 
 #[tokio::main]
 async fn main() -> Result<()> {
-    let port = config::port_from(std::env::var("PORT").ok().as_deref())?;
-    let host = config::host_from(std::env::var("HOST").ok().as_deref());
-    let listener = tokio::net::TcpListener::bind((host.as_str(), port)).await?;
-    println!("Kravn is up on http://{host}:{port}");
-    axum::serve(listener, app()).await?;
+    let env = Env::from_process()?;
+    logger::init(env.production);
+
+    // `kravn-gateway migrate` deja las tablas al día y termina. Lo usa el Job de Helm antes de los pods.
+    if std::env::args().nth(1).as_deref() == Some("migrate") {
+        let db = Store::open(&env.database).await?;
+        tracing::info!(db = db.engine(), "schema migrations complete");
+        db.close().await;
+        return Ok(());
+    }
+
+    let address = (env.host.clone(), env.port);
+    let services = Services::start(env).await?;
+    let listener = tokio::net::TcpListener::bind(&address).await?;
+    tracing::info!("Kravn is up on http://{}:{}", address.0, address.1);
+    serve(
+        listener,
+        app(services.clone()),
+        Limits::default(),
+        stop_requested(),
+    )
+    .await;
+    services.db.close().await;
     Ok(())
+}
+
+async fn stop_requested() {
+    let mut terminate = signal(SignalKind::terminate()).expect("se puede escuchar SIGTERM");
+    tokio::select! {
+        _ = terminate.recv() => {}
+        _ = tokio::signal::ctrl_c() => {}
+    }
+    tracing::info!("shutting down");
 }

@@ -1,0 +1,46 @@
+{
+  "secret": "un-secreto-de-prueba-largo",
+  "plain": "credencial de prueba ñ 😀",
+  "password": "contraseña de prueba",
+  "passwordHash": "scrypt$7PMTXY38z0nQHntHOAvjYQ==$Iyy8E3QMt5T0vzBOaePVRzxCQciJu1QhZhr46sFCFV+3/Twq1vxZDWrRWTFcn3V/JmFEtbkLjj/XGhCHz66U1w==",
+  "encrypted": "enc:v1:xPzYcM4xomoZzhCbJNShj0wwWc-EGEq7PxdYvtzKU6S--H8TQl2fULepCWbm3ZEEDPVRF8kHKoA",
+  "shortHash": "29754707bcec",
+  "slugs": [
+    [
+      "Mi Servidor",
+      "mi-servidor"
+    ],
+    [
+      "  --Hola--  ",
+      "hola"
+    ],
+    [
+      "Ñandú & Cía.",
+      "nandu-cia"
+    ],
+    [
+      "日本",
+      "item"
+    ],
+    [
+      "",
+      "item"
+    ],
+    [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ],
+    [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa b c",
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-"
+    ],
+    [
+      "ﬁn ½",
+      "fin-1-2"
+    ],
+    [
+      "İstanbul",
+      "istanbul"
+    ]
+  ]
+}

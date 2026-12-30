@@ -15,7 +15,7 @@ the code. Work in slices. Finish one before starting the next.
 - Keep the TypeScript gateway running and untouched until cutover. Do not delete TS code during the
   port. Do not edit `apps/gateway/src` except to fix a real TS bug, and then say so in your report.
 - Follow `AGENTS.md`. Its principles apply to the Rust code too: tools are plugins, tenant scoping on
-  every per-user query, cross-dialect SQL that reads the Knex-created schema, secrets fail-closed,
+  every per-user query, one SQL that runs on SQLite and PostgreSQL, secrets fail-closed,
   SSE not polling, localized strings.
 - Write the unit tests in the same change as the code. A module without tests is not ported.
 - Commit once per slice, on the port branch, when its checks pass: imperative subject plus a body that
@@ -26,14 +26,14 @@ the code. Work in slices. Finish one before starting the next.
 
 1. **Pick the slice.** The smallest group that stands alone, with its routes listed. Write its
    entry in `BUILD_PROGRESS.md` as "in progress".
-2. **Read the TS source** for those routes and services. Write down the contract: method, path,
-   status codes, JSON shape, error keys, and side effects on the database. Keep the note in
-   `parity/contracts/<slice>.md`.
-3. **Write the scenarios** under `parity/scenarios/<slice>/` that cover the happy path and the guard
-   cases, from the contract. Ask the `parity` agent to check the scenarios against the TS gateway
-   first, so the reference is verified before you port against it.
+2. **Read the TS source** for those routes and services: method, path, status codes, JSON shape, error
+   keys, and side effects on the database.
+3. **Write the scenarios** in `parity/scenarios/<group>/*.mjs`, covering the happy path and the guard
+   cases. `parity/README.md` explains how they run. Add the slice's contracts to
+   `parity/vectors/contracts.mjs`, so the Rust validator is tested against real zod answers.
 4. **Port.** Write the Rust code and its unit tests together. Keep the same field names, types and
-   error keys. Use the same migrations; do not create a second schema.
+   error keys. The schema is already complete in
+   `crates/kravn-gateway/migrations`; a change to it is a new migration for both engines.
 5. **Check.** Run the `rust-tests` agent, then the `parity` agent, then the `standards` agent on your
    diff. Fix what they report and run them again.
 6. **Close the slice.** Mark it done in `BUILD_PROGRESS.md` only when all three checks say PASS or

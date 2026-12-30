@@ -1,0 +1,38 @@
+//! Cuentas, sesiones y quién puede hacer qué. Espejo de la carpeta `auth/` del TS.
+
+pub mod guard;
+pub mod jwt;
+pub mod rate_limit;
+pub mod service;
+pub mod sso;
+
+use crate::contracts::permissions::permissions_for_role;
+use crate::db::users::User;
+use serde::Serialize;
+
+/// La persona detrás de un pedido, como la ven los paneles.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct AuthUser {
+    pub id: String,
+    pub email: String,
+    pub name: String,
+    pub role: String,
+    pub permissions: Vec<String>,
+    pub teams: Vec<String>,
+}
+
+impl AuthUser {
+    pub fn new(user: &User, teams: Vec<String>) -> Self {
+        Self {
+            id: user.id.clone(),
+            email: user.email.clone(),
+            name: user.name.clone(),
+            role: user.role.clone(),
+            permissions: permissions_for_role(&user.role)
+                .iter()
+                .map(|p| p.to_string())
+                .collect(),
+            teams,
+        }
+    }
+}

@@ -1164,12 +1164,37 @@ Outlook send attachments >3 MB via draft + upload-session (Gmail already ≤25 M
 multi-instance phase 3: migrate seeded singleton natives to normal instances + clear the redundant
 `plugins.config` fallback + same-endpoint tool-name collision handling.
 
-## Port a Rust · slice 1: sistema (en progreso)
+## Port a Rust
 
-- **Ubicación:** `crates/` (workspace `kravn-gateway`). El TS sigue en `apps/gateway` sin cambios hasta el corte.
-- **Portado:** `/healthz`, `/readyz`, 404 JSON de `/api/*`, headers de seguridad comunes, versión (`KRAVN_VERSION`
-  con fallback), `PORT` y `HOST` de arranque.
-- **Tests unitarios:** 15 en Rust, escritos con el código. `cargo fmt --check`, `clippy -D warnings` y `test` pasan.
-- **Paridad contra el TS:** idéntico en las rutas y headers del slice (ver `parity/scenarios/system/README.md`).
-- **Pendiente del slice:** la SPA del operador fuera de `/api` (divergencia conocida, slice aparte).
-- Verificado con Node 22: el Node 24 del shell no carga `better-sqlite3` compilado para 22.
+El gateway se porta de `apps/gateway` (TypeScript) a `crates/kravn-gateway`, por partes. El TS queda sin cambios
+hasta el corte, que es cuando una instalación nueva pueda hacer exactamente lo mismo. Cómo se trabaja cada parte:
+`.kravn/agents/porter.md`. Cómo se compara con el TS: `parity/README.md`.
+
+**Rutas: 15 de 163.**
+
+| Parte | Estado |
+|---|---|
+| Sondas, headers de seguridad, CORS, lectura de cuerpos, errores, panel del operador | hecho |
+| Entorno, secreto, contraseñas, cifrado de credenciales, tokens de sesión | hecho |
+| Base: esquema completo (42 tablas) en SQLite y PostgreSQL | hecho |
+| Contratos: validador con los mismos resultados y mensajes que zod | hecho; cada parte suma los suyos |
+| Alta inicial, ingreso, registro, sesiones, límite de intentos, `/api/bootstrap`, `/api/settings` | hecho |
+| Usuarios, equipos, auditoría, registros de actividad, métricas | falta |
+| SSO: OIDC, SAML y SCIM | falta |
+| Servidores MCP, registro de herramientas, endpoints MCP, OAuth de MCP | falta |
+| Integraciones (plugins) y pipeline | falta |
+| Modelos, chat, agentes, automatizaciones, A2A | falta |
+| Estado compartido en Redis, clave en un KMS, OpenTelemetry | falta; pedirlos corta el arranque |
+| MySQL/MariaDB y SQL Server | sin decidir; pedirlos corta el arranque |
+
+**Distinto del TS a propósito**
+
+- El esquema se crea de una vez, en su estado final. No repite las migraciones Knex, pero abre una base que dejó el TS.
+- Dos altas iniciales a la vez crean un solo dueño. En el TS podían crear dos.
+- Si la base falla al anotar o cerrar una sesión, el pedido falla. El TS seguía como si hubiera salido bien.
+- Las contraseñas se calculan de a una por núcleo, y el límite de intentos se vuelve a mirar al llegar el turno.
+- Una configuración de SSO guardada que no se entiende es un error. El TS seguía con una vacía, y perdía la lista de
+  correos reservados para los administradores.
+- Cada pedido deja una línea de log, no dos, y las sondas ninguna.
+- `favicon.ico` sale como `image/x-icon`, y los archivos del panel no llevan `ETag` (sí `Last-Modified`).
+

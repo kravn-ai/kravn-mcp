@@ -1,0 +1,439 @@
+//! Acceso a la base. Los repositorios escriben un solo SQL, con `?`, que corre igual en SQLite y
+//! PostgreSQL. Espejo de `db/store.ts` y `db/knex.ts`.
+
+pub mod sessions;
+pub mod settings;
+pub mod teams;
+pub mod tokens;
+pub mod users;
+
+use crate::config::Database;
+use anyhow::{Context, Result};
+use sqlx::migrate::Migrator;
+use sqlx::postgres::{PgArguments, PgConnectOptions, PgPool, PgPoolOptions, PgRow};
+use sqlx::query::Query;
+use sqlx::sqlite::{
+    SqliteArguments, SqliteConnectOptions, SqliteJournalMode, SqlitePool, SqlitePoolOptions,
+    SqliteRow, SqliteSynchronous,
+};
+use sqlx::{Postgres, Row as _, Sqlite};
+use std::str::FromStr;
+use std::time::Duration;
+
+static SQLITE: Migrator = sqlx::migrate!("migrations/sqlite");
+static POSTGRES: Migrator = sqlx::migrate!("migrations/postgres");
+
+const MAX_CONNECTIONS: u32 = 10;
+
+/// Un valor para un `?`.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Param {
+    Null,
+    Int(i64),
+    Bool(bool),
+    Text(String),
+}
+
+impl From<i64> for Param {
+    fn from(v: i64) -> Self {
+        Self::Int(v)
+    }
+}
+impl From<bool> for Param {
+    fn from(v: bool) -> Self {
+        Self::Bool(v)
+    }
+}
+impl From<&str> for Param {
+    fn from(v: &str) -> Self {
+        Self::Text(v.to_owned())
+    }
+}
+impl From<&String> for Param {
+    fn from(v: &String) -> Self {
+        Self::Text(v.clone())
+    }
+}
+impl From<String> for Param {
+    fn from(v: String) -> Self {
+        Self::Text(v)
+    }
+}
+impl<T: Into<Param>> From<Option<T>> for Param {
+    fn from(v: Option<T>) -> Self {
+        v.map_or(Self::Null, Into::into)
+    }
+}
+
+/// `params![a, b]`: los valores de los `?`, en orden.
+#[macro_export]
+macro_rules! params {
+    ($($value:expr),* $(,)?) => { &[$($crate::db::Param::from($value)),*][..] };
+}
+
+/// Una fila de cualquiera de los dos motores.
+pub enum Row {
+    Sqlite(SqliteRow),
+    Postgres(PgRow),
+}
+
+impl Row {
+    /// Vacío si la columna es nula.
+    pub fn text(&self, column: &str) -> Result<String> {
+        Ok(self.opt_text(column)?.unwrap_or_default())
+    }
+
+    pub fn opt_text(&self, column: &str) -> Result<Option<String>> {
+        Ok(match self {
+            Self::Sqlite(row) => row.try_get(column)?,
+            Self::Postgres(row) => row.try_get(column)?,
+        })
+    }
+
+    /// Enteros de cualquier tamaño: en PostgreSQL hay columnas de 32 bits y cuentas de 64.
+    pub fn int(&self, column: &str) -> Result<i64> {
+        Ok(match self {
+            Self::Sqlite(row) => row.try_get::<Option<i64>, _>(column)?,
+            Self::Postgres(row) => row.try_get::<Option<i64>, _>(column).or_else(|_| {
+                row.try_get::<Option<i32>, _>(column)
+                    .map(|v| v.map(i64::from))
+            })?,
+        }
+        .unwrap_or(0))
+    }
+
+    /// Algunas banderas son enteros y otras booleanos de PostgreSQL.
+    pub fn flag(&self, column: &str) -> Result<bool> {
+        let native = match self {
+            Self::Sqlite(row) => row.try_get::<Option<bool>, _>(column),
+            Self::Postgres(row) => row.try_get::<Option<bool>, _>(column),
+        };
+        match native {
+            Ok(value) => Ok(value.unwrap_or(false)),
+            Err(_) => Ok(self.int(column)? != 0),
+        }
+    }
+}
+
+/// Un valor repetido en una columna única. Los repositorios lo distinguen de una falla de la base.
+pub fn is_duplicate(error: &anyhow::Error) -> bool {
+    error
+        .downcast_ref::<sqlx::Error>()
+        .and_then(sqlx::Error::as_database_error)
+        .is_some_and(|e| e.is_unique_violation())
+}
+
+#[derive(Clone)]
+pub enum Store {
+    Sqlite(SqlitePool),
+    Postgres(PgPool),
+}
+
+impl Store {
+    /// Conecta y deja las tablas al día.
+    pub async fn open(database: &Database) -> Result<Self> {
+        match database {
+            Database::Sqlite { file } => {
+                if let Some(parent) = file.parent() {
+                    std::fs::create_dir_all(parent)
+                        .with_context(|| format!("cannot create {}", parent.display()))?;
+                }
+                let options = SqliteConnectOptions::new()
+                    .filename(file)
+                    .create_if_missing(true)
+                    .journal_mode(SqliteJournalMode::Wal)
+                    .synchronous(SqliteSynchronous::Normal)
+                    .foreign_keys(true)
+                    .busy_timeout(Duration::from_secs(5));
+                let pool = SqlitePoolOptions::new()
+                    .max_connections(MAX_CONNECTIONS)
+                    .connect_with(options)
+                    .await
+                    .with_context(|| format!("cannot open {}", file.display()))?;
+                SQLITE.run(&pool).await.context("schema migration failed")?;
+                Ok(Self::Sqlite(pool))
+            }
+            Database::Postgres { url, schema } => {
+                // El error de una URL inválida puede repetirla entera, con la contraseña: no se encadena.
+                let mut options = PgConnectOptions::from_str(url)
+                    .map_err(|_| anyhow::anyhow!("DATABASE_URL is not a valid postgres:// URL"))?;
+                if let Some(schema) = schema {
+                    options = options.options([("search_path", schema)]);
+                }
+                let pool = PgPoolOptions::new()
+                    .max_connections(MAX_CONNECTIONS)
+                    .connect_with(options)
+                    .await
+                    .context("cannot connect to PostgreSQL")?;
+                if let Some(schema) = schema {
+                    // `schema` ya pasó por el filtro de identificadores de `config`.
+                    sqlx::query(&format!("CREATE SCHEMA IF NOT EXISTS \"{schema}\""))
+                        .execute(&pool)
+                        .await
+                        .context("cannot create KRAVN_DB_SCHEMA")?;
+                }
+                POSTGRES
+                    .run(&pool)
+                    .await
+                    .context("schema migration failed")?;
+                Ok(Self::Postgres(pool))
+            }
+        }
+    }
+
+    pub fn engine(&self) -> &'static str {
+        match self {
+            Self::Sqlite(_) => "sqlite",
+            Self::Postgres(_) => "pg",
+        }
+    }
+
+    /// Devuelve cuántas filas cambió.
+    pub async fn run(&self, sql: &str, params: &[Param]) -> Result<u64> {
+        Ok(match self {
+            Self::Sqlite(pool) => bind_sqlite(sql, params)
+                .execute(pool)
+                .await?
+                .rows_affected(),
+            Self::Postgres(pool) => {
+                let sql = numbered(sql, params);
+                bind_postgres(&sql, params)
+                    .execute(pool)
+                    .await?
+                    .rows_affected()
+            }
+        })
+    }
+
+    pub async fn get(&self, sql: &str, params: &[Param]) -> Result<Option<Row>> {
+        Ok(match self {
+            Self::Sqlite(pool) => bind_sqlite(sql, params)
+                .fetch_optional(pool)
+                .await?
+                .map(Row::Sqlite),
+            Self::Postgres(pool) => {
+                let sql = numbered(sql, params);
+                bind_postgres(&sql, params)
+                    .fetch_optional(pool)
+                    .await?
+                    .map(Row::Postgres)
+            }
+        })
+    }
+
+    pub async fn all(&self, sql: &str, params: &[Param]) -> Result<Vec<Row>> {
+        Ok(match self {
+            Self::Sqlite(pool) => {
+                let rows = bind_sqlite(sql, params).fetch_all(pool).await?;
+                rows.into_iter().map(Row::Sqlite).collect()
+            }
+            Self::Postgres(pool) => {
+                let sql = numbered(sql, params);
+                let rows = bind_postgres(&sql, params).fetch_all(pool).await?;
+                rows.into_iter().map(Row::Postgres).collect()
+            }
+        })
+    }
+
+    pub async fn close(&self) {
+        match self {
+            Self::Sqlite(pool) => pool.close().await,
+            Self::Postgres(pool) => pool.close().await,
+        }
+    }
+}
+
+fn bind_sqlite<'q>(sql: &'q str, params: &[Param]) -> Query<'q, Sqlite, SqliteArguments<'q>> {
+    params.iter().fold(sqlx::query(sql), |q, p| match p {
+        Param::Null => q.bind(None::<String>),
+        Param::Int(v) => q.bind(*v),
+        Param::Bool(v) => q.bind(*v),
+        Param::Text(v) => q.bind(v.clone()),
+    })
+}
+
+fn bind_postgres<'q>(sql: &'q str, params: &[Param]) -> Query<'q, Postgres, PgArguments> {
+    params.iter().fold(sqlx::query(sql), |q, p| match p {
+        // Va escrito en el SQL: ver `numbered`.
+        Param::Null => q,
+        Param::Int(v) => q.bind(*v),
+        Param::Bool(v) => q.bind(*v),
+        Param::Text(v) => q.bind(v.clone()),
+    })
+}
+
+/// Pasa los `?` a `$1, $2…`. Un nulo se escribe `NULL`: un parámetro nulo necesitaría el tipo de la columna.
+/// Los `?` dentro de un texto entre comillas no se tocan.
+fn numbered(sql: &str, params: &[Param]) -> String {
+    let mut out = String::with_capacity(sql.len() + params.len() * 2);
+    let (mut next, mut bound, mut quoted) = (0, 0, false);
+    for c in sql.chars() {
+        match c {
+            '\'' => {
+                quoted = !quoted;
+                out.push(c);
+            }
+            '?' if !quoted => {
+                if params.get(next) == Some(&Param::Null) {
+                    out.push_str("NULL");
+                } else {
+                    bound += 1;
+                    out.push_str(&format!("${bound}"));
+                }
+                next += 1;
+            }
+            _ => out.push(c),
+        }
+    }
+    out
+}
+
+/// La hora como la escribe `toISOString()`: UTC, con milisegundos. Las fechas se guardan como texto y se
+/// comparan como texto, así que el formato no puede variar.
+pub fn timestamp(at: time::OffsetDateTime) -> String {
+    const FORMAT: &[time::format_description::BorrowedFormatItem<'_>] = time::macros::format_description!(
+        "[year]-[month]-[day]T[hour]:[minute]:[second].[subsecond digits:3]Z"
+    );
+    at.to_offset(time::UtcOffset::UTC)
+        .format(FORMAT)
+        .expect("la fecha entra en el formato")
+}
+
+pub fn now() -> String {
+    timestamp(time::OffsetDateTime::now_utc())
+}
+
+#[cfg(test)]
+pub mod testing {
+    use super::*;
+
+    /// Una base por prueba. SQLite en memoria siempre; y PostgreSQL, en un esquema propio, si
+    /// `KRAVN_TEST_POSTGRES` trae la dirección de un servidor de pruebas.
+    pub async fn stores() -> Vec<Store> {
+        let options = SqliteConnectOptions::new()
+            .in_memory(true)
+            .foreign_keys(true);
+        // Una sola conexión: en memoria, cada conexión es una base distinta.
+        let pool = SqlitePoolOptions::new()
+            .max_connections(1)
+            .idle_timeout(None)
+            .max_lifetime(None)
+            .connect_with(options)
+            .await
+            .unwrap();
+        SQLITE.run(&pool).await.unwrap();
+        let mut out = vec![Store::Sqlite(pool)];
+        if let Ok(url) = std::env::var("KRAVN_TEST_POSTGRES") {
+            let schema = Some(format!("t_{}", crate::crypto::new_id()));
+            let store = Store::open(&Database::Postgres { url, schema }).await;
+            out.push(store.unwrap());
+        }
+        out
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn placeholders_are_numbered_and_nulls_written_out() {
+        let params = params!["a", None::<&str>, 3_i64];
+        assert_eq!(
+            numbered("SET a = ?, b = ? WHERE c = ? AND d = '?'", params),
+            "SET a = $1, b = NULL WHERE c = $2 AND d = '?'"
+        );
+    }
+
+    #[test]
+    fn dates_are_written_like_javascript() {
+        let at = time::macros::datetime!(2026-01-02 03:04:05.6 -3);
+        assert_eq!(timestamp(at), "2026-01-02T06:04:05.600Z");
+    }
+
+    #[tokio::test]
+    async fn every_value_survives_the_round_trip() {
+        for store in testing::stores().await {
+            store
+                .run(
+                    "INSERT INTO sessions (jti, user_id, created_at, last_seen_at, expires_at, revoked, ip, user_agent)
+                     VALUES (?,?,?,?,?,?,?,?)",
+                    params!["j", "u", "a", "b", "c", 1_i64, None::<&str>, "ñ '?' 😀"],
+                )
+                .await
+                .unwrap();
+            let row = store
+                .get("SELECT * FROM sessions WHERE jti = ?", params!["j"])
+                .await
+                .unwrap()
+                .unwrap();
+            assert!(row.flag("revoked").unwrap());
+            assert_eq!(row.opt_text("ip").unwrap(), None);
+            assert_eq!(row.text("ip").unwrap(), "");
+            assert_eq!(row.text("user_agent").unwrap(), "ñ '?' 😀");
+            let count = store
+                .get("SELECT COUNT(*) AS c FROM sessions", &[])
+                .await
+                .unwrap()
+                .unwrap();
+            assert_eq!(count.int("c").unwrap(), 1);
+        }
+    }
+
+    #[tokio::test]
+    async fn a_native_boolean_reads_like_a_flag() {
+        for store in testing::stores().await {
+            store
+                .run(
+                    "INSERT INTO chat_automation_deliveries (id, automation_id, user_id, received_at, outcome, truncated)
+                     VALUES (?,?,?,?,?,?)",
+                    params!["d", "a", "u", "t", "ok", true],
+                )
+                .await
+                .unwrap();
+            let row = store
+                .get("SELECT truncated FROM chat_automation_deliveries", &[])
+                .await
+                .unwrap()
+                .unwrap();
+            assert!(row.flag("truncated").unwrap());
+        }
+    }
+
+    #[tokio::test]
+    async fn opening_twice_keeps_the_data() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("sub/k.sqlite");
+        let database = Database::Sqlite { file };
+        let store = Store::open(&database).await.unwrap();
+        store
+            .run(
+                "INSERT INTO settings (id, data, updated_at) VALUES (?,?,?)",
+                params!["app", "{}", "t"],
+            )
+            .await
+            .unwrap();
+        store.close().await;
+        let store = Store::open(&database).await.unwrap();
+        assert_eq!(
+            store
+                .all("SELECT * FROM settings", &[])
+                .await
+                .unwrap()
+                .len(),
+            1
+        );
+    }
+
+    #[tokio::test]
+    async fn a_repeated_key_is_told_apart_from_other_failures() {
+        for store in testing::stores().await {
+            let insert = "INSERT INTO token_revocations (jti, revoked_at) VALUES (?, ?)";
+            store.run(insert, params!["a", "t"]).await.unwrap();
+            let repeated = store.run(insert, params!["a", "t"]).await.unwrap_err();
+            assert!(is_duplicate(&repeated));
+            let broken = store.run("INSERT INTO no_existe VALUES (1)", &[]).await;
+            assert!(!is_duplicate(&broken.unwrap_err()));
+        }
+    }
+}
