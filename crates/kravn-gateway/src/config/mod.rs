@@ -4,14 +4,21 @@
 //! arrancar sin ninguna de estas variables. Un valor inválido corta el arranque con un mensaje claro.
 
 mod database;
+mod kms;
+mod otel;
 mod proxy;
+mod redis;
 pub mod secret;
 
 pub use database::Database;
+pub use kms::{Azure, Kms, Vault};
+pub use otel::Otel;
 pub use proxy::TrustProxy;
+pub use redis::Redis;
 
 use anyhow::{bail, Context, Result};
 use std::collections::HashMap;
+use std::fmt;
 use std::path::PathBuf;
 
 /// Qué parte del producto sirve este proceso. La misma imagen corre en pods distintos.
@@ -40,6 +47,16 @@ impl Role {
     }
 }
 
+/// Una clave o un token: no se escribe aunque alguien imprima la configuración entera.
+#[derive(Clone, PartialEq, Eq)]
+pub struct Hidden(pub String);
+
+impl fmt::Debug for Hidden {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("[hidden]")
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct Env {
     pub production: bool,
@@ -63,15 +80,13 @@ pub struct Env {
     pub extra_ca: Option<String>,
     pub allow_stdio: bool,
     pub trust_proxy: TrustProxy,
+    /// Dónde comparten estado varias réplicas. Sin esto, queda en el proceso.
+    pub redis: Option<Redis>,
+    /// Quién guarda la clave que protege a la de cifrado. Sin esto, se cifra con el secreto de arranque.
+    pub kms: Option<Kms>,
+    /// Presente si hay que mandar trazas.
+    pub otel: Option<Otel>,
 }
-
-/// Variables del TS que todavía no se portaron y cambian la seguridad o los datos. Ignorarlas en silencio
-/// sería peor que no arrancar.
-const NOT_PORTED: &[(&str, &str)] = &[
-    ("KRAVN_REDIS_URL", "shared state across replicas"),
-    ("KRAVN_KMS_PROVIDER", "the encryption key in a KMS"),
-    ("KRAVN_OTEL_ENABLED", "OpenTelemetry tracing"),
-];
 
 impl Env {
     pub fn from_process() -> Result<Self> {
@@ -87,12 +102,6 @@ impl Env {
             }
             Ok(value.to_owned())
         };
-
-        for (name, what) in NOT_PORTED {
-            if !matches!(get(name).trim(), "" | "none" | "false") {
-                bail!("{name}: {what} is not available in the Rust version yet");
-            }
-        }
 
         let data_dir = absolute(vars.get("KRAVN_DATA_DIR").map_or("./data", String::as_str))?;
         let path = |name: &str| -> Result<Option<PathBuf>> {
@@ -142,6 +151,13 @@ impl Env {
             trust_proxy: TrustProxy::parse(
                 vars.get("KRAVN_TRUST_PROXY").map_or("1", String::as_str),
             )?,
+            redis: Redis::parse(&get("KRAVN_REDIS_URL"))?,
+            kms: Kms::resolve(
+                &choice("KRAVN_KMS_PROVIDER", &["none", "vault", "azure"], "none")?,
+                get,
+            )?,
+            otel: (choice("KRAVN_OTEL_ENABLED", &["true", "false"], "false")? == "true")
+                .then(|| Otel::resolve(get)),
             data_dir,
         })
     }
@@ -234,19 +250,21 @@ mod tests {
     }
 
     #[test]
-    fn what_is_not_ported_stops_the_boot_instead_of_being_ignored() {
+    fn the_optional_infrastructure_is_off_unless_asked_for() {
+        let env = load(&[]).unwrap();
+        assert_eq!((env.redis, env.kms, env.otel), (None, None, None));
+        assert!(load(&[("KRAVN_OTEL_ENABLED", "true")])
+            .unwrap()
+            .otel
+            .is_some());
         for (name, value) in [
-            ("KRAVN_REDIS_URL", "redis://x"),
+            ("KRAVN_REDIS_URL", "http://x"),
             ("KRAVN_KMS_PROVIDER", "vault"),
-            ("KRAVN_OTEL_ENABLED", "true"),
+            ("KRAVN_KMS_PROVIDER", "aws"),
+            ("KRAVN_OTEL_ENABLED", "yes"),
         ] {
             let error = load(&[(name, value)]).unwrap_err().to_string();
             assert!(error.contains(name), "{error}");
         }
-        assert!(load(&[
-            ("KRAVN_KMS_PROVIDER", "none"),
-            ("KRAVN_OTEL_ENABLED", "false")
-        ])
-        .is_ok());
     }
 }
