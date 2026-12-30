@@ -1,5 +1,6 @@
 // El registro entero: conectar servidores, traer su catálogo, usarlo desde el panel y ver qué cambió.
 import { CATALOG, remote } from '../../remote.mjs';
+import { settled, withoutPython } from '../../python.mjs';
 
 export default async () => {
   const mcp = await remote();
@@ -18,7 +19,7 @@ export default async () => {
 
   return {
     stop: mcp.stop,
-    view: ({ status, headers, body }) => ({ status, headers, body: body.replaceAll(mcp.url, '<remoto>').replace(/_[0-9a-f]{32}/g, '_<id>').replace(/"(durationMs|latencyMs)":\d+/g, '"$1":0') }),
+    view: ({ status, headers, body }) => ({ status, headers, body: settled(body).replaceAll(mcp.url, '<remoto>').replace(/_[0-9a-f]{32}/g, '_<id>').replace(/"(durationMs|latencyMs)":\d+/g, '"$1":0') }),
     known: {
       'crear: una dirección de metadatos': 'el mismo rechazo, por la dirección y no por la lista de nombres',
       'a una dirección prohibida': 'ídem',
@@ -29,7 +30,7 @@ export default async () => {
     },
     steps: [
       { name: 'alta', method: 'POST', path: '/api/setup', body: { email: 'ana@example.com', password: 'clave-larga-1' }, save: { ana: (r) => r.token } },
-      api('sin el intérprete', 'PATCH', '/api/plugins/kravn-code-interpreter', { enabled: false }),
+      ...withoutPython,
       get('todo vacío', '/api/overview'),
       create('una dirección de metadatos', { ...server, url: 'http://169.254.169.254/' }),
       api('permitir la red interna', 'PUT', '/api/settings', { security: { ssrfAllowPrivateNetworks: true } }),

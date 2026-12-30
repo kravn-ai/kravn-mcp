@@ -989,8 +989,10 @@ impl Registry {
 
     // ─── Servidores de los plugins ───────────────────────────────────────────────────────────────
 
-    /// Se prendió, se apagó o se instaló un plugin.
-    pub fn plugins_changed(self: &Arc<Self>) {
+    /// Se prendió, se apagó o se instaló un plugin. Lo que se apagó ya no está cuando esto termina; lo que se prendió
+    /// se conecta de fondo.
+    pub async fn plugins_changed(self: &Arc<Self>) -> Result<()> {
+        let dropped = self.drop_unwanted().await;
         self.changed();
         let registry = self.clone();
         tokio::spawn(async move {
@@ -998,11 +1000,10 @@ impl Registry {
                 tracing::warn!(error = %format!("{error:#}"), "plugin-server sync failed");
             }
         });
+        dropped
     }
 
-    /// Deja un servidor por cada integración prendida. Los que creó alguien se quedan mientras su tipo exista.
-    async fn reconcile(&self) -> Result<()> {
-        let _turn = self.state.reconciling.lock().await;
+    async fn drop_unwanted(&self) -> Result<()> {
         let types = self.plugins.server_types();
         let wanted = self.plugins.default_servers();
         for server in servers::list(&self.db).await? {
@@ -1013,6 +1014,14 @@ impl Registry {
                 self.delete(&server.id).await?;
             }
         }
+        Ok(())
+    }
+
+    /// Deja un servidor por cada integración prendida. Los que creó alguien se quedan mientras su tipo exista.
+    async fn reconcile(&self) -> Result<()> {
+        let _turn = self.state.reconciling.lock().await;
+        self.drop_unwanted().await?;
+        let wanted = self.plugins.default_servers();
         for (kind, name) in &wanted {
             let id = default_id(kind);
             if servers::by_id(&self.db, &id).await?.is_none() {

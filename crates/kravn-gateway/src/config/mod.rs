@@ -71,6 +71,8 @@ pub struct Env {
     pub admin_password: String,
     pub static_dir: Option<PathBuf>,
     pub plugins_dir: PathBuf,
+    /// Dónde está el Python de `kravn_run_python`, si no es al lado del programa.
+    pub python_dir: Option<PathBuf>,
     pub role: Role,
     /// Dirección del chat de usuarios finales, a donde vuelve el ingreso con SSO.
     pub client_url: String,
@@ -132,6 +134,7 @@ impl Env {
             admin_password: get("KRAVN_ADMIN_PASSWORD"),
             static_dir: path("KRAVN_STATIC_DIR")?,
             plugins_dir: path("KRAVN_PLUGINS_DIR")?.unwrap_or_else(|| data_dir.join("plugins")),
+            python_dir: path("KRAVN_PYTHON_DIR")?,
             role: match choice("KRAVN_ROLE", &["all", "gateway", "chat"], "all")?.as_str() {
                 "gateway" => Role::Gateway,
                 "chat" => Role::Chat,

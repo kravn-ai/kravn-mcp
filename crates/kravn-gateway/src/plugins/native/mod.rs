@@ -9,6 +9,7 @@ pub mod confluence;
 pub mod gcp;
 pub mod gmail;
 pub mod http;
+pub mod interpreter;
 pub mod jira;
 pub mod jira_sm;
 pub mod kubernetes;

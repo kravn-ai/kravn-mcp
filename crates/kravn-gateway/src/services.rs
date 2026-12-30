@@ -10,6 +10,7 @@ use crate::config::{secret, Env};
 use crate::crypto::{kms, Encryptor};
 use crate::db::{teams, Store};
 use crate::events::Events;
+use crate::interpreter::{self, Interpreter};
 use crate::llm::Models;
 use crate::logstore::LogStore;
 use crate::mcp::registry::Registry;
@@ -19,7 +20,8 @@ use crate::plugins::api::{Host, Live};
 use crate::plugins::approval_gate::ApprovalGate;
 use crate::plugins::engine::{self, Engine};
 use crate::plugins::manager::{Code, Parts, Plugins};
-use crate::plugins::{native, native_hooks};
+use crate::plugins::native::{self, interpreter::Python};
+use crate::plugins::native_hooks;
 use crate::settings::Settings;
 use crate::usage::Usage;
 use anyhow::Result;
@@ -88,7 +90,9 @@ impl Services {
         let usage = Arc::new(usage);
 
         let host: Arc<dyn Host> = Arc::new(Live(outbound.clone()));
-        let mut included = native::servers(&host);
+        let python = Interpreter::new(env.python_dir.clone().unwrap_or_else(interpreter::beside));
+        let mut included = vec![Code::Server(Arc::new(Python(python)))];
+        included.extend(native::servers(&host));
         included.push(Code::Hook(Arc::new(ApprovalGate::new(approvals.clone()))));
         included.extend(native_hooks::all(&logs, secret));
         let models = Models::new(host.clone(), encryptor.clone());

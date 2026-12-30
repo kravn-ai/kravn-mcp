@@ -1,6 +1,5 @@
 // Las métricas propias, con los mismos nombres y etiquetas. Las del proceso son de cada lenguaje.
 export default {
-  known: { 'con cuenta': 'el TS ya tiene conectada una integración propia, que falta portar' },
   view: ({ status, headers, body }) => ({
     status, headers,
     // El TS declara los pedidos HTTP pero nunca los cuenta.
