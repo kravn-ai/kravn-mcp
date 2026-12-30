@@ -858,7 +858,7 @@
     {
      "request": {
       "method": "GET",
-      "url": "https://k8s.example.com:6443/base/api/v1/namespaces/a%2Fb/pods?limit=100",
+      "url": "https://k8s.example.com:6443/base/api/v1/namespaces/prod/pods?limit=100",
       "headers": {
        "accept": "application/json",
        "authorization": "Bearer ficha"
@@ -880,7 +880,7 @@
      "args": {
       "apiVersion": "v1",
       "kind": "Pod",
-      "namespace": "a/b"
+      "namespace": "prod"
      },
      "call": {},
      "outcome": {
@@ -888,7 +888,7 @@
        "content": [
         {
          "type": "text",
-         "text": "No Pod found in a/b."
+         "text": "No Pod found in prod."
         }
        ],
        "isError": false

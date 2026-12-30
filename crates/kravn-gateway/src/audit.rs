@@ -9,6 +9,7 @@ use crate::crypto::new_id;
 use crate::db::audit::{append, count, last_hash, search, Filter, Record};
 use crate::db::{now, Store};
 use crate::outbound::{reason, Outbound, Route};
+use crate::plugins::names::holds_secret;
 use crate::settings::Settings;
 use anyhow::Result;
 use regex::Regex;
@@ -232,7 +233,7 @@ fn cut(text: &str, max: usize) -> String {
     text.chars().take(max).collect()
 }
 
-/// Tapa los secretos por el nombre del campo y acorta lo enorme.
+/// Tapa los secretos, por el nombre del campo o por lo que dice, y acorta lo enorme.
 fn redact(value: &Value, depth: usize) -> Value {
     if depth > 6 {
         return "[deep]".into();
@@ -244,7 +245,8 @@ fn redact(value: &Value, depth: usize) -> Value {
         }
         Value::Object(map) => {
             let fields = map.iter().map(|(key, value)| {
-                let value = if SECRET.is_match(key) {
+                let text = value.as_str().unwrap_or_default();
+                let value = if SECRET.is_match(key) || holds_secret(key, text) {
                     "[redacted]".into()
                 } else {
                     redact(value, depth + 1)
@@ -253,6 +255,7 @@ fn redact(value: &Value, depth: usize) -> Value {
             });
             Value::Object(fields.collect::<Map<_, _>>())
         }
+        Value::String(text) if holds_secret("", text) => "[redacted]".into(),
         Value::String(text) if text.chars().nth(2000).is_some() => {
             Value::String(cut(text, 2000) + "…")
         }
@@ -366,6 +369,23 @@ mod tests {
             (&body["action"], &body["prevHash"]),
             (&json!("uno"), &json!("genesis"))
         );
+    }
+
+    // Los encabezados y el entorno de un servidor tienen el nombre que les puso alguien.
+    #[test]
+    fn a_secret_with_any_name_is_covered() {
+        let token = format!("ghp_{}", "a1B2".repeat(9));
+        let details = json!({ "body": {
+            "name": "Remoto",
+            "headers": { "X-Key": "uno", "X-Raw": "Basic dos", "X-Team": "ventas" },
+            "env": { "OPENAI_KEY": "tres", "DATABASE_URL": "postgres://a:cuatro@db/x" },
+            "args": ["--with", token],
+        } });
+        let text = redact(&details, 0).to_string();
+        for secret in ["uno", "dos", "tres", "cuatro", &token] {
+            assert!(!text.contains(secret), "{text}");
+        }
+        assert!(text.contains("Remoto") && text.contains("ventas"));
     }
 
     #[test]

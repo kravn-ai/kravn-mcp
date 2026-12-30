@@ -4,7 +4,7 @@ use crate::auth::guard::Session;
 use crate::contracts::registry::{Invoke, INVOKE};
 use crate::db::{catalog, fingerprints};
 use crate::http::{body::Payload, error::ApiError, Json};
-use crate::mcp::registry::describe;
+use crate::mcp::{definition, registry::describe};
 use crate::plugins::sdk::Call;
 use crate::services::App;
 use axum::extract::{Path, State};
@@ -84,16 +84,23 @@ async fn invoke(
 async fn changes(State(app): State<App>, session: Session) -> Result<Json<Value>, ApiError> {
     session.require("servers.read")?;
     let changes = fingerprints::changed(&app.db).await?;
+    let changes: Vec<_> = changes.iter().map(definition::view).collect();
     Ok(Json(json!({ "changes": changes })))
 }
 
+/// Con `pendingHash`, el de la definición que se vio, aprueba esa y no una que haya llegado después. El panel
+/// todavía no lo manda.
 async fn approve(
     State(app): State<App>,
     session: Session,
     Path(id): Path<String>,
+    body: Payload,
 ) -> Result<Json<Value>, ApiError> {
     session.require("servers.write")?;
-    let done = app.registry.approve_definition(&id, &session.user).await;
+    let body = body.value.unwrap_or_default();
+    let seen = body["pendingHash"].as_str();
+    let registry = &app.registry;
+    let done = registry.approve_definition(&id, seen, &session.user).await;
     done.map_err(|e| ApiError::bad_request("approve_failed", describe(&e)))?;
     Ok(Json(json!({ "ok": true })))
 }

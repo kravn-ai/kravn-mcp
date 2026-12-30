@@ -6,7 +6,7 @@
 //! todo, o en la de un endpoint, que corre después.
 
 use super::config::{mask, open, seal};
-use super::hooks::{Context, Hook, Kind, Point, Verdict};
+use super::hooks::{withheld, Context, Hook, Kind, Point, Unchecked, Verdict};
 use super::sdk::{Actor, Config, Manifest, Server};
 use crate::crypto::Encryptor;
 use crate::db::plugins::{self as store, Plugin};
@@ -144,6 +144,31 @@ pub struct Parts {
 
 fn text(error: &anyhow::Error) -> String {
     format!("{error:#}")
+}
+
+/// Corre un gancho. Si no pudo mirar el contenido, el contenido no pasa.
+async fn check(
+    plugin: &Manifest,
+    hook: &dyn Hook,
+    point: Point,
+    content: Value,
+    config: &Config,
+    context: &Context<'_>,
+) -> Result<Verdict> {
+    let verdict = hook.run(point, content, config, context).await;
+    verdict.or_else(|error| {
+        if !error.is::<Unchecked>() {
+            return Err(error);
+        }
+        let (plugin, method, error) = (&plugin.id, point.method(), text(&error));
+        tracing::warn!(
+            plugin,
+            method,
+            error,
+            "content withheld: it was not checked"
+        );
+        Ok(withheld(plugin, point, context.item))
+    })
 }
 
 impl Plugins {
@@ -507,7 +532,7 @@ impl Plugins {
     }
 
     /// Pasa el contenido por la cadena, y lo devuelve como quedó. Falla con `Denied` si un gancho lo frena.
-    /// Un gancho que da error se saltea.
+    /// Un gancho que da error se saltea; uno que no pudo mirar el contenido, no.
     pub async fn run(
         &self,
         point: Point,
@@ -518,7 +543,9 @@ impl Plugins {
         for (plugin, hook) in state.running(point, context.endpoint) {
             let id = &plugin.manifest.id;
             let config = open(&self.crypto, &plugin.manifest, &plugin.config);
-            match hook.run(point, content.clone(), &config, context).await {
+            let manifest = &plugin.manifest;
+            let verdict = check(manifest, &**hook, point, content.clone(), &config, context);
+            match verdict.await {
                 Ok(Verdict::Go(changed)) => content = changed,
                 Ok(Verdict::Deny(reason)) if point.kind() == Kind::Pre => {
                     let plugin = id.clone();
@@ -567,8 +594,9 @@ impl Plugins {
             let before = content.clone();
             let mut step =
                 json!({ "pluginId": id, "name": plugin.manifest.name, "before": before });
-            let verdict = hook.run(point, content.clone(), &config, &context).await;
-            let (after, note) = match verdict {
+            let manifest = &plugin.manifest;
+            let verdict = check(manifest, &**hook, point, content.clone(), &config, &context);
+            let (after, note) = match verdict.await {
                 Ok(Verdict::Go(after)) => (after, None),
                 Ok(Verdict::Deny(reason)) => {
                     denied = Some(json!({ "pluginId": id, "reason": reason }));

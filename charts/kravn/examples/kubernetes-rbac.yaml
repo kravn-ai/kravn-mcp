@@ -34,9 +34,13 @@ kind: ClusterRole
 metadata:
   name: kravn-k8s
 rules:
-  # ── READ (analysis, get/list, logs, events, top) — broad, safe ──────────────────────────────────
-  - apiGroups: ["", "apps", "batch", "networking.k8s.io", "autoscaling", "policy", "rbac.authorization.k8s.io", "apiextensions.k8s.io", "metrics.k8s.io"]
+  # ── READ (analysis, get/list, logs, events, top) — broad, without Secrets ───────────────────────
+  - apiGroups: ["apps", "batch", "networking.k8s.io", "autoscaling", "policy", "rbac.authorization.k8s.io", "apiextensions.k8s.io", "metrics.k8s.io"]
     resources: ["*"]
+    verbs: ["get", "list", "watch"]
+  # The core group is listed kind by kind: "*" here would also grant `secrets`, and `pods/exec` through "get".
+  - apiGroups: [""]
+    resources: ["configmaps", "endpoints", "events", "limitranges", "namespaces", "nodes", "persistentvolumeclaims", "persistentvolumes", "pods", "replicationcontrollers", "resourcequotas", "serviceaccounts", "services"]
     verbs: ["get", "list", "watch"]
   - apiGroups: [""]
     resources: ["pods/log"]

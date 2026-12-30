@@ -54,6 +54,8 @@ export default async () => {
     // Los incluidos se comparan una vez, en `plugins`. Después, solo los instalados.
     view: ({ status, headers, body }) => ({ status, headers, body: installed(body).replaceAll(mcp.url, '<remoto>').replace(/_[0-9a-f]{32}/g, '_<id>').replace(/"status":"(connecting|unknown)"/g, '"status":"<conectando>"') }),
     known: {
+      cambiarla: 'Rust no manda la credencial guardada a otra dirección: pide escribirla de nuevo',
+      'su configuración, después': 'ídem',
       'ensayo: no pasa': 'después de un rechazo, el TS muestra lo que el gancho cambió igual',
       auditoría: 'Rust anota también la llamada que un gancho rechazó',
       'ensayo: sin nada': 'Rust muestra `null` donde el TS saca el campo',

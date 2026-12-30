@@ -4,18 +4,16 @@
 
 use super::hooks::{Context, Hook, Point, Verdict};
 use super::js::{number, stringify};
+use super::names::is_secret;
+use super::native_hooks::secrets::KNOWN;
 use super::sdk::{Config, Manifest};
 use crate::approvals::{Approvals, Held};
 use crate::db::approvals::Approval;
 use anyhow::Result;
 use async_trait::async_trait;
-use regex::Regex;
 use serde_json::{json, Value};
-use std::sync::{Arc, LazyLock};
+use std::sync::Arc;
 use std::time::Duration;
-
-static SECRET: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new("(?i)pass|secret|token|key|auth|credential").unwrap());
 
 const DOWN: &str =
     "The approval system is unavailable; this call was blocked for safety. Try again shortly.";
@@ -71,12 +69,13 @@ impl ApprovalGate {
     }
 }
 
+/// Tapa los campos que llevan una credencial, y las que se reconocen en cualquier texto. Nada más: quien decide
+/// tiene que ver qué está aprobando.
 fn hide_secrets(value: &Value) -> Value {
     match value {
         Value::Object(fields) => {
             let fields = fields.iter().map(|(key, value)| {
-                let hidden = SECRET.is_match(key);
-                let value = if hidden {
+                let value = if is_secret(key) {
                     "[redacted]".into()
                 } else {
                     hide_secrets(value)
@@ -86,6 +85,12 @@ fn hide_secrets(value: &Value) -> Value {
             Value::Object(fields.collect())
         }
         Value::Array(items) => items.iter().map(hide_secrets).collect(),
+        Value::String(text) => {
+            let hidden = KNOWN.iter().fold(text.clone(), |text, known| {
+                known.replace_all(&text, "[redacted]").into_owned()
+            });
+            hidden.into()
+        }
         other => other.clone(),
     }
 }
@@ -165,6 +170,13 @@ mod tests {
         assert_eq!(
             stringify(&hide_secrets(&args)),
             r#"{"to":"ana","apiKey":"[redacted]","deep":[{"Password":"[redacted]","n":1}]}"#
+        );
+        let key = format!("AKIA{}", "ABCD".repeat(4));
+        let args =
+            json!({ "author": "ana", "issueKey": "PROY-1", "nota": format!("usá {key} ya") });
+        assert_eq!(
+            stringify(&hide_secrets(&args)),
+            r#"{"author":"ana","issueKey":"PROY-1","nota":"usá [redacted] ya"}"#
         );
     }
 

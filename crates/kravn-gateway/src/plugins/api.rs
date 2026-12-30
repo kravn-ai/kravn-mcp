@@ -5,6 +5,7 @@ use super::js;
 use crate::outbound::{read, read_part, reason, Outbound, Route, Tls};
 use anyhow::{anyhow, bail, Result};
 use async_trait::async_trait;
+use percent_encoding::percent_decode_str;
 use reqwest::header::HeaderMap;
 use serde::Serialize;
 use serde_json::{json, Value};
@@ -94,6 +95,24 @@ pub fn segment(name: &str) -> Result<String> {
     Ok(js::encode(name))
 }
 
+/// Si una ruta sube de carpeta una vez decodificada, las veces que haga falta: hay servidores que decodifican
+/// `..%2f` antes de resolverla. Una barra escrita `%2F` en un nombre está bien.
+pub fn climbs(path: &str) -> bool {
+    let mut path = path.to_owned();
+    loop {
+        // Tomcat y otros no cuentan lo que va después del punto y coma.
+        let name = |part: &str| part.split(';').next() == Some("..");
+        if path.split(['/', '\\']).any(name) {
+            return true;
+        }
+        let decoded = percent_decode_str(&path).decode_utf8_lossy().into_owned();
+        if decoded == path {
+            return false;
+        }
+        path = decoded;
+    }
+}
+
 /// Parámetros de una dirección, o un formulario, como los escribe `URLSearchParams`.
 pub fn form(pairs: &[(&str, String)]) -> String {
     let mut form = form_urlencoded::Serializer::new(String::new());
@@ -156,6 +175,11 @@ pub struct Live(pub Arc<Outbound>);
 #[async_trait]
 impl Host for Live {
     async fn send(&self, request: Request) -> Result<Reply> {
+        // Antes de que se resuelva: con `..` como id, "borrar el plan" borraría lo que está más arriba.
+        let path = request.url.split(['?', '#']).next().unwrap_or_default();
+        if climbs(path) {
+            bail!("a name in this request is not valid: \"..\"");
+        }
         let route = Route {
             strict: request.strict,
             follow: request.redirect == Redirect::Follow,
@@ -193,5 +217,25 @@ impl Host for Live {
 
     fn random(&self, bytes: usize) -> Vec<u8> {
         (0..bytes).map(|_| rand::random()).collect()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::db::testing::stores;
+    use crate::settings::Settings;
+
+    #[tokio::test]
+    async fn an_id_cannot_move_a_request_to_another_place() {
+        let settings = Settings::load(stores().await.remove(0)).await.unwrap();
+        let live = Live(Arc::new(Outbound::new(Arc::new(settings))));
+        for (id, valid) in [("..", false), ("a/../../b", false), ("a..b", true)] {
+            // En este puerto no hay nadie: un pedido válido falla después, por otra cosa.
+            let url = format!("http://127.0.0.1:1/plans/{}?from=/../", js::encode(id));
+            let failed = live.send(Request::new("DELETE", url)).await.unwrap_err();
+            let refused = failed.to_string().contains("is not valid");
+            assert_eq!(refused, !valid, "{id}: {failed}");
+        }
     }
 }

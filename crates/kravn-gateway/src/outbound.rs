@@ -39,6 +39,9 @@ pub struct Route {
     pub operator: bool,
     /// Sigue las redirecciones. Sin esto, la redirección es la respuesta.
     pub follow: bool,
+    /// De seguirlas, solo dentro del mismo servidor. Para lo que lleva credenciales, o repite adentro lo que
+    /// contestó un servidor ajeno.
+    pub same_origin: bool,
     pub tls: Tls,
 }
 
@@ -217,9 +220,17 @@ impl Outbound {
     fn build(&self, route: &Route) -> Result<Client> {
         let rules = self.rules(route.strict, route.operator);
         let redirects = if route.follow {
-            let rules = rules.clone();
+            let (rules, same_origin) = (rules.clone(), route.same_origin);
+            let leaves = move |hop: &Attempt| {
+                let start = hop.previous().first();
+                same_origin && start.is_some_and(|start| start.origin() != hop.url().origin())
+            };
             Policy::custom(move |hop: Attempt| match rules.check(hop.url()) {
                 Err(refused) => hop.error(refused.to_string()),
+                Ok(()) if leaves(&hop) => {
+                    let to = hop.url().origin().ascii_serialization();
+                    hop.error(format!("the server redirects to another one, {to}: if that is the right address, configure it"))
+                }
                 Ok(()) if hop.previous().len() > MAX_REDIRECTS => hop.error("too many redirects"),
                 Ok(()) => hop.follow(),
             })
@@ -248,6 +259,22 @@ impl Outbound {
             client = client.identity(identity.context("invalid client certificate or key")?);
         }
         Ok(client.build()?)
+    }
+}
+
+/// El servidor de una dirección: esquema, nombre y puerto. Se entiende también sin esquema, como la aceptan las
+/// integraciones. Lo que no es una dirección queda como está.
+pub fn origin_of(address: &str) -> String {
+    let parse = |text: &str| Url::parse(text).ok().map(|url| url.origin());
+    let address = address.trim();
+    let origin = if address.contains("://") {
+        parse(address)
+    } else {
+        parse(&format!("https://{address}"))
+    };
+    match origin {
+        Some(origin) if origin.is_tuple() => origin.ascii_serialization(),
+        _ => address.to_owned(),
     }
 }
 

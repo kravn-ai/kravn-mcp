@@ -42,7 +42,7 @@ export default {
     { name: 'listar en todos', ...list, args: { ...pod, allNamespaces: true, namespace: 'x', limit: 0.5 }, replies: [core, { json: { items: [{ metadata: { name: 'a', namespace: 'n' } }] } }] },
     { name: 'listar en todos, ninguno', ...list, args: { ...pod, allNamespaces: true }, replies: [core, { json: {} }] },
     { name: 'listar algo del cluster', ...list, args: { apiVersion: 'v1', kind: 'Node' }, config: own, replies: [core, { json: { items: [{ metadata: { name: 'n1' } }] } }] },
-    { name: 'listar en otro espacio', ...list, args: { ...pod, namespace: 'a/b' }, replies: [core, { json: { items: [] } }] },
+    { name: 'listar en otro espacio', ...list, args: { ...pod, namespace: 'prod' }, replies: [core, { json: { items: [] } }] },
     { name: 'listar un tipo que no existe', ...list, args: { apiVersion: 'v1', kind: 'pods' }, replies: [core] },
     { name: 'listar un subrecurso', ...list, args: { apiVersion: 'apps/v1', kind: 'Scale' }, replies: [apps] },
     { name: 'listar sin tipo', ...list, args: { apiVersion: 'v1' } },

@@ -5,12 +5,15 @@
 //! que termine el que ya está en eso.
 
 use super::client::{connect, within, HttpError, Upstream};
+use super::definition;
 use crate::audit::{Audit, Event};
 use crate::auth::upstream_oauth::UpstreamOAuth;
 use crate::auth::AuthUser;
 use crate::contracts::registry::ServerFields;
-use crate::crypto::{new_id, short_hash, slugify, Encryptor};
-use crate::db::catalog::{self, Catalog, NewPrompt, NewResource, NewTool, Prompt, Resource, Tool};
+use crate::crypto::{new_id, Encryptor};
+use crate::db::catalog::{
+    self, stable_id, Catalog, NewPrompt, NewResource, NewTool, Prompt, Resource, Tool,
+};
 use crate::db::prompts::{self, LocalPrompt};
 use crate::db::servers::{self, Secrets, Server};
 use crate::db::{fingerprints, free_slug, is_duplicate, Param, Store};
@@ -18,9 +21,8 @@ use crate::events::{Change, Events};
 use crate::logstore::{Level, LogStore};
 use crate::metrics::Metrics;
 use crate::otel;
-use crate::outbound::{Outbound, Tls};
+use crate::outbound::{origin_of, Outbound, Tls};
 use crate::plugins::hooks::{Context, Point};
-use crate::plugins::js::stringify;
 use crate::plugins::manager::{default_id, Plugins};
 use crate::plugins::sdk::{Actor, Args, Call, Config};
 use crate::settings::Settings;
@@ -29,7 +31,7 @@ use anyhow::{bail, Context as _, Result};
 use async_trait::async_trait;
 use futures_util::{stream, StreamExt};
 use serde_json::{json, Map, Value};
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 use tokio::sync::Mutex as Turn;
@@ -38,8 +40,6 @@ use tokio::time::Instant;
 const MAX_NAME: usize = 255;
 const MAX_MIME: usize = 191;
 const MAX_TEXT: usize = 60_000;
-/// El largo de la columna de identificadores.
-const MAX_ID: usize = 64;
 /// Lo que otra réplica cambió se ve, como mucho, con esta demora.
 const FRESH: Duration = Duration::from_secs(10);
 /// Cuántos servidores se conectan a la vez al arrancar.
@@ -149,20 +149,6 @@ fn session_expired(error: &anyhow::Error) -> bool {
     http.is_some_and(HttpError::session_expired)
 }
 
-/// Un identificador que siempre da lo mismo para el mismo servidor y la misma clave: los endpoints guardan
-/// estos identificadores, y tienen que seguir valiendo después de cada sincronización.
-fn stable_id(prefix: &str, server_id: &str, key: &str) -> String {
-    let slug = slugify(key);
-    let readable = format!("{prefix}_{server_id}_{slug}");
-    if readable.len() <= MAX_ID {
-        return readable;
-    }
-    let hash = short_hash(&format!("{server_id}\0{key}"), 12);
-    let used = prefix.len() + server_id.len() + hash.len() + 3;
-    let head: String = slug.chars().take(MAX_ID.saturating_sub(used)).collect();
-    format!("{prefix}_{server_id}_{head}_{hash}")
-}
-
 /// Lo que manda un servidor ajeno, sin lo que la base no acepta.
 fn clean(value: &Value, max: usize) -> String {
     let text = value.as_str().unwrap_or_default();
@@ -177,27 +163,6 @@ fn fitting(value: &Value, empty: Value) -> Value {
     } else {
         empty
     }
-}
-
-/// Con las claves en orden: que el servidor las mande en otro no es un cambio.
-fn sorted(value: &Value) -> Value {
-    match value {
-        Value::Object(map) => {
-            let map: BTreeMap<_, _> = map.iter().map(|(k, v)| (k.clone(), sorted(v))).collect();
-            Value::Object(map.into_iter().collect())
-        }
-        Value::Array(items) => items.iter().map(sorted).collect(),
-        other => other.clone(),
-    }
-}
-
-/// El hash va entero: la descripción la escribe el servidor, que podría buscar una que coincida con uno
-/// recortado.
-fn fingerprint(description: &str, schema: &Value) -> String {
-    short_hash(
-        &format!("{description}\0{}", stringify(&sorted(schema))),
-        64,
-    )
 }
 
 impl Registry {
@@ -380,7 +345,11 @@ impl Registry {
         Ok(Some(shown))
     }
 
-    pub async fn update(self: &Arc<Self>, id: &str, new: ServerFields) -> Result<Option<Server>> {
+    pub async fn update(
+        self: &Arc<Self>,
+        id: &str,
+        mut new: ServerFields,
+    ) -> Result<Option<Server>> {
         let Some(before) = servers::by_id(&self.db, id).await? else {
             return Ok(None);
         };
@@ -393,20 +362,42 @@ impl Registry {
                 self.outbound.check(url, false)?;
             }
         }
-        let mut changes: Vec<(&'static str, Param)> = Vec::new();
-        if let Some(name) = &new.name {
-            changes.push(("slug", self.slug(name, Some(id)).await?.into()));
+        if before.transport == "plugin" {
+            // `command` es el tipo de la integración: con otro, sus secretos dejarían de serlo.
+            let same = new.command.as_ref().is_none_or(|v| *v == before.command)
+                && new.url.as_ref().is_none_or(|v| *v == before.url)
+                && new.args.as_ref().is_none_or(|v| *v == before.args)
+                && new.env.as_ref().is_none_or(|v| *v == before.env);
+            if !same {
+                bail!("A plugin-backed server has no command, args, env or url. Change it in its plugin configuration.");
+            }
         }
+        if let Some(env) = &mut new.env {
+            servers::restore(env, &before.env)?;
+        }
+        let keeps_header = match &mut new.headers {
+            Some(headers) => servers::restore(headers, &before.headers)?,
+            None => servers::has_secrets(&before.headers),
+        };
+        let mut changes: Vec<(&'static str, Param)> = Vec::new();
+        // Una credencial guardada no se manda a otro servidor: quien edita podría poner el suyo y llevársela.
+        let moved = new.url.as_deref();
+        let moved = moved.is_some_and(|url| origin_of(url) != origin_of(&before.url));
+        let auth_type = new.auth_type.as_deref().unwrap_or(&before.auth_type);
+        let in_use = matches!(auth_type, "bearer" | "basic");
         let auth_value = match (new.auth_type.as_deref(), &new.auth_value) {
             (Some("none"), _) => Some(String::new()),
             (_, Some(secret)) => Some(self.seal(Some(secret))?),
+            _ if moved && !in_use => Some(String::new()),
             _ => None,
         };
+        if moved && (keeps_header || before.auth_value_set && auth_value.is_none()) {
+            bail!("This change points the server to a different address. Enter its credential again (authValue, and any hidden header) to save it.");
+        }
         // La clave no se devuelve nunca: vacía quiere decir que sigue la que estaba.
         let tls_key = new.tls_client_key.as_deref().filter(|key| !key.is_empty());
         let tls_key = tls_key.map(|key| self.crypto.encrypt(key)).transpose()?;
         let texts = [
-            ("name", new.name),
             ("description", new.description),
             ("transport", new.transport),
             ("url", new.url),
@@ -425,6 +416,10 @@ impl Registry {
         }
         if let Some(enabled) = new.enabled {
             changes.push(("enabled", i64::from(enabled).into()));
+        }
+        if let Some(name) = &new.name {
+            let slug = self.slug(name, Some(id)).await?;
+            servers::rename(&self.db, id, name, &slug).await?;
         }
         self.db.update("servers", id, changes).await?;
         let Some(server) = servers::by_id(&self.db, id).await? else {
@@ -690,30 +685,49 @@ impl Registry {
         }
         let enforce = mode == "enforce";
         let known = fingerprints::of_server(&self.db, &server.id).await?;
-        let known: HashMap<_, _> = known.iter().map(|f| (f.id.as_str(), f)).collect();
+        // Por el identificador, que es lo que guardan los endpoints: con otro nombre que dé el mismo, sigue
+        // siendo la que se aprobó.
+        let known = known
+            .iter()
+            .filter_map(|f| Some((f.tool_id.as_deref()?, f)));
+        let known: HashMap<_, _> = known.collect();
         let mut changed = HashSet::new();
         for tool in tools.iter() {
-            let key = format!("{}\0{}", server.id, tool.name);
-            let id = format!("fp_{}", short_hash(&key, 40));
-            let hash = fingerprint(&tool.description, &tool.input_schema);
-            let summary: String = tool.description.chars().take(500).collect();
-            let Some(before) = known.get(id.as_str()) else {
-                let (db, name) = (&self.db, &tool.name);
-                fingerprints::first_seen(db, &id, &server.id, name, &hash, &summary).await?;
+            let before = known.get(tool.id.as_str());
+            let name = fingerprints::short_name(&tool.name);
+            let approved_name = before.map_or(&name, |before| &before.tool_name);
+            let (description, schema) = (&tool.description, &tool.input_schema);
+            let hash = definition::hash_against(approved_name, &name, description, schema);
+            let schema = schema.to_string();
+            let now = fingerprints::Definition {
+                tool: &name,
+                hash: &hash,
+                description,
+                schema: &schema,
+            };
+            let Some(before) = before else {
+                fingerprints::first_seen(&self.db, &tool.id, &server.id, &now).await?;
                 continue;
             };
+            let id = &before.id;
             if before.approved_hash == hash {
                 if before.status == "changed" {
-                    fingerprints::reverted(&self.db, &id).await?;
+                    fingerprints::reverted(&self.db, id).await?;
+                }
+                if before.approved_schema.is_none() {
+                    fingerprints::complete(&self.db, id, &now).await?;
                 }
                 continue;
             }
             changed.insert(tool.id.clone());
+            let told = before.pending_hash.as_ref() == Some(&hash);
+            if !told || before.pending_schema.is_none() {
+                fingerprints::mark_changed(&self.db, before, &now).await?;
+            }
             // Se avisa una vez por cada definición nueva.
-            if before.pending_hash.as_ref() == Some(&hash) {
+            if told {
                 continue;
             }
-            fingerprints::mark_changed(&self.db, &id, &hash, &summary).await?;
             self.audit
                 .record(Event {
                     category: "system",
@@ -742,14 +756,25 @@ impl Registry {
         Ok(())
     }
 
-    pub async fn approve_definition(&self, id: &str, user: &AuthUser) -> Result<()> {
+    /// `seen` es el hash de la definición que tenía adelante quien aprueba.
+    pub async fn approve_definition(
+        &self,
+        id: &str,
+        seen: Option<&str>,
+        user: &AuthUser,
+    ) -> Result<()> {
+        const AGAIN: &str =
+            "The tool changed again while you were approving it. Review the new definition.";
         let pending = fingerprints::by_id(&self.db, id).await?;
         let pending = pending.filter(|f| f.status == "changed");
         let Some((change, hash)) = pending.and_then(|f| Some((f.clone(), f.pending_hash?))) else {
             bail!("No pending tool change to approve.");
         };
+        if seen.is_some_and(|seen| seen != hash) {
+            bail!(AGAIN);
+        }
         if !fingerprints::approve(&self.db, id, &hash, &user.email).await? {
-            bail!("The tool changed again while you were approving it. Review the new definition.");
+            bail!(AGAIN);
         }
         self.audit
             .record(Event {
@@ -1015,7 +1040,7 @@ impl Registry {
         }
         for (kind, name) in &wanted {
             let id = default_id(kind);
-            if servers::by_id(&self.db, &id).await?.is_none() {
+            let Some(before) = servers::by_id(&self.db, &id).await? else {
                 let server = Server {
                     name: name.clone(),
                     slug: format!("plugin-{kind}"),
@@ -1027,12 +1052,11 @@ impl Registry {
                     done => drop(done?),
                 }
                 continue;
+            };
+            if before.name != *name {
+                servers::rename(&self.db, &id, name, &before.slug).await?;
             }
-            let changes = vec![
-                ("name", name.into()),
-                ("description", PROVIDED.into()),
-                ("enabled", 1i64.into()),
-            ];
+            let changes = vec![("description", PROVIDED.into()), ("enabled", 1i64.into())];
             self.db.update("servers", &id, changes).await?;
         }
         let ids = wanted.iter().map(|(kind, _)| default_id(kind)).collect();

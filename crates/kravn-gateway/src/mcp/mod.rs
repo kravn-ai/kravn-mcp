@@ -2,5 +2,6 @@
 
 pub mod access;
 pub mod client;
+pub mod definition;
 pub mod downstream;
 pub mod registry;

@@ -5,7 +5,7 @@
 //! llega a la red interna. En los otros dos lo eligió quien administra, que puede haber permitido esa red; pero
 //! de ese servidor no se sale, ni por una redirección.
 
-use crate::plugins::api::{Host, Redirect, Reply, Request};
+use crate::plugins::api::{climbs, Host, Redirect, Reply, Request};
 use crate::plugins::js::{self, arg, entries};
 use crate::plugins::sdk::{Args, Call, Config, Definition, Server, ToolResult};
 use crate::text::html;
@@ -275,7 +275,8 @@ fn under(base: &str, asked: &str) -> Result<String> {
         url.set_query(Some(&query));
     }
     let inside = url.path().strip_prefix(&*root);
-    if !inside.is_some_and(|rest| rest.is_empty() || rest.starts_with('/')) {
+    let inside = inside.filter(|rest| rest.is_empty() || rest.starts_with('/'));
+    if inside.is_none_or(climbs) {
         bail!("Error: that path escapes the connector's configured base path.");
     }
     Ok(url.into())
@@ -536,6 +537,38 @@ mod tests {
     async fn it_does_what_the_typescript_does() {
         let recorded = include_str!("../../../tests/fixtures/plugins/http.json");
         replay::check(recorded, |host| Box::new(Http(host))).await;
+    }
+
+    #[test]
+    fn a_path_cannot_leave_the_base_however_it_is_written() {
+        let base = "https://api.example/v1/publico";
+        for path in [
+            "/x/../../admin",
+            "/x/%2e%2e/%2E%2E/admin",
+            "/x/..%2f..%2fadmin",
+            "/x/..%5c..%5cadmin",
+            "/x/%2e%2e%2f%2e%2e%2fadmin",
+            "/x/..%252f..%252fadmin",
+            "/x/%25252e%25252e%25252fadmin",
+            "/..%2fadmin",
+            "/x%2f..",
+            "/x/..;/..;/admin",
+            "/x/..%3b/admin",
+        ] {
+            let refused = under(base, path).unwrap_err().to_string();
+            assert!(refused.contains("escapes"), "{path}: {refused}");
+        }
+        for path in [
+            "/projects/grupo%2Fproyecto/files/src%2Fmain..rs",
+            "/a..b/...",
+            "/100%25",
+            "/%ff",
+            "/x;v=1",
+        ] {
+            assert_eq!(under(base, path).unwrap(), format!("{base}{path}"));
+        }
+        // En la consulta no molesta.
+        assert!(under(base, "/x?q=../..%2f").is_ok());
     }
 
     /// Contesta a cada dirección lo que diga la lista. Lo que no está sale por las conexiones de verdad.

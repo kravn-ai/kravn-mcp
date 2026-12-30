@@ -132,7 +132,9 @@ impl Maker {
                 match outcomes.into_iter().next() {
                     _ if ran.is_err() => bail!(STOPPED),
                     Some((_, Outcome::Done(facts))) => return Ok(facts),
-                    Some((_, Outcome::Failed(error) | Outcome::Denied(error))) => bail!(error),
+                    Some((_, Outcome::Failed(e) | Outcome::Limit(e) | Outcome::Denied(e))) => {
+                        bail!(e)
+                    }
                     None if !live.vm().is_waiting() => bail!(STUCK),
                     None => {}
                 }
@@ -248,14 +250,16 @@ impl Worker {
         let (outcomes, ran) = live.step(owner, task).await;
         let mut full = false;
         for (id, outcome) in outcomes {
-            if let Outcome::Failed(error) = &outcome {
+            let outcome = match outcome {
                 // Si se lo cortó, la falla es esa y no lo que haya dicho el plugin.
-                if ran.is_err() {
-                    continue;
+                Outcome::Failed(_) | Outcome::Limit(_) if ran.is_err() => continue,
+                Outcome::Limit(error) => {
+                    full |= error.contains("out of memory");
+                    Err(anyhow!(error))
                 }
-                full |= error.contains("out of memory");
-            }
-            self.answer(id, Ok(outcome));
+                outcome => Ok(outcome),
+            };
+            self.answer(id, outcome);
         }
         if ran.is_err() {
             self.answer(owner, Err(anyhow!(STOPPED)));

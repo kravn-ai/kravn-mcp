@@ -12,7 +12,7 @@ mod worker;
 pub use vm::Limits;
 
 use super::api::Host;
-use super::hooks::{Context, Hook, Kind, Point, Verdict};
+use super::hooks::{Context, Hook, Kind, Point, Unchecked, Verdict};
 use super::manager::{Code, Loader};
 use super::sdk::{Args, Call, Config, Definition, Manifest, Server, ToolResult};
 use crate::contracts::schema::{boolean, int, object, one_of, string, unknown, Schema};
@@ -118,6 +118,7 @@ impl Loader for Engine {
 struct Handle(mpsc::Sender<Job>);
 
 impl Handle {
+    /// Falla si el motor no pudo hacer la llamada. Lo que lanza el plugin es un resultado.
     async fn call(&self, kind: &'static str, input: Value, again: bool) -> Result<Outcome> {
         let (reply, answer) = oneshot::channel();
         let input = input.to_string();
@@ -183,9 +184,15 @@ impl Hook for JsHook {
             "canDeny": point.kind() == Kind::Pre,
             "context": extra,
         });
-        match self.handle.call("hook", input, true).await? {
-            Outcome::Done(content) => Ok(Verdict::Go(serde_json::from_str(&content)?)),
+        let unchecked = |error: anyhow::Error| Unchecked(format!("{error:#}"));
+        let outcome = self.handle.call("hook", input, true).await;
+        match outcome.map_err(unchecked)? {
+            Outcome::Done(content) => {
+                let content = serde_json::from_str(&content);
+                Ok(Verdict::Go(content.map_err(|e| unchecked(e.into()))?))
+            }
             Outcome::Denied(reason) => Ok(Verdict::Deny(reason)),
+            Outcome::Limit(error) => bail!(Unchecked(error)),
             Outcome::Failed(error) => bail!(error),
         }
     }
@@ -206,7 +213,7 @@ impl JsServer {
         let input = json!({ "method": method, "args": args });
         match self.handle.call("server", input, false).await? {
             Outcome::Done(value) => Ok(serde_json::from_str(&value)?),
-            Outcome::Failed(error) | Outcome::Denied(error) => bail!(error),
+            Outcome::Failed(e) | Outcome::Limit(e) | Outcome::Denied(e) => bail!(e),
         }
     }
 

@@ -1,10 +1,10 @@
 //! Los ganchos: plugins que miran, cambian o frenan lo que pasa por el gateway.
 
-use super::sdk::{Actor, Config, Manifest};
+use super::sdk::{Actor, Config, Manifest, ToolResult};
 use anyhow::Result;
 use async_trait::async_trait;
 use serde::Serialize;
-use serde_json::Value;
+use serde_json::{json, Value};
 
 /// Los momentos en los que puede entrar un gancho.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -108,14 +108,44 @@ pub enum Verdict {
     Deny(String),
 }
 
+/// El gancho no llegó a mirar el contenido: se quedó sin memoria o sin tiempo, o el contenido no le entra. Lo
+/// puede provocar quien manda el contenido, así que no se saltea como un error del plugin.
+#[derive(Debug)]
+pub struct Unchecked(pub String);
+
+impl std::fmt::Display for Unchecked {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+impl std::error::Error for Unchecked {}
+
+/// Lo que queda de un contenido que no se pudo revisar: el pedido se frena, y de la respuesta sale solo el
+/// aviso. Quien administra ve la causa en los registros.
+pub fn withheld(plugin: &str, point: Point, item: &str) -> Verdict {
+    let notice = format!("Withheld: the '{plugin}' plugin could not check this content.");
+    Verdict::Go(match (point.kind(), point) {
+        (Kind::Pre, _) => return Verdict::Deny(notice),
+        (Kind::List, _) => json!([]),
+        (_, Point::ResourceResult) => {
+            json!({ "contents": [{ "uri": item, "mimeType": "text/plain", "text": notice }] })
+        }
+        (_, Point::PromptResult) => {
+            json!({ "messages": [{ "role": "user", "content": { "type": "text", "text": notice } }] })
+        }
+        _ => json!(ToolResult::error(notice)),
+    })
+}
+
 #[async_trait]
 pub trait Hook: Send + Sync {
     fn manifest(&self) -> &Manifest;
 
     fn points(&self) -> &[Point];
 
-    /// Recibe el contenido y lo devuelve, cambiado o no. Un error se saltea el gancho: uno del que dependa la
-    /// seguridad tiene que contestar `Deny` cuando no puede decidir.
+    /// Recibe el contenido y lo devuelve, cambiado o no. Un error se saltea el gancho, salvo `Unchecked`: uno
+    /// del que dependa la seguridad tiene que contestar `Deny` cuando no puede decidir.
     async fn run(
         &self,
         point: Point,

@@ -342,6 +342,8 @@
   }
 
   // ─── Cómo se llama al plugin ───────────────────────────────────────────────────────────────────
+  /** Lo que dice el motor cuando no da más. Vale también si el plugin lo cuenta con sus palabras. */
+  const LIMIT = /out of memory|string too long|Maximum call stack size exceeded|too many requests and timers are waiting/;
   const NODE = /^'?(require|process|Buffer|module|exports|global|__dirname|__filename)'? is not defined$/;
   const reason = (error) => {
     // Ver `thrown` en vm.rs.
@@ -361,11 +363,12 @@
       (value) => native.settle(id, 'ok', json(value)),
       // Si no se puede escribir la respuesta también es un error.
     ).catch((error) => {
-      let text = 'the plugin threw something that cannot be shown';
+      let [kind, text] = ['error', 'the plugin threw something that cannot be shown'];
       try {
         text = reason(error);
+        if (LIMIT.test(text)) kind = 'limit';
       } catch { /* queda ese */ }
-      native.settle(id, 'error', text.toWellFormed());
+      native.settle(id, kind, text.toWellFormed());
     });
   };
 
