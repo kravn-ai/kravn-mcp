@@ -1,7 +1,10 @@
 //! Los plugins: servidores MCP que Kravn trae incluidos y ganchos que miran cada pedido.
 
 pub mod api;
+mod config;
+pub mod hooks;
 pub mod js;
+pub mod manager;
 pub mod native;
 #[cfg(test)]
 pub mod replay;

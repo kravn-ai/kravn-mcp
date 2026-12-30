@@ -1,17 +1,27 @@
 //! Acceso a la base. Los repositorios escriben un solo SQL, con `?`, que corre igual en SQLite y
 //! PostgreSQL. Espejo de `db/store.ts` y `db/knex.ts`.
 
+pub mod approvals;
 pub mod audit;
+pub mod catalog;
 pub mod endpoints;
+pub mod fingerprints;
+pub mod oauth;
+pub mod pipeline;
+pub mod plugins;
+pub mod prompts;
+pub mod server_oauth;
+pub mod servers;
 pub mod sessions;
 pub mod settings;
 pub mod teams;
 pub mod tokens;
-pub mod tools;
+pub mod usage;
 pub mod users;
 
 use crate::config::Database;
 use anyhow::{Context, Result};
+use serde::de::DeserializeOwned;
 use sqlx::migrate::Migrator;
 use sqlx::postgres::{PgArguments, PgConnectOptions, PgPool, PgPoolOptions, PgRow};
 use sqlx::query::Query;
@@ -108,6 +118,15 @@ impl Row {
             Self::Sqlite(row) => row.try_get(column)?,
             Self::Postgres(row) => row.try_get(column)?,
         })
+    }
+
+    /// Una columna con JSON adentro. Vacía es el valor vacío de su tipo.
+    pub fn json<T: DeserializeOwned + Default>(&self, column: &str) -> Result<T> {
+        match self.opt_text(column)? {
+            Some(text) if !text.is_empty() => serde_json::from_str(&text)
+                .with_context(|| format!("column {column} does not hold the expected JSON")),
+            _ => Ok(T::default()),
+        }
     }
 
     /// Enteros de cualquier tamaño: en PostgreSQL hay columnas de 32 bits y cuentas de 64.

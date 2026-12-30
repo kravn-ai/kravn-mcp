@@ -7,9 +7,9 @@ use crate::contracts::users::{
     UPDATE_TEAM,
 };
 use crate::crypto::slugify;
+use crate::db::catalog::{self, ToolName};
 use crate::db::endpoints::{self, Endpoint};
 use crate::db::teams::{self, Team};
-use crate::db::tools::{self, ToolName};
 use crate::db::{users, Store};
 use crate::http::{body::Payload, error::ApiError, Json};
 use crate::services::App;
@@ -201,7 +201,7 @@ async fn access(
 ) -> Result<Json<Value>, ApiError> {
     session.require("teams.write")?;
     find(&app.db, &id).await?;
-    let tools = tools::names(&app.db).await?;
+    let tools = catalog::tool_names(&app.db).await?;
     let mut servers = Vec::new();
     for endpoint in endpoints::list(&app.db).await? {
         servers.push(describe(&app.db, &id, endpoint, &tools).await?);
@@ -241,7 +241,7 @@ async fn set_access(
     let updated = endpoints::by_id(db, &endpoint.id)
         .await?
         .ok_or_else(not_found)?;
-    let tools = tools::names(db).await?;
+    let tools = catalog::tool_names(db).await?;
     let server = describe(db, &id, updated, &tools).await?;
     Ok(Json(json!({ "server": server })))
 }

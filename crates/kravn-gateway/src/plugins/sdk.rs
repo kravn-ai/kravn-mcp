@@ -1,6 +1,7 @@
 //! Lo que es un plugin. Espejo de `packages/plugin-sdk`.
 
-use anyhow::Result;
+use crate::auth::AuthUser;
+use anyhow::{bail, Result};
 use async_trait::async_trait;
 use base64::prelude::{Engine, BASE64_STANDARD};
 use serde::{Deserialize, Serialize};
@@ -110,6 +111,16 @@ pub struct Actor {
     pub role: String,
 }
 
+impl From<&AuthUser> for Actor {
+    fn from(user: &AuthUser) -> Self {
+        Self {
+            id: user.id.clone(),
+            email: user.email.clone(),
+            role: user.role.clone(),
+        }
+    }
+}
+
 /// Desde dónde se llama a una herramienta.
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
@@ -140,4 +151,20 @@ pub trait Server: Send + Sync {
         config: &Config,
         call: &Call,
     ) -> Result<ToolResult>;
+
+    async fn resources(&self, _config: &Config) -> Result<Vec<Value>> {
+        Ok(Vec::new())
+    }
+
+    async fn read(&self, _uri: &str, _config: &Config) -> Result<Value> {
+        bail!("plugin does not support resources")
+    }
+
+    async fn prompts(&self, _config: &Config) -> Result<Vec<Value>> {
+        Ok(Vec::new())
+    }
+
+    async fn prompt(&self, _name: &str, _args: &Args, _config: &Config) -> Result<Value> {
+        bail!("plugin does not support prompts")
+    }
 }

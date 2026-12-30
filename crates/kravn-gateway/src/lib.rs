@@ -11,11 +11,13 @@ pub mod db;
 pub mod http;
 pub mod logger;
 pub mod logstore;
+pub mod mcp;
 pub mod outbound;
 pub mod plugins;
 pub mod routes;
 pub mod services;
 pub mod settings;
+pub mod sse;
 pub mod version;
 
 use crate::http::{audit::changes, body, cors, detach, error::ApiError, log, security, ui};
