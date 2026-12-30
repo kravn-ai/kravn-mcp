@@ -2,8 +2,10 @@
   "secret": "un-secreto-de-prueba-largo",
   "plain": "credencial de prueba ñ 😀",
   "password": "contraseña de prueba",
-  "passwordHash": "scrypt$7PMTXY38z0nQHntHOAvjYQ==$Iyy8E3QMt5T0vzBOaePVRzxCQciJu1QhZhr46sFCFV+3/Twq1vxZDWrRWTFcn3V/JmFEtbkLjj/XGhCHz66U1w==",
-  "encrypted": "enc:v1:xPzYcM4xomoZzhCbJNShj0wwWc-EGEq7PxdYvtzKU6S--H8TQl2fULepCWbm3ZEEDPVRF8kHKoA",
+  "passwordHash": "scrypt$vqKhlMxGBGFgbocKhOHqmA==$GeB5WTXvjtmVt1S1Oxw19jHZ/tnRFULTP+ozL11mUGWurs50uPKRbaAJAIspiUVQKRVpXnPiFoyPhsdq8f238g==",
+  "encrypted": "enc:v1:2IjA0a_w4a00EzIfumOVb2NnV3AURwQQ7i8nHEIK6ZUQhgJ9rnBnourtQyRMfIjB6QCFFho_L8E",
+  "kmsKey": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=",
+  "encryptedWithKms": "enc:v2:YuoeTfGt91iQHeQAmfE3hPeYst7OuIbWy5OQMFkVFJCz2ViGP-rqynnLT7BMCeFIQlUlIrMAN-8",
   "shortHash": "29754707bcec",
   "slugs": [
     [

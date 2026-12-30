@@ -160,6 +160,7 @@ impl Host for Live {
             strict: request.strict,
             follow: request.redirect == Redirect::Follow,
             tls: request.tls,
+            ..Route::default()
         };
         let method = reqwest::Method::from_bytes(request.method.as_bytes())?;
         let mut call = self.0.request(method, &request.url, &route)?;
