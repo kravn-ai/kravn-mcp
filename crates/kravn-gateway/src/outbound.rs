@@ -236,6 +236,20 @@ pub async fn read(mut res: Response, max: usize) -> Result<Vec<u8>> {
     Ok(body)
 }
 
+/// Lo mismo, pero lo que pasa del tope no se lee y no es una falla.
+pub async fn read_part(mut res: Response, max: usize) -> Result<Vec<u8>> {
+    let mut body = Vec::new();
+    while let Some(chunk) = res.chunk().await? {
+        let left = max - body.len();
+        if chunk.len() >= left {
+            body.extend_from_slice(&chunk[..left]);
+            break;
+        }
+        body.extend_from_slice(&chunk);
+    }
+    Ok(body)
+}
+
 /// La causa de fondo de un pedido fallido: "error sending request" no le sirve a nadie. Nunca incluye la
 /// dirección, que puede llevar credenciales.
 pub fn reason(error: &reqwest::Error) -> String {
@@ -350,6 +364,15 @@ mod tests {
             .route("/ir", get(move || async move { Redirect::temporary(to) }));
         tokio::spawn(async { axum::serve(listener, routes).await });
         format!("http://localhost:{port}")
+    }
+
+    #[tokio::test]
+    async fn a_long_response_can_be_cut() {
+        let url = server("/").await;
+        for (max, expected) in [(2, "ho"), (4, "hola"), (9, "hola")] {
+            let res = reqwest::get(&url).await.unwrap();
+            assert_eq!(read_part(res, max).await.unwrap(), expected.as_bytes());
+        }
     }
 
     #[test]

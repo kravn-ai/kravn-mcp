@@ -7,6 +7,7 @@ use percent_encoding::{utf8_percent_encode, AsciiSet, NON_ALPHANUMERIC};
 use serde::Serialize;
 use serde_json::ser::{Formatter, PrettyFormatter, Serializer};
 use serde_json::{Map, Value};
+use std::borrow::Borrow;
 use std::io::{Result as IoResult, Write};
 use time::{macros::format_description, OffsetDateTime};
 use unicode_normalization::char::is_combining_mark;
@@ -83,9 +84,12 @@ pub fn shown(value: Option<&Value>) -> String {
 }
 
 /// Un objeto con los campos que no faltan, como lo escribe `JSON.stringify`.
-pub fn object<'a>(fields: impl IntoIterator<Item = (&'a str, Option<&'a Value>)>) -> Value {
+pub fn object<'a, V: Borrow<Value>>(
+    fields: impl IntoIterator<Item = (&'a str, Option<V>)>,
+) -> Value {
     let fields = fields.into_iter();
-    let present = fields.filter_map(|(name, value)| Some((name.to_owned(), value?.clone())));
+    let present =
+        fields.filter_map(|(name, value)| Some((name.to_owned(), value?.borrow().clone())));
     Value::Object(present.collect())
 }
 
@@ -268,6 +272,17 @@ pub fn given<'a>(values: impl IntoIterator<Item = &'a Value>) -> &'a Value {
     found.unwrap_or(&Value::Null)
 }
 
+/// `Object.entries(object)`: las claves que son un número van primero y en orden.
+pub fn entries(object: &Map<String, Value>) -> Vec<(&String, &Value)> {
+    let index = |key: &str| {
+        let n = key.parse::<u32>().ok()?;
+        (n != u32::MAX && n.to_string() == key).then_some(n)
+    };
+    let mut entries: Vec<_> = object.iter().collect();
+    entries.sort_by_key(|(key, _)| index(key).map_or(u64::MAX, u64::from));
+    entries
+}
+
 /// `value ?? []`.
 pub fn list(value: &Value) -> &[Value] {
     value.as_array().map_or(&[], Vec::as_slice)
@@ -310,6 +325,12 @@ const COMPONENT: &AsciiSet = &NON_ALPHANUMERIC
 /// `encodeURIComponent(text)`.
 pub fn encode(text: &str) -> String {
     utf8_percent_encode(text, COMPONENT).to_string()
+}
+
+/// `new URLSearchParams(pairs).toString()`.
+pub fn query(pairs: &[(&str, &str)]) -> String {
+    let mut out = form_urlencoded::Serializer::new(String::new());
+    out.extend_pairs(pairs).finish()
 }
 
 #[cfg(test)]
@@ -446,6 +467,18 @@ mod tests {
         assert_eq!(
             [get("a"), get("b"), get("c"), get("d"), get("e")],
             [50.0, 25.0, 1.0, 25.0, 25.0]
+        );
+    }
+
+    #[test]
+    fn keys_and_queries_come_out_like_in_javascript() {
+        let ids = json!({ "b": 1, "10": 1, "01": 1, "2": 1, "-1": 1 });
+        let keys = entries(ids.as_object().unwrap());
+        let keys: Vec<_> = keys.into_iter().map(|(key, _)| key.as_str()).collect();
+        assert_eq!(keys, ["2", "10", "b", "01", "-1"]);
+        assert_eq!(
+            query(&[("a", "b c&*~ñ"), ("$d", "")]),
+            "a=b+c%26*%7E%C3%B1&%24d="
         );
     }
 }

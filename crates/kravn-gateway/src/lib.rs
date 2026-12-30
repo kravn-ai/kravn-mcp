@@ -23,9 +23,11 @@ pub mod services;
 pub mod settings;
 pub mod sse;
 pub mod template;
+pub mod text;
 mod tls;
 pub mod usage;
 pub mod version;
+pub mod worker;
 
 use crate::http::{audit::changes, body, cors, detach, error::ApiError, log, security, ui};
 use crate::services::App;
