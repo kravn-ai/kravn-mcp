@@ -74,6 +74,9 @@ pub fn app(services: App) -> Router {
             .merge(routes::audit::routes());
         panel = ui::Ui::locate(services.env.static_dir.as_deref());
     }
+    if role.serves_chat() {
+        routes = routes.merge(routes::chat::routes());
+    }
     let unmatched = axum::routing::any(ui::fallback).with_state(panel);
     // Una ruta que existe con otro método responde como una que no existe, igual que Fastify.
     let routes = routes

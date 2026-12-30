@@ -24,6 +24,18 @@ pub enum Kind {
     Other,
 }
 
+impl Kind {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Pdf => "pdf",
+            Self::Document => "document",
+            Self::Spreadsheet => "spreadsheet",
+            Self::Text => "text",
+            Self::Other => "other",
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Extracted {
     pub kind: Kind,

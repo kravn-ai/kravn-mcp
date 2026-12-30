@@ -3,6 +3,7 @@
 //! Cada consulta lleva a quien la hace: lo que no es suyo ni se le compartió, no existe.
 
 use super::{now, Change, Param, Row, Store};
+use crate::contracts::chat::ProjectFields;
 use crate::crypto::new_id;
 use crate::params;
 use anyhow::{Context, Result};
@@ -44,14 +45,6 @@ pub struct Document {
     /// En caracteres.
     pub size: i64,
     pub created_at: String,
-}
-
-#[derive(Default)]
-pub struct Fields {
-    pub name: Option<String>,
-    pub instructions: Option<String>,
-    pub default_model: Option<String>,
-    pub tool_ids: Option<Vec<String>>,
 }
 
 /// Los proyectos de alguien, y los que otros le dejan ver o cambiar. Cada uno lleva su `?`.
@@ -105,7 +98,7 @@ pub async fn by_id(db: &Store, user_id: &str, id: &str) -> Result<Option<Project
     row.as_ref().map(|row| from_row(row, user_id)).transpose()
 }
 
-pub async fn create(db: &Store, user_id: &str, fields: Fields) -> Result<Project> {
+pub async fn create(db: &Store, user_id: &str, fields: ProjectFields) -> Result<Project> {
     let (id, at) = (new_id(), now());
     db.run(
         "INSERT INTO chat_projects (id, user_id, name, instructions, default_model, tool_ids, created_at, updated_at)
@@ -128,7 +121,7 @@ pub async fn create(db: &Store, user_id: &str, fields: Fields) -> Result<Project
 }
 
 /// Lo cambian su dueño y quienes lo pueden editar.
-pub async fn update(db: &Store, user_id: &str, id: &str, fields: Fields) -> Result<()> {
+pub async fn update(db: &Store, user_id: &str, id: &str, fields: ProjectFields) -> Result<()> {
     let columns = [
         ("name", fields.name),
         ("instructions", fields.instructions),
@@ -300,10 +293,10 @@ mod tests {
         users::create(db, new).await.unwrap().id
     }
 
-    fn named(name: &str) -> Fields {
-        Fields {
+    fn named(name: &str) -> ProjectFields {
+        ProjectFields {
             name: Some(name.into()),
-            ..Fields::default()
+            ..ProjectFields::default()
         }
     }
 

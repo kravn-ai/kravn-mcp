@@ -6,7 +6,7 @@ use axum::extract::ConnectInfo;
 use axum::http::{header, Method, Request, StatusCode};
 use axum::Router;
 use http_body_util::BodyExt;
-use kravn_gateway::db::llm;
+use kravn_gateway::db::{automations, llm};
 use kravn_gateway::{app, config::Env, crypto::new_id, services::App, services::Services};
 use serde_json::{json, Value};
 use std::collections::HashMap;
@@ -207,5 +207,330 @@ async fn only_who_can_change_the_settings_manages_the_agents() {
             StatusCode::NO_CONTENT
         );
         assert_eq!(k.get(&ana, &path).await.status, StatusCode::NOT_FOUND);
+    }
+}
+
+/// Un formulario con un archivo, para una conversación.
+fn upload(token: &str, conversation: &str, name: &str, content: &[u8]) -> Request<Body> {
+    let head = format!(
+        "--corte\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{name}\"\r\nContent-Type: text/plain\r\n\r\n"
+    );
+    let body = [head.as_bytes(), content, b"\r\n--corte--\r\n"].concat();
+    Request::builder()
+        .method(POST)
+        .uri(format!(
+            "/api/chat/conversations/{conversation}/attachments"
+        ))
+        .header(header::AUTHORIZATION, format!("Bearer {token}"))
+        .header(header::CONTENT_TYPE, "multipart/form-data; boundary=corte")
+        .body(Body::from(body))
+        .unwrap()
+}
+
+/// Lo que tiene alguien en el chat, con lo que hay que conocer para llegar.
+struct Belongings {
+    project: String,
+    document: String,
+    conversation: String,
+    file: String,
+    automation: String,
+    prompt: String,
+    memory: String,
+}
+
+const SECRET: &str = "secreto-de-ana";
+
+impl Kravn {
+    async fn belongings(&self, token: &str) -> Belongings {
+        let make = |path: &'static str, body: Value| async move {
+            self.call(token, POST, &format!("/api/chat/{path}"), body)
+                .await
+        };
+        let project = json!({ "name": SECRET, "instructions": SECRET });
+        let project = make("projects", project).await.id("project");
+        let documents = format!("/api/chat/projects/{project}/documents");
+        let document = json!({ "name": SECRET, "content": SECRET });
+        let document = self.call(token, POST, &documents, document).await;
+        let chat =
+            json!({ "title": SECRET, "providerId": "p", "model": "m", "projectId": project });
+        let conversation = make("conversations", chat).await.id("conversation");
+        let file = upload(token, &conversation, "a.txt", SECRET.as_bytes());
+        let automation = json!({
+            "name": SECRET, "prompt": SECRET, "providerId": "p", "model": "m", "kind": "event",
+            "eventAuth": "hmac", "eventSecret": KEY, "projectId": project,
+        });
+        let prompt = json!({ "name": SECRET, "content": SECRET });
+        Belongings {
+            document: document.id("document"),
+            file: self.send(file).await.id("attachment"),
+            automation: make("automations", automation).await.id("automation"),
+            prompt: make("prompts", prompt).await.id("prompt"),
+            memory: make("memory", json!({ "content": SECRET }))
+                .await
+                .id("item"),
+            project,
+            conversation,
+        }
+    }
+
+    /// Todo lo que ve alguien de lo suyo.
+    async fn everything(&self, token: &str, own: &Belongings) -> String {
+        let mut out = String::new();
+        for path in [
+            "projects".to_owned(),
+            format!("projects/{}", own.project),
+            "conversations".into(),
+            "conversations?archived=1".into(),
+            format!("conversations/{}", own.conversation),
+            format!("attachments/{}/download", own.file),
+            "automations".into(),
+            format!("automations/{}/runs", own.automation),
+            format!("automations/{}/deliveries", own.automation),
+            "prompts".into(),
+            "memory".into(),
+        ] {
+            let answer = self.get(token, &format!("/api/chat/{path}")).await;
+            out.push_str(&format!("{path} {} {}\n", answer.status, answer.text()));
+        }
+        out
+    }
+}
+
+#[tokio::test]
+async fn nobody_reaches_the_chat_of_another() {
+    for k in boot().await {
+        // Ana administra Kravn, y tampoco llega a lo de Beto.
+        let ana = k.setup().await;
+        let (beto_id, beto) = k.account(&ana, "beto@b.co", "viewer").await;
+        let of_ana = k.belongings(&ana).await;
+        let of_beto = k.belongings(&beto).await;
+        for (owner, own, other) in [(&ana, &of_ana, &beto), (&beto, &of_beto, &ana)] {
+            let before = k.everything(owner, own).await;
+            assert!(!before.contains(" 404 Not Found"), "{before}");
+            assert!(!before.contains(KEY), "{before}");
+            let automation = json!({
+                "name": "x", "prompt": "x", "providerId": "p", "model": "m", "kind": "event", "projectId": own.project,
+            });
+            let chat = json!({ "providerId": "p", "model": "m", "projectId": own.project });
+            let name = json!({ "name": "x" });
+            let share = json!({ "email": "beto@b.co", "role": "editor" });
+            let project = format!("projects/{}", own.project);
+            let conversation = format!("conversations/{}", own.conversation);
+            let task = format!("automations/{}", own.automation);
+            let document = format!("{project}/documents/{}", own.document);
+            let documents = format!("{project}/documents");
+            let new_document = json!({ "name": "x", "content": "x" });
+            let member = format!("{project}/share/{beto_id}");
+            let calls = [
+                (Method::GET, project.clone(), Value::Null, 404),
+                (PUT, project.clone(), name.clone(), 404),
+                (DELETE, project.clone(), Value::Null, 204),
+                (POST, format!("{project}/share"), share, 403),
+                (DELETE, member, Value::Null, 403),
+                (POST, documents, new_document, 404),
+                (DELETE, document, Value::Null, 404),
+                (POST, "conversations".into(), chat, 404),
+                (Method::GET, conversation.clone(), Value::Null, 404),
+                (PUT, conversation.clone(), json!({ "title": "x" }), 404),
+                (DELETE, conversation, Value::Null, 204),
+                (
+                    Method::GET,
+                    format!("attachments/{}/download", own.file),
+                    Value::Null,
+                    404,
+                ),
+                (POST, "automations".into(), automation, 404),
+                (PUT, task.clone(), name.clone(), 404),
+                (Method::GET, format!("{task}/runs"), Value::Null, 404),
+                (Method::GET, format!("{task}/deliveries"), Value::Null, 404),
+                (DELETE, task, Value::Null, 204),
+                (PUT, format!("prompts/{}", own.prompt), name, 404),
+                (DELETE, format!("prompts/{}", own.prompt), Value::Null, 204),
+                (
+                    PUT,
+                    format!("memory/{}", own.memory),
+                    json!({ "content": "x" }),
+                    404,
+                ),
+                (DELETE, format!("memory/{}", own.memory), Value::Null, 204),
+            ];
+            for (method, path, body, status) in calls {
+                let label = format!("{method} {path}");
+                let path = format!("/api/chat/{path}");
+                let nobody = k.call("", method.clone(), &path, body.clone()).await;
+                assert_eq!(nobody.status, StatusCode::UNAUTHORIZED, "{label}");
+                let answer = k.call(other, method, &path, body).await;
+                assert_eq!(answer.status.as_u16(), status, "{label}");
+                assert!(!answer.text().contains(SECRET), "{label}");
+            }
+            for (token, status) in [("", 401), (other, 404)] {
+                let file = upload(token, &own.conversation, "x.txt", b"x");
+                assert_eq!(k.send(file).await.status.as_u16(), status);
+            }
+            // Los borrados que contestaron que sí no borraron nada, y lo demás tampoco cambió.
+            assert_eq!(k.everything(owner, own).await, before);
+        }
+        for list in [
+            "options",
+            "agents",
+            "shareable-users",
+            "projects",
+            "conversations",
+            "automations",
+            "prompts",
+            "memory",
+        ] {
+            let answer = k.get("", &format!("/api/chat/{list}")).await;
+            assert_eq!(answer.status, StatusCode::UNAUTHORIZED, "{list}");
+        }
+    }
+}
+
+#[tokio::test]
+async fn a_shared_project_gives_what_its_owner_chose() {
+    for k in boot().await {
+        let ana = k.setup().await;
+        let (beto_id, beto) = k.account(&ana, "beto@b.co", "viewer").await;
+        let own = k.belongings(&ana).await;
+        let path = format!("/api/chat/projects/{}", own.project);
+        let share = |role: &'static str| {
+            let body = json!({ "email": "beto@b.co", "role": role });
+            let path = format!("{path}/share");
+            let (k, ana) = (&k, &ana);
+            async move { k.call(ana, POST, &path, body).await }
+        };
+        share("viewer").await;
+        let seen = k.get(&beto, &path).await.body;
+        assert_eq!(seen["project"]["access"], "viewer");
+        assert_eq!(seen["documents"][0]["name"], SECRET);
+        // Los chats de cada uno son suyos, también adentro del proyecto; y con quién más se comparte lo ve el dueño.
+        assert_eq!(seen["conversations"], json!([]));
+        assert_eq!(seen["members"], json!([]));
+        let rename = json!({ "name": "x" });
+        assert_eq!(
+            k.call(&beto, PUT, &path, rename.clone()).await.status,
+            StatusCode::FORBIDDEN
+        );
+        share("editor").await;
+        let renamed = k.call(&beto, PUT, &path, rename).await;
+        assert_eq!(renamed.body["project"]["name"], "x");
+        k.call(&beto, DELETE, &path, Value::Null).await;
+        assert_eq!(k.get(&ana, &path).await.status, StatusCode::OK);
+        let member = format!("{path}/share/{beto_id}");
+        k.call(&ana, DELETE, &member, Value::Null).await;
+        assert_eq!(k.get(&beto, &path).await.status, StatusCode::NOT_FOUND);
+    }
+}
+
+#[tokio::test]
+async fn nobody_picks_a_tool_out_of_reach() {
+    for k in boot().await {
+        let ana = k.setup().await;
+        let (_, beto) = k.account(&ana, "beto@b.co", "viewer").await;
+        for id in ["abierta", "cerrada"] {
+            k.app
+                .db
+                .run(
+                    "INSERT INTO tools (id, server_id, name, description, input_schema, enabled, created_at, updated_at)
+                     VALUES (?,'s',?,'','{}',1,'','')",
+                    kravn_gateway::params![id, id],
+                )
+                .await
+                .unwrap();
+        }
+        let endpoint =
+            json!({ "name": "Abierto", "access": "authenticated", "toolIds": ["abierta"] });
+        let made = k.call(&ana, POST, "/api/mcp-endpoints", endpoint).await;
+        assert_eq!(made.status, StatusCode::CREATED, "{}", made.body);
+        let tools = json!(["abierta", "cerrada"]);
+        let project = json!({ "name": "P", "toolIds": tools });
+        let project = k.call(&beto, POST, "/api/chat/projects", project).await;
+        assert_eq!(project.body["project"]["toolIds"], json!(["abierta"]));
+        let task = json!({
+            "name": "x", "prompt": "x", "providerId": "p", "model": "m", "kind": "event", "toolIds": tools,
+        });
+        let task = k.call(&beto, POST, "/api/chat/automations", task).await;
+        assert_eq!(task.body["automation"]["toolIds"], json!(["abierta"]));
+
+        // Lo que ya estaba elegido queda, aunque quien guarda no llegue.
+        let id = project.id("project");
+        k.app
+            .db
+            .run(
+                "UPDATE chat_projects SET tool_ids = '[\"cerrada\"]' WHERE id = ?",
+                kravn_gateway::params![&id],
+            )
+            .await
+            .unwrap();
+        let path = format!("/api/chat/projects/{id}");
+        let saved = k
+            .call(
+                &beto,
+                PUT,
+                &path,
+                json!({ "toolIds": ["abierta", "cerrada", "otra"] }),
+            )
+            .await;
+        assert_eq!(saved.body["project"]["toolIds"], tools);
+    }
+}
+
+#[tokio::test]
+async fn a_file_goes_up_and_comes_down_the_same() {
+    for k in boot().await {
+        let ana = k.setup().await;
+        let chat = json!({ "providerId": "p", "model": "m" });
+        let chat = k.call(&ana, POST, "/api/chat/conversations", chat).await;
+        let chat = chat.id("conversation");
+        // Con un cero en el medio, que PostgreSQL no acepta en un texto.
+        let content = b"hola\0 \xc3\xb1and\xc3\xba";
+        let up = k.send(upload(&ana, &chat, "a.txt", content)).await;
+        assert_eq!(up.status, StatusCode::CREATED, "{}", up.body);
+        assert_eq!(up.body["attachment"]["kind"], "text");
+        assert_eq!(up.body["attachment"]["textChars"], 10);
+        let path = format!("/api/chat/attachments/{}/download", up.id("attachment"));
+        assert_eq!(k.get(&ana, &path).await.raw, content);
+
+        let big = vec![b'a'; 10 * 1024 * 1024 + 1];
+        let big = k.send(upload(&ana, &chat, "b.txt", &big)).await;
+        assert_eq!(big.status, StatusCode::PAYLOAD_TOO_LARGE);
+        assert_eq!(big.body["error"]["code"], "too_large");
+    }
+}
+
+#[tokio::test]
+async fn the_secret_of_an_automation_is_stored_encrypted_and_never_shown() {
+    for k in boot().await {
+        let ana = k.setup().await;
+        let own = k.belongings(&ana).await;
+        let path = format!("/api/chat/automations/{}", own.automation);
+        let user = k.get(&ana, "/api/auth/me").await.id("user");
+        let stored = || async {
+            let found = automations::by_id(&k.app.db, &user, &own.automation).await;
+            found.unwrap().unwrap().config
+        };
+        let first = stored().await;
+        assert_eq!(k.app.encryptor.decrypt(&first.event_secret).unwrap(), KEY);
+        let changed = k
+            .call(
+                &ana,
+                PUT,
+                &path,
+                json!({ "name": "x", "rotateToken": true }),
+            )
+            .await;
+        assert_eq!(changed.body["automation"]["hasEventSecret"], true);
+        assert!(!changed.text().contains(KEY));
+        let second = stored().await;
+        assert_eq!(second.event_secret, first.event_secret);
+        assert_ne!(second.event_token, first.event_token);
+        // No puede quedar esperando avisos firmados sin tener con qué comprobarlos.
+        let cleared = k
+            .call(&ana, PUT, &path, json!({ "eventSecret": " " }))
+            .await;
+        assert_eq!(cleared.status, StatusCode::BAD_REQUEST);
+        let open = json!({ "eventSecret": "", "eventAuth": "none" });
+        let open = k.call(&ana, PUT, &path, open).await;
+        assert_eq!(open.body["automation"]["hasEventSecret"], false);
     }
 }

@@ -27,7 +27,7 @@ fn has_fields(value: &Value) -> Option<Refusal> {
 }
 
 /// Sirve para crear, donde `name` viene siempre, y para cambiar.
-#[derive(Deserialize)]
+#[derive(Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ProjectFields {
     pub name: Option<String>,
@@ -59,11 +59,12 @@ pub struct CreateConversation {
     pub agent_id: Option<String>,
 }
 
-#[derive(Deserialize)]
+#[derive(Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct UpdateConversation {
     pub title: Option<String>,
     pub tags: Option<Vec<String>>,
+    /// `Some(None)` la saca de su proyecto.
     #[serde(default, deserialize_with = "present")]
     pub project_id: Option<Option<String>>,
     pub pinned: Option<bool>,
