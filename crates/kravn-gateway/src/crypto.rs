@@ -217,11 +217,7 @@ pub fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
 
-/// Primeros dígitos del SHA-256, para derivar identificadores cortos y estables.
-pub fn short_hash(input: &str, len: usize) -> String {
-    let hex = hex(&Sha256::digest(input.as_bytes()));
-    hex[..len.min(hex.len())].to_owned()
-}
+pub use kravn_connectors::js::short_hash;
 
 #[cfg(test)]
 mod tests {

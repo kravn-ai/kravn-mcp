@@ -21,7 +21,6 @@ pub mod logstore;
 pub mod mcp;
 pub mod metrics;
 pub mod otel;
-pub mod outbound;
 pub mod plugins;
 pub mod routes;
 pub mod scim;
@@ -29,11 +28,10 @@ pub mod services;
 pub mod settings;
 pub mod sse;
 pub mod template;
-pub mod text;
-mod tls;
 pub mod usage;
 pub mod version;
-pub mod worker;
+
+pub use kravn_connectors::{outbound, text, tls, worker};
 
 use crate::http::{audit::changes, body, cors, detach, error::ApiError, log, security, ui};
 use crate::services::App;

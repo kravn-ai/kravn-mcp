@@ -4,6 +4,7 @@
 use crate::contracts::settings::AppSettings;
 use crate::db::settings::{read, write, Document};
 use crate::db::Store;
+use crate::outbound::Network;
 use anyhow::Result;
 use serde_json::Value;
 use std::sync::Arc;
@@ -20,6 +21,18 @@ pub struct Settings {
 fn recover(stored: &str) -> Option<AppSettings> {
     let stored: Value = serde_json::from_str(stored).ok()?;
     AppSettings::default().merged(&stored).ok()
+}
+
+/// Lo que se elige en el panel vale enseguida para toda conexión hacia afuera.
+impl Network for Settings {
+    fn private_allowed(&self) -> bool {
+        self.get().security.ssrf_allow_private_networks
+    }
+
+    fn blocked(&self, host: &str) -> bool {
+        let blocked = &self.get().security.ssrf_blocked_hosts;
+        blocked.iter().any(|b| b.eq_ignore_ascii_case(host))
+    }
 }
 
 impl Settings {

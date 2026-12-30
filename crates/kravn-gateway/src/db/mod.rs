@@ -451,18 +451,8 @@ fn numbered(sql: &str, params: &[Param]) -> String {
     out
 }
 
-/// La hora como la escribe `toISOString()`: UTC, con milisegundos. Las fechas se guardan como texto y se
-/// comparan como texto, así que el formato no puede variar.
-pub fn timestamp(at: time::OffsetDateTime) -> String {
-    const FORMAT: &[time::format_description::BorrowedFormatItem<'_>] = time::macros::format_description!(
-        "[year]-[month]-[day]T[hour]:[minute]:[second].[subsecond digits:3]Z"
-    );
-    // Al borde del año 9999 el cambio a UTC no entra en el calendario: queda la hora sin convertir.
-    at.checked_to_offset(time::UtcOffset::UTC)
-        .unwrap_or(at)
-        .format(FORMAT)
-        .expect("la fecha entra en el formato")
-}
+/// Las fechas se guardan como texto y se comparan como texto, así que el formato no puede variar.
+pub use kravn_connectors::js::timestamp;
 
 pub fn now() -> String {
     timestamp(time::OffsetDateTime::now_utc())

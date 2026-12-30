@@ -1856,6 +1856,49 @@ dependencies = [
 ]
 
 [[package]]
+name = "kravn-connectors"
+version = "0.1.0"
+source = "git+https://github.com/kravn-ai/kravn-core?rev=ca0ee839888e6121bef6fb451ef273de7d0c2aea#ca0ee839888e6121bef6fb451ef273de7d0c2aea"
+dependencies = [
+ "anyhow",
+ "async-trait",
+ "base64 0.22.1",
+ "calamine",
+ "cfb",
+ "encoding_rs",
+ "form_urlencoded",
+ "futures-util",
+ "hayro-interpret",
+ "heif-oxide",
+ "hmac 0.12.1",
+ "httpdate",
+ "jiff",
+ "jpeg-encoder",
+ "jsonwebtoken",
+ "memory-stats",
+ "percent-encoding",
+ "quick-xml",
+ "rand 0.9.5",
+ "regex",
+ "reqwest",
+ "roxmltree",
+ "rsa",
+ "rustls",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "ssf-rs",
+ "time",
+ "tokio",
+ "tracing",
+ "unicode-normalization",
+ "url",
+ "webpki-roots",
+ "x509-cert",
+ "zip",
+]
+
+[[package]]
 name = "kravn-gateway"
 version = "0.1.0"
 dependencies = [
@@ -1864,27 +1907,18 @@ dependencies = [
  "async-trait",
  "axum",
  "base64 0.22.1",
- "calamine",
- "cfb",
- "encoding_rs",
  "flate2",
  "form_urlencoded",
  "futures-util",
- "hayro-interpret",
- "heif-oxide",
  "hmac 0.12.1",
  "http-body-util",
- "httpdate",
  "hyper",
  "hyper-util",
  "ipnet",
  "jiff",
- "jpeg-encoder",
  "jsonwebtoken",
- "memory-stats",
- "mime_guess",
+ "kravn-connectors",
  "percent-encoding",
- "quick-xml",
  "rand 0.9.5",
  "rcgen",
  "redis",
@@ -1900,7 +1934,6 @@ dependencies = [
  "sha1",
  "sha2 0.10.9",
  "sqlx",
- "ssf-rs",
  "subtle",
  "tempfile",
  "time",
@@ -1915,9 +1948,7 @@ dependencies = [
  "url",
  "uuid",
  "wasmtime",
- "webpki-roots",
  "x509-cert",
- "zip",
 ]
 
 [[package]]

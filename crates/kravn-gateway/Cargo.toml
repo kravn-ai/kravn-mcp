@@ -6,32 +6,23 @@ license.workspace = true
 description = "Port en Rust del gateway MCP de Kravn (apps/gateway en TypeScript)."
 
 [dependencies]
+kravn-connectors.workspace = true
 aes-gcm.workspace = true
 anyhow.workspace = true
 async-trait.workspace = true
 axum.workspace = true
 base64.workspace = true
-calamine.workspace = true
-cfb.workspace = true
-encoding_rs.workspace = true
 flate2.workspace = true
 form_urlencoded.workspace = true
 futures-util.workspace = true
-hayro-interpret.workspace = true
-heif-oxide.workspace = true
 hmac.workspace = true
 http-body-util.workspace = true
-httpdate.workspace = true
 hyper.workspace = true
 hyper-util.workspace = true
 ipnet.workspace = true
 jiff.workspace = true
-jpeg-encoder.workspace = true
 jsonwebtoken.workspace = true
-memory-stats.workspace = true
-mime_guess.workspace = true
 percent-encoding.workspace = true
-quick-xml.workspace = true
 rand.workspace = true
 redis.workspace = true
 regex.workspace = true
@@ -46,7 +37,6 @@ serde_json.workspace = true
 sha1.workspace = true
 sha2.workspace = true
 sqlx.workspace = true
-ssf-rs.workspace = true
 subtle.workspace = true
 time.workspace = true
 tokio.workspace = true
@@ -60,11 +50,10 @@ unicode-normalization.workspace = true
 url.workspace = true
 uuid.workspace = true
 wasmtime.workspace = true
-webpki-roots.workspace = true
 x509-cert.workspace = true
-zip.workspace = true
 
 [dev-dependencies]
+kravn-connectors = { workspace = true, features = ["testing"] }
 rcgen = { version = "0.14", default-features = false, features = ["crypto", "pem", "ring"] }
 tempfile = "3"
 tokio = { workspace = true, features = ["test-util"] }

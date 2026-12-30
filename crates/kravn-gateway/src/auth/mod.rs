@@ -10,6 +10,7 @@ pub mod upstream_oauth;
 
 use crate::contracts::permissions::permissions_for_role;
 use crate::db::users::User;
+use crate::plugins::sdk::Actor;
 use serde::Serialize;
 
 /// La persona detrás de un pedido, como la ven los paneles.
@@ -21,6 +22,16 @@ pub struct AuthUser {
     pub role: String,
     pub permissions: Vec<String>,
     pub teams: Vec<String>,
+}
+
+impl From<&AuthUser> for Actor {
+    fn from(user: &AuthUser) -> Self {
+        Self {
+            id: user.id.clone(),
+            email: user.email.clone(),
+            role: user.role.clone(),
+        }
+    }
 }
 
 impl AuthUser {
